@@ -3364,6 +3364,51 @@
                 }
                 if (exMode !== 'build3d') return;
                 const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist > 6) return;
+
+                const rect = domEl.getBoundingClientRect();
+                exMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                exMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                exRaycaster.setFromCamera(exMouse, exCamera);
+
+                // Tasto destro: rimuove cubetto
+                if (e.button === 2) {
+                    const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                    if (voxelHits.length > 0) {
+                        const [vx, vy, vz] = voxelHits[0].object.userData.voxelCoord;
+                        removeUserVoxel(vx, vy, vz);
+                    }
+                    return;
+                }
+
+                if (e.button !== 0) return;
+
+                // Controlla prima se si clicca su un cubetto esistente per impilarne uno adiacente
+                const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                if (voxelHits.length > 0) {
+                    const hit = voxelHits[0];
+                    const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                    const n = hit.face.normal;
+                    const nx = vx + Math.round(n.x);
+                    const ny = vy + Math.round(n.y);
+                    const nz = vz + Math.round(n.z);
+                    addUserVoxel(nx, ny, nz);
+                    return;
+                }
+
+                // Altrimenti controlla se si clicca su una casella della pedana 3x3
+                const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
+                if (baseHits.length > 0 && baseHits[0].object.userData.baseCoord) {
+                    const [bx, bz] = baseHits[0].object.userData.baseCoord;
+                    addUserVoxel(bx, 0, bz);
+                }
+            });
+
+            domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            loadExercise(0);
+        }
+
         function createExerciseWallTexture(label, bgHex, accentHex, alignRight = false) {
             const canvas = document.createElement('canvas');
             canvas.width = 512;
