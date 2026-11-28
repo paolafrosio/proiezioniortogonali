@@ -3271,6 +3271,23 @@
             exControls.maxDistance = 16;
 
             exScene.add(new THREE.AmbientLight(0xffffff, 0.78));
+            const exDir1 = new THREE.DirectionalLight(0xffffff, 0.65);
+            exDir1.position.set(5, 10, 7);
+            exScene.add(exDir1);
+
+            const exDir2 = new THREE.DirectionalLight(0xe0f2fe, 0.3);
+            exDir2.position.set(-5, 4, -5);
+            exScene.add(exDir2);
+
+            exBaseGroup = new THREE.Group();
+            exScene.add(exBaseGroup);
+
+            exGuidesGroup = new THREE.Group();
+            exScene.add(exGuidesGroup);
+
+            exVoxelsGroup = new THREE.Group();
+            exScene.add(exVoxelsGroup);
+
             // Pedana 3x3 cliccabile con scritta PO stampata sopra
             const poLabelCanvas = document.createElement('canvas');
             poLabelCanvas.width = 512;
