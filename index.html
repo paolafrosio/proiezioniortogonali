@@ -3304,7 +3304,7 @@
             );
             poLabelPlane.rotation.x = -Math.PI / 2;
             poLabelPlane.position.set(0, 0.006, 0);
-            exBaseGroup.add(poLabelPlane);
+            exGuidesGroup.add(poLabelPlane);
 
             const tileGeo = new THREE.BoxGeometry(0.96, 0.12, 0.96);
             for (let x = 0; x < 3; x++) {
@@ -3415,8 +3415,9 @@
 
                 // Altrimenti controlla se si clicca su una casella della pedana 3x3
                 const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
-                if (baseHits.length > 0 && baseHits[0].object.userData.baseCoord) {
-                    const [bx, bz] = baseHits[0].object.userData.baseCoord;
+                const tileHit = baseHits.find(h => h.object.userData && h.object.userData.baseCoord);
+                if (tileHit) {
+                    const [bx, bz] = tileHit.object.userData.baseCoord;
                     addUserVoxel(bx, 0, bz);
                 }
             });
