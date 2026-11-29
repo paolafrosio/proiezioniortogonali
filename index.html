@@ -8,39 +8,139 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'IBM Plex Sans', sans-serif;
             background-color: #f6f5f0;
-            color: #0f172a;
+            color: #1a1a1a;
         }
         .font-mono-tech {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Slider personalizzato per aprire i piani */
+        .font-serif-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+        }
+
+        /* ---------- Home: carta millimetrata e menu ---------- */
+        .paper-grid {
+            background-color: #f6f5f0;
+            background-image:
+                linear-gradient(rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+                linear-gradient(rgba(70, 90, 120, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(70, 90, 120, 0.06) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+        }
+        .menu-row {
+            border-bottom: 1px solid rgba(26, 26, 26, 0.35);
+            transition: background-color 0.15s ease, padding-left 0.15s ease;
+        }
+        .menu-row:hover {
+            background-color: rgba(26, 26, 26, 0.045);
+            padding-left: 10px;
+        }
+        .menu-row .menu-arrow {
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .menu-row:hover .menu-arrow {
+            opacity: 1;
+        }
+
+        /* ---------- Tab di navigazione e selettori ---------- */
+        .nav-tab {
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease;
+        }
+        .nav-tab:hover { color: #1a1a1a; }
+        .nav-tab.is-active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+
+        .sel-tab {
+            padding: 6px 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            border-bottom: 1.5px solid transparent;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .sel-tab:hover { color: #1a1a1a; }
+        .sel-tab.is-active { color: #1a1a1a; font-weight: 700; border-bottom-color: #1a1a1a; }
+
+        /* ---------- Pulsanti vista (3D, PV, PO, PL...) ---------- */
+        .cam-btn {
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            border-bottom: 2px solid transparent;
+        }
+        .cam-btn.is-active { border-bottom-color: currentColor; }
+        .cam-pv { color: #b3261e; }
+        .cam-po { color: #1f4e8c; }
+        .cam-pl { color: #2e7d4f; }
+        .cam-sheet { color: #92600a; }
+
+        /* ---------- Pennelli e torce ---------- */
+        .brush-btn {
+            --c: #475569;
+            flex: 1;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--c);
+            border: 1px solid var(--c);
+            background: transparent;
+        }
+        .brush-btn.is-active { background: var(--c); color: #ffffff; }
+        .brush-pv { --c: #b3261e; }
+        .brush-po { --c: #1f4e8c; }
+        .brush-pl { --c: #2e7d4f; }
+
+        /* ---------- Scheda laterale ---------- */
+        .view-note { border-left: 2px solid; padding: 2px 0 2px 10px; }
+        .view-note.pv { border-color: #b3261e; }
+        .view-note.po { border-color: #1f4e8c; }
+        .view-note.pl { border-color: #2e7d4f; }
+
+        .state-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f6f5f0;
+            border: 1px solid #1a1a1a;
+            color: #1a1a1a;
+            pointer-events: none;
+        }
+
+        /* Slider apertura piani */
         input[type="range"].monge-slider {
             -webkit-appearance: none;
             appearance: none;
-            height: 10px;
-            background: #e2e8f0;
+            height: 4px;
+            background: #cbd0d6;
             border-radius: 999px;
             outline: none;
         }
         input[type="range"].monge-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 24px;
-            height: 24px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: #1d4ed8;
-            border: 3px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            background: #1a1a1a;
+            border: 3px solid #f6f5f0;
             cursor: pointer;
-            transition: transform 0.15s ease;
-        }
-        input[type="range"].monge-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
         }
         #canvas-3d-wrapper canvas {
             display: block;
@@ -48,14 +148,9 @@
             height: 100% !important;
             touch-action: none;
         }
-        /* Nasconde scrollbar nelle barre a scorrimento orizzontale su mobile */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
         /* Modalità Anteprima Telefono (390px) */
         body.mobile-preview-mode {
             background-color: #1e293b;
@@ -80,19 +175,6 @@
             height: 100%;
             padding: 20px 14px;
         }
-        body.mobile-preview-mode #home-screen h1 {
-            font-size: 1.85rem;
-            line-height: 1.15;
-        }
-        body.mobile-preview-mode #home-screen .grid-cols-3 {
-            gap: 8px;
-        }
-        body.mobile-preview-mode #home-screen .grid-cols-3 button {
-            padding: 12px 10px;
-        }
-        body.mobile-preview-mode #home-screen .grid-cols-3 button span:first-child {
-            font-size: 0.875rem;
-        }
         body.mobile-preview-mode #app-header > div,
         body.mobile-preview-mode #main-explorer,
         body.mobile-preview-mode #main-exercises {
@@ -108,15 +190,9 @@
             display: flex !important;
             flex-direction: column !important;
         }
-        body.mobile-preview-mode #canvas-3d-wrapper {
-            height: 310px !important;
-        }
-        body.mobile-preview-mode #ex-canvas-wrapper {
-            height: 190px !important;
-        }
-        body.mobile-preview-mode #app-header h1 {
-            display: none !important;
-        }
+        body.mobile-preview-mode #canvas-3d-wrapper { height: 310px !important; }
+        body.mobile-preview-mode #ex-canvas-wrapper { height: 190px !important; }
+        body.mobile-preview-mode #app-header h1 { display: none !important; }
         body.mobile-preview-mode #header-top-row {
             width: 100%;
             justify-content: center;
@@ -125,1031 +201,409 @@
             padding: 5px 8px !important;
             font-size: 11px !important;
         }
-        body.mobile-preview-mode #header-selectors-scroll > div {
-            flex-wrap: wrap !important;
-            min-width: 0 !important;
-            width: 100% !important;
-            justify-content: flex-start !important;
-        }
-        body.mobile-preview-mode #header-selectors-scroll button {
-            padding: 4px 8px !important;
-            font-size: 11px !important;
-        }
-        /* Animazione bagliore punteggio e badge +10 */
+
+        /* Animazione punteggio */
         @keyframes scoreBadgeGlow {
-            0% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
-            35% { transform: scale(1.16); box-shadow: 0 0 14px rgba(16, 185, 129, 0.85); background-color: #d1fae5; border-color: #10b981; color: #065f46; }
-            70% { transform: scale(1.06); box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
-            100% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+            0% { transform: scale(1); }
+            35% { transform: scale(1.12); background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+            100% { transform: scale(1); }
         }
         @keyframes floatPlusBlink {
             0% { opacity: 0; transform: translate(0px, 0px) scale(0.75); }
             20% { opacity: 1; transform: translate(4px, -2px) scale(1.15); }
-            40% { opacity: 0.35; transform: translate(6px, -3px) scale(1.05); }
-            60% { opacity: 1; transform: translate(8px, -4px) scale(1.15); }
-            85% { opacity: 0.9; transform: translate(10px, -4px) scale(1); }
+            60% { opacity: 1; transform: translate(8px, -4px) scale(1.1); }
             100% { opacity: 0; transform: translate(12px, -5px) scale(0.9); }
         }
-        .score-glow-active {
-            animation: scoreBadgeGlow 0.95s ease-out;
-        }
-        .score-plus-popup {
-            animation: floatPlusBlink 1.15s ease-out forwards;
-        }
+        .score-glow-active { animation: scoreBadgeGlow 0.95s ease-out; }
+        .score-plus-popup { animation: floatPlusBlink 1.15s ease-out forwards; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Contenitore adattivo per Anteprima Telefono / Desktop -->
-    <div id="mobile-viewport-shell" class="w-full min-h-screen flex flex-col bg-[#f6f5f0]">
-
-    <!-- Schermata Iniziale Full-Screen con Grafica a Pieno Schermo + Titolo e Pulsanti in Bianco -->
-    <section id="home-screen" class="relative flex-1 min-h-screen w-full overflow-hidden bg-[#020617] flex flex-col items-center justify-between px-4 sm:px-8 py-7 sm:py-12 text-center">
-
-        <!-- Pulsante Anteprima Telefono nella Home -->
-        <button onclick="toggleMobilePreview()" id="btn-mobile-preview-home"
-            class="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-mono-tech text-xs font-bold shadow-md transition cursor-pointer">
-            Vista Telefono
-        </button>
-
-        <!-- Sfondo Vettoriale Cosmico-Geometrico a Pieno Schermo -->
-        <div class="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden">
-
-            <!-- 1. TAVOLA VISIONARIA MOBILE A PIENO SCHERMO (< 640px) -->
-            <svg viewBox="0 0 440 780" preserveAspectRatio="xMidYMid slice" class="w-full h-full block sm:hidden" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <radialGradient id="cosmosMob" cx="50%" cy="46%" r="78%">
-                        <stop offset="0%" stop-color="#1e1b4b"/>
-                        <stop offset="42%" stop-color="#0b1938"/>
-                        <stop offset="78%" stop-color="#040b1d"/>
-                        <stop offset="100%" stop-color="#010308"/>
-                    </radialGradient>
-                    <radialGradient id="coreBurstMob" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.58"/>
-                        <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.34"/>
-                        <stop offset="70%" stop-color="#e879f9" stop-opacity="0.16"/>
-                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
-                    </radialGradient>
-                    <linearGradient id="beamPinkMob" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.55"/>
-                        <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <linearGradient id="beamEmeraldMob" x1="100%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.55"/>
-                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <linearGradient id="beamCyanMob" x1="50%" y1="0%" x2="50%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/>
-                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <pattern id="microGridMob" width="11" height="11" patternUnits="userSpaceOnUse">
-                        <path d="M 11 0 L 0 0 0 11" fill="none" stroke="#38bdf8" stroke-width="0.35" stroke-opacity="0.18"/>
-                    </pattern>
-                    <pattern id="macroGridMob" width="55" height="55" patternUnits="userSpaceOnUse">
-                        <rect width="55" height="55" fill="url(#microGridMob)"/>
-                        <path d="M 55 0 L 0 0 0 55" fill="none" stroke="#818cf8" stroke-width="0.7" stroke-opacity="0.28"/>
-                    </pattern>
-                    <filter id="glowMob" x="-30%" y="-30%" width="160%" height="160%">
-                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                        <feMerge>
-                            <feMergeNode in="blur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
-                </defs>
-
-                <rect width="440" height="780" fill="url(#cosmosMob)"/>
-                <rect width="440" height="780" fill="url(#macroGridMob)"/>
-
-                <!-- Fasci di prospettiva radianti dal centro -->
-                <g stroke-width="0.65" opacity="0.3">
-                    <line x1="220" y1="365" x2="0" y2="0" stroke="#38bdf8"/>
-                    <line x1="220" y1="365" x2="440" y2="0" stroke="#e879f9"/>
-                    <line x1="220" y1="365" x2="0" y2="780" stroke="#34d399"/>
-                    <line x1="220" y1="365" x2="440" y2="780" stroke="#fbbf24"/>
-                    <line x1="220" y1="365" x2="220" y2="0" stroke="#7dd3fc"/>
-                    <line x1="220" y1="365" x2="220" y2="780" stroke="#7dd3fc"/>
-                    <line x1="220" y1="365" x2="0" y2="365" stroke="#f472b6"/>
-                    <line x1="220" y1="365" x2="440" y2="365" stroke="#38bdf8"/>
-                </g>
-
-                <!-- Astrolabio multi-anello e stelle geometriche -->
-                <g transform="translate(220, 365)" fill="none">
-                    <circle r="245" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="2 5" opacity="0.45"/>
-                    <circle r="215" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="14 6 2 6" opacity="0.55"/>
-                    <circle r="185" stroke="#38bdf8" stroke-width="0.7" opacity="0.4"/>
-                    <circle r="154" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
-                    <circle r="120" stroke="#34d399" stroke-width="0.8" opacity="0.4"/>
-                    <ellipse rx="220" ry="72" transform="rotate(-24)" stroke="#38bdf8" stroke-width="1.1" opacity="0.48"/>
-                    <ellipse rx="220" ry="72" transform="rotate(24)" stroke="#f472b6" stroke-width="1.1" opacity="0.48"/>
-                    <ellipse rx="200" ry="104" transform="rotate(-58)" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.4"/>
-                    <ellipse rx="200" ry="104" transform="rotate(58)" stroke="#34d399" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.4"/>
-                    <polygon points="0,-215 186,108 -186,108" stroke="#7dd3fc" stroke-width="0.8" opacity="0.32"/>
-                    <polygon points="0,215 186,-108 -186,-108" stroke="#e879f9" stroke-width="0.8" opacity="0.32"/>
-                    <polygon points="215,0 -108,186 -108,-186" stroke="#fbbf24" stroke-width="0.65" opacity="0.24"/>
-                    <polygon points="-215,0 108,186 108,-186" stroke="#34d399" stroke-width="0.65" opacity="0.24"/>
-                </g>
-
-                <!-- Esplosione luminosa centrale -->
-                <circle cx="220" cy="365" r="215" fill="url(#coreBurstMob)"/>
-
-                <!-- NUCLEO CENTRALE COMPLESSO E VISIONARIO (ARCHITETTURA MULTILIVELLO + FASCI DI LUCE) -->
-                <g transform="translate(220, 385)" filter="url(#glowMob)">
-                    <polygon points="0,0 -170,46 -170,-152 0,-198" fill="url(#beamPinkMob)" stroke="#fb7185" stroke-width="2"/>
-                    <polygon points="0,0 170,46 170,-152 0,-198" fill="url(#beamEmeraldMob)" stroke="#34d399" stroke-width="2"/>
-                    <polygon points="0,0 -170,46 0,92 170,46" fill="url(#beamCyanMob)" stroke="#38bdf8" stroke-width="2"/>
-
-                    <g stroke-width="0.6" opacity="0.55">
-                        <line x1="-42.5" y1="11.5" x2="-42.5" y2="-186.5" stroke="#fda4af"/>
-                        <line x1="-85" y1="23" x2="-85" y2="-175" stroke="#fda4af"/>
-                        <line x1="-127.5" y1="34.5" x2="-127.5" y2="-163.5" stroke="#fda4af"/>
-                        <line x1="0" y1="-49.5" x2="-170" y2="-3.5" stroke="#fda4af"/>
-                        <line x1="0" y1="-99" x2="-170" y2="-53" stroke="#fda4af"/>
-                        <line x1="0" y1="-148.5" x2="-170" y2="-102.5" stroke="#fda4af"/>
-
-                        <line x1="42.5" y1="11.5" x2="42.5" y2="-186.5" stroke="#6ee7b7"/>
-                        <line x1="85" y1="23" x2="85" y2="-175" stroke="#6ee7b7"/>
-                        <line x1="127.5" y1="34.5" x2="127.5" y2="-163.5" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-49.5" x2="170" y2="-3.5" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-99" x2="170" y2="-53" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-148.5" x2="170" y2="-102.5" stroke="#6ee7b7"/>
-
-                        <line x1="-42.5" y1="11.5" x2="127.5" y2="57.5" stroke="#7dd3fc"/>
-                        <line x1="-85" y1="23" x2="85" y2="69" stroke="#7dd3fc"/>
-                        <line x1="-127.5" y1="34.5" x2="42.5" y2="80.5" stroke="#7dd3fc"/>
-                        <line x1="42.5" y1="11.5" x2="-127.5" y2="57.5" stroke="#7dd3fc"/>
-                        <line x1="85" y1="23" x2="-85" y2="69" stroke="#7dd3fc"/>
-                        <line x1="127.5" y1="34.5" x2="-42.5" y2="80.5" stroke="#7dd3fc"/>
-                    </g>
-
-                    <line x1="-186" y1="50" x2="0" y2="0" stroke="#ffffff" stroke-width="2.4"/>
-                    <line x1="0" y1="0" x2="186" y2="50" stroke="#ffffff" stroke-width="2.4"/>
-                    <line x1="0" y1="0" x2="0" y2="-215" stroke="#fde047" stroke-width="1.8" stroke-dasharray="5 3"/>
-
-                    <g opacity="0.85">
-                        <polygon points="-35,-18 -75,-7 -115,4 -115,-48 -85,-56 -85,-98 -55,-106 -55,-138 -35,-143"
-                            fill="#fb7185" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.4"/>
-                        <circle cx="-75" cy="-42" r="14" fill="none" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="3 2"/>
-                        <line x1="-115" y1="-48" x2="-35" y2="-70" stroke="#fda4af" stroke-width="1"/>
-
-                        <polygon points="35,-18 115,4 115,-48 85,-56 85,-112 35,-126"
-                            fill="#34d399" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.4"/>
-                        <circle cx="72" cy="-46" r="15" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
-                        <line x1="35" y1="-72" x2="115" y2="-48" stroke="#6ee7b7" stroke-width="1"/>
-
-                        <polygon points="0,20 -88,44 0,68 88,44"
-                            fill="#38bdf8" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.4"/>
-                        <ellipse cx="0" cy="44" rx="34" ry="12" fill="none" stroke="#fde047" stroke-width="1.2"/>
-                    </g>
-
-                    <g stroke-width="1.1" stroke-dasharray="3 2.5" opacity="0.85">
-                        <line x1="0" y1="-128" x2="-55" y2="-138" stroke="#fda4af"/>
-                        <line x1="36" y1="-102" x2="-85" y2="-98" stroke="#fda4af"/>
-                        <line x1="-36" y1="-56" x2="-115" y2="-48" stroke="#fda4af"/>
-                        <line x1="0" y1="-128" x2="85" y2="-112" stroke="#6ee7b7"/>
-                        <line x1="36" y1="-102" x2="115" y2="-48" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-128" x2="0" y2="44" stroke="#7dd3fc"/>
-                        <line x1="-44" y1="-46" x2="-88" y2="44" stroke="#7dd3fc"/>
-                        <line x1="44" y1="-46" x2="88" y2="44" stroke="#7dd3fc"/>
-                    </g>
-
-                    <g>
-                        <polygon points="0,16 -72,-3 -72,-36 0,-17" fill="#d97706" fill-opacity="0.85" stroke="#fde047" stroke-width="1.4"/>
-                        <polygon points="0,16 72,-3 72,-36 0,-17" fill="#f59e0b" fill-opacity="0.85" stroke="#fef08a" stroke-width="1.4"/>
-                        <polygon points="0,-17 -72,-36 0,-55 72,-36" fill="#fde68a" stroke="#ffffff" stroke-width="1.4"/>
-
-                        <polygon points="-44,-32 0,-20 0,-88 -44,-100" fill="#0284c7" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="1.5"/>
-                        <polygon points="44,-32 0,-20 0,-88 44,-100" fill="#38bdf8" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.5"/>
-                        <polygon points="0,-76 -44,-100 0,-112 44,-100" fill="#e0f2fe" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.5"/>
-
-                        <ellipse cx="0" cy="-64" rx="76" ry="22" transform="rotate(-16 0 -64)" fill="none" stroke="#f472b6" stroke-width="1.7"/>
-                        <ellipse cx="0" cy="-64" rx="64" ry="18" transform="rotate(22 0 -64)" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3"/>
-
-                        <polygon points="0,-142 -26,-110 0,-102" fill="#f43f5e" stroke="#ffffff" stroke-width="1.4"/>
-                        <polygon points="0,-142 26,-110 0,-102" fill="#fb7185" stroke="#fef08a" stroke-width="1.4"/>
-                        <circle cx="0" cy="-142" r="4" fill="#ffffff"/>
-                        <circle cx="-72" cy="-36" r="3" fill="#fde047"/>
-                        <circle cx="72" cy="-36" r="3" fill="#fde047"/>
-                    </g>
-                </g>
-
-                <g transform="translate(220, 580)" filter="url(#glowMob)">
-                    <g transform="translate(-105, 4) rotate(-18)" stroke="#e0f2fe" fill="none">
-                        <circle r="54" stroke="#c084fc" stroke-width="0.9" stroke-dasharray="3 3"/>
-                        <ellipse rx="62" ry="20" transform="rotate(25)" stroke="#38bdf8" stroke-width="1"/>
-                        <polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#818cf8" fill-opacity="0.25" stroke="#ffffff" stroke-width="1.4"/>
-                        <polygon points="0,-24 24,16 -24,16" fill="#38bdf8" fill-opacity="0.32" stroke="#fef08a" stroke-width="1.4"/>
-                        <line x1="0" y1="-46" x2="0" y2="-24" stroke-width="1.2"/>
-                        <line x1="40" y1="-23" x2="24" y2="16" stroke-width="1.2"/>
-                        <line x1="-40" y1="-23" x2="-24" y2="16" stroke-width="1.2"/>
-                    </g>
-
-                    <g transform="translate(105, -2) rotate(16)" fill="none">
-                        <circle r="54" stroke="#34d399" stroke-width="0.9" stroke-dasharray="4 3"/>
-                        <rect x="-46" y="-28" width="92" height="56" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.2"/>
-                        <line x1="10" y1="-28" x2="10" y2="28" stroke="#38bdf8" stroke-width="0.9"/>
-                        <line x1="10" y1="6" x2="46" y2="6" stroke="#38bdf8" stroke-width="0.9"/>
-                        <path d="M -46 28 A 56 56 0 0 1 10 -28 A 34 34 0 0 1 46 6 A 22 22 0 0 1 24 28" stroke="#fbbf24" stroke-width="1.8"/>
-                        <path d="M -20 12 A 24 24 0 0 0 4 -12" stroke="#f472b6" stroke-width="1.4"/>
-                    </g>
-                </g>
-
-                <g fill="#ffffff" opacity="0.9">
-                    <circle cx="52" cy="84" r="1.8"/><circle cx="388" cy="96" r="2.2"/><circle cx="72" cy="218" r="1.5"/>
-                    <circle cx="368" cy="204" r="1.8"/><circle cx="38" cy="492" r="2"/><circle cx="402" cy="510" r="1.6"/>
-                    <circle cx="64" cy="705" r="2.2"/><circle cx="378" cy="712" r="1.8"/><circle cx="220" cy="118" r="2.4"/>
-                </g>
-            </svg>
-
-            <!-- 2. TAVOLA VISIONARIA DESKTOP A PIENO SCHERMO (>= 640px) -->
-            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full hidden sm:block" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <radialGradient id="cosmosDesk" cx="50%" cy="50%" r="72%">
-                        <stop offset="0%" stop-color="#1e1b4b"/>
-                        <stop offset="40%" stop-color="#0b1938"/>
-                        <stop offset="78%" stop-color="#040b1d"/>
-                        <stop offset="100%" stop-color="#010308"/>
-                    </radialGradient>
-                    <radialGradient id="coreBurstDesk" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.58"/>
-                        <stop offset="34%" stop-color="#38bdf8" stop-opacity="0.34"/>
-                        <stop offset="68%" stop-color="#e879f9" stop-opacity="0.16"/>
-                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
-                    </radialGradient>
-                    <linearGradient id="beamPinkDesk" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.56"/>
-                        <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <linearGradient id="beamEmeraldDesk" x1="100%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.56"/>
-                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <linearGradient id="beamCyanDesk" x1="50%" y1="0%" x2="50%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/>
-                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.04"/>
-                    </linearGradient>
-                    <pattern id="microGridDesk" width="12" height="12" patternUnits="userSpaceOnUse">
-                        <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#38bdf8" stroke-width="0.35" stroke-opacity="0.16"/>
-                    </pattern>
-                    <pattern id="macroGridDesk" width="60" height="60" patternUnits="userSpaceOnUse">
-                        <rect width="60" height="60" fill="url(#microGridDesk)"/>
-                        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#818cf8" stroke-width="0.7" stroke-opacity="0.28"/>
-                    </pattern>
-                    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
-                        <feGaussianBlur stdDeviation="4" result="blur"/>
-                        <feMerge>
-                            <feMergeNode in="blur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
-                </defs>
-
-                <rect width="1440" height="900" fill="url(#cosmosDesk)"/>
-                <rect width="1440" height="900" fill="url(#macroGridDesk)"/>
-
-                <g stroke-width="0.7" opacity="0.3">
-                    <line x1="720" y1="450" x2="0" y2="0" stroke="#38bdf8"/>
-                    <line x1="720" y1="450" x2="1440" y2="0" stroke="#e879f9"/>
-                    <line x1="720" y1="450" x2="0" y2="900" stroke="#34d399"/>
-                    <line x1="720" y1="450" x2="1440" y2="900" stroke="#fbbf24"/>
-                    <line x1="720" y1="450" x2="320" y2="0" stroke="#818cf8"/>
-                    <line x1="720" y1="450" x2="1120" y2="0" stroke="#818cf8"/>
-                    <line x1="720" y1="450" x2="320" y2="900" stroke="#38bdf8"/>
-                    <line x1="720" y1="450" x2="1120" y2="900" stroke="#f472b6"/>
-                    <line x1="720" y1="450" x2="0" y2="450" stroke="#7dd3fc"/>
-                    <line x1="720" y1="450" x2="1440" y2="450" stroke="#7dd3fc"/>
-                </g>
-
-                <g transform="translate(720, 450)" fill="none">
-                    <circle r="395" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="2 6" opacity="0.4"/>
-                    <circle r="350" stroke="#c084fc" stroke-width="1.3" stroke-dasharray="18 6 2 6" opacity="0.55"/>
-                    <circle r="305" stroke="#38bdf8" stroke-width="0.8" opacity="0.4"/>
-                    <circle r="260" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="5 5" opacity="0.5"/>
-                    <circle r="215" stroke="#34d399" stroke-width="0.9" opacity="0.45"/>
-                    <ellipse rx="365" ry="118" transform="rotate(-18)" stroke="#38bdf8" stroke-width="1.2" opacity="0.48"/>
-                    <ellipse rx="365" ry="118" transform="rotate(18)" stroke="#f472b6" stroke-width="1.2" opacity="0.48"/>
-                    <ellipse rx="330" ry="155" transform="rotate(-48)" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="7 4" opacity="0.4"/>
-                    <ellipse rx="330" ry="155" transform="rotate(48)" stroke="#34d399" stroke-width="0.9" stroke-dasharray="7 4" opacity="0.4"/>
-                    <polygon points="0,-350 303,175 -303,175" stroke="#7dd3fc" stroke-width="0.9" opacity="0.34"/>
-                    <polygon points="0,350 303,-175 -303,-175" stroke="#e879f9" stroke-width="0.9" opacity="0.34"/>
-                    <polygon points="350,0 -175,303 -175,-303" stroke="#fbbf24" stroke-width="0.7" opacity="0.25"/>
-                    <polygon points="-350,0 175,303 175,-303" stroke="#34d399" stroke-width="0.7" opacity="0.25"/>
-                </g>
-
-                <circle cx="720" cy="450" r="335" fill="url(#coreBurstDesk)"/>
-
-                <g transform="translate(225, 420) scale(1.22)" filter="url(#neonGlow)">
-                    <g transform="translate(-10, -85) rotate(-16)">
-                        <circle r="96" fill="none" stroke="#818cf8" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.65"/>
-                        <circle r="74" fill="none" stroke="#38bdf8" stroke-width="1.1" opacity="0.7"/>
-                        <ellipse rx="112" ry="32" transform="rotate(-24)" fill="none" stroke="#f472b6" stroke-width="1.1" opacity="0.65"/>
-                        <ellipse rx="112" ry="32" transform="rotate(38)" fill="none" stroke="#34d399" stroke-width="0.9" stroke-dasharray="5 3" opacity="0.55"/>
-
-                        <g stroke="#e0f2fe" fill="none">
-                            <polygon points="0,-66 57,-33 57,33 0,66 -57,33 -57,-33" fill="#6366f1" fill-opacity="0.26" stroke="#ffffff" stroke-width="1.5"/>
-                            <polygon points="0,-35 35,23 -35,23" fill="#38bdf8" fill-opacity="0.34" stroke="#fef08a" stroke-width="1.6"/>
-                            <polygon points="0,35 35,-23 -35,-23" stroke="#f472b6" stroke-width="1.1" stroke-dasharray="3 3"/>
-                            <line x1="0" y1="-66" x2="0" y2="-35" stroke-width="1.4"/>
-                            <line x1="57" y1="-33" x2="0" y2="-35" stroke-width="1.3"/>
-                            <line x1="57" y1="-33" x2="35" y2="23" stroke-width="1.3"/>
-                            <line x1="-57" y1="-33" x2="0" y2="-35" stroke-width="1.3"/>
-                            <line x1="-57" y1="-33" x2="-35" y2="23" stroke-width="1.3"/>
-                            <line x1="57" y1="33" x2="35" y2="23" stroke-width="1.3"/>
-                            <line x1="-57" y1="33" x2="-35" y2="23" stroke-width="1.3"/>
-                            <line x1="0" y1="66" x2="35" y2="23" stroke-width="1.3"/>
-                            <line x1="0" y1="66" x2="-35" y2="23" stroke-width="1.3"/>
-                            <circle cx="0" cy="-66" r="3.2" fill="#fbbf24" stroke="none"/>
-                            <circle cx="0" cy="-35" r="3.2" fill="#ffffff" stroke="none"/>
-                            <circle cx="35" cy="23" r="3.2" fill="#ffffff" stroke="none"/>
-                            <circle cx="-35" cy="23" r="3.2" fill="#ffffff" stroke="none"/>
-                        </g>
-                    </g>
-
-                    <g transform="translate(-25, 118) rotate(-22) skewX(12)">
-                        <rect x="-77" y="-47" width="154" height="95" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.3"/>
-                        <line x1="18" y1="-47" x2="18" y2="48" stroke="#38bdf8" stroke-width="1"/>
-                        <line x1="18" y1="12" x2="77" y2="12" stroke="#38bdf8" stroke-width="1"/>
-                        <line x1="41" y1="12" x2="41" y2="48" stroke="#38bdf8" stroke-width="0.9"/>
-                        <line x1="-77" y1="-47" x2="77" y2="48" stroke="#818cf8" stroke-width="0.8" stroke-dasharray="3 3"/>
-                        <path d="M -77 48 A 95 95 0 0 1 18 -47 A 59 59 0 0 1 77 12 A 36 36 0 0 1 41 48 A 23 23 0 0 1 18 25"
-                            fill="none" stroke="#fbbf24" stroke-width="2.1"/>
-                        <circle cx="18" cy="25" r="3" fill="#fde047"/>
-                    </g>
-
-                    <g transform="translate(88, 52) rotate(36)">
-                        <path d="M -52 108 A 74 74 0 0 1 54 106" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 3"/>
-                        <rect x="-3.5" y="-18" width="7" height="16" rx="2" fill="#fde047"/>
-                        <circle cx="0" cy="4" r="9.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.8"/>
-                        <circle cx="0" cy="4" r="3.5" fill="#38bdf8"/>
-                        <polygon points="-5,12 -24,112 -17,114 -1,13" fill="#e2e8f0"/>
-                        <polygon points="5,12 24,112 17,114 1,13" fill="#94a3b8"/>
-                        <line x1="-15" y1="68" x2="15" y2="68" stroke="#fbbf24" stroke-width="2"/>
-                        <line x1="-20" y1="112" x2="-24" y2="128" stroke="#ffffff" stroke-width="1.6"/>
-                        <line x1="20" y1="112" x2="24" y2="128" stroke="#38bdf8" stroke-width="2.2"/>
-                    </g>
-                </g>
-
-                <g transform="translate(720, 485) scale(1.26)" filter="url(#neonGlow)">
-                    <polygon points="0,0 -184,49 -184,-164 0,-213" fill="url(#beamPinkDesk)" stroke="#fb7185" stroke-width="2.2"/>
-                    <polygon points="0,0 184,49 184,-164 0,-213" fill="url(#beamEmeraldDesk)" stroke="#34d399" stroke-width="2.2"/>
-                    <polygon points="0,0 -184,49 0,98 184,49" fill="url(#beamCyanDesk)" stroke="#38bdf8" stroke-width="2.2"/>
-
-                    <g stroke-width="0.65" opacity="0.55">
-                        <line x1="-46" y1="12.2" x2="-46" y2="-200.8" stroke="#fda4af"/>
-                        <line x1="-92" y1="24.5" x2="-92" y2="-188.5" stroke="#fda4af"/>
-                        <line x1="-138" y1="36.7" x2="-138" y2="-176.3" stroke="#fda4af"/>
-                        <line x1="0" y1="-53" x2="-184" y2="-4" stroke="#fda4af"/>
-                        <line x1="0" y1="-106" x2="-184" y2="-57" stroke="#fda4af"/>
-                        <line x1="0" y1="-159" x2="-184" y2="-110" stroke="#fda4af"/>
-
-                        <line x1="46" y1="12.2" x2="46" y2="-200.8" stroke="#6ee7b7"/>
-                        <line x1="92" y1="24.5" x2="92" y2="-188.5" stroke="#6ee7b7"/>
-                        <line x1="138" y1="36.7" x2="138" y2="-176.3" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-53" x2="184" y2="-4" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-106" x2="184" y2="-57" stroke="#6ee7b7"/>
-                        <line x1="0" y1="-159" x2="184" y2="-110" stroke="#6ee7b7"/>
-
-                        <line x1="-46" y1="12.2" x2="138" y2="61.2" stroke="#7dd3fc"/>
-                        <line x1="-92" y1="24.5" x2="92" y2="73.5" stroke="#7dd3fc"/>
-                        <line x1="-138" y1="36.7" x2="46" y2="85.7" stroke="#7dd3fc"/>
-                        <line x1="46" y1="12.2" x2="-138" y2="61.2" stroke="#7dd3fc"/>
-                        <line x1="92" y1="24.5" x2="-92" y2="73.5" stroke="#7dd3fc"/>
-                        <line x1="138" y1="36.7" x2="-46" y2="85.7" stroke="#7dd3fc"/>
-                    </g>
-
-                    <line x1="0" y1="0" x2="-198" y2="52.7" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="0" y1="0" x2="198" y2="52.7" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="0" y1="0" x2="0" y2="-228" stroke="#fde047" stroke-width="1.8" stroke-dasharray="6 4"/>
-
-                    <g opacity="0.88">
-                        <polygon points="-38,-19 -82,-7 -126,5 -126,-52 -92,-61 -92,-106 -60,-115 -60,-148 -38,-154"
-                            fill="#fb7185" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5"/>
-                        <polygon points="-60,-68 -92,-59 -92,-92 -60,-101" fill="#fef08a" fill-opacity="0.25" stroke="#fde047" stroke-width="1.1"/>
-                        <circle cx="-82" cy="-36" r="15" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 2"/>
-                        <line x1="-126" y1="-52" x2="-38" y2="-76" stroke="#fda4af" stroke-width="1.1"/>
-                        <line x1="-82" y1="-150" x2="-82" y2="10" stroke="#fda4af" stroke-width="0.9" stroke-dasharray="4 3"/>
-
-                        <polygon points="38,-19 126,5 126,-52 92,-61 92,-120 38,-135"
-                            fill="#34d399" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5"/>
-                        <polygon points="60,-65 92,-56 92,-96 60,-105" fill="#38bdf8" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="1.1"/>
-                        <circle cx="82" cy="-42" r="16" fill="none" stroke="#fef08a" stroke-width="1.2"/>
-                        <line x1="38" y1="-78" x2="126" y2="-52" stroke="#6ee7b7" stroke-width="1.1"/>
-                        <line x1="82" y1="-145" x2="82" y2="10" stroke="#6ee7b7" stroke-width="0.9" stroke-dasharray="4 3"/>
-
-                        <polygon points="0,22 -96,47 0,72 96,47"
-                            fill="#38bdf8" fill-opacity="0.36" stroke="#ffffff" stroke-width="1.5"/>
-                        <polygon points="0,32 -52,46 0,60 52,46"
-                            fill="#c084fc" fill-opacity="0.3" stroke="#f472b6" stroke-width="1.2"/>
-                        <ellipse cx="0" cy="47" rx="38" ry="13" fill="none" stroke="#fde047" stroke-width="1.3"/>
-                        <line x1="-96" y1="47" x2="96" y2="47" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="3 2"/>
-                        <line x1="0" y1="22" x2="0" y2="72" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="3 2"/>
-                    </g>
-
-                    <g stroke-width="1.15" stroke-dasharray="3.5 2.5" opacity="0.88">
-                        <line x1="0" y1="-148" x2="-60" y2="-148" stroke="#fda4af"/>
-                        <line x1="42" y1="-108" x2="-92" y2="-106" stroke="#fda4af"/>
-                        <line x1="-46" y1="-60" x2="-126" y2="-52" stroke="#fda4af"/>
-                        <line x1="0" y1="16" x2="-126" y2="5" stroke="#fda4af"/>
-
-                        <line x1="0" y1="-148" x2="92" y2="-120" stroke="#6ee7b7"/>
-                        <line x1="46" y1="-96" x2="126" y2="-52" stroke="#6ee7b7"/>
-                        <line x1="0" y1="16" x2="126" y2="5" stroke="#6ee7b7"/>
-
-                        <line x1="0" y1="-148" x2="0" y2="47" stroke="#7dd3fc"/>
-                        <line x1="-46" y1="-60" x2="-96" y2="47" stroke="#7dd3fc"/>
-                        <line x1="46" y1="-60" x2="96" y2="47" stroke="#7dd3fc"/>
-                        <line x1="0" y1="16" x2="0" y2="72" stroke="#7dd3fc"/>
-                    </g>
-
-                    <g>
-                        <polygon points="0,16 -78,-4 -78,-38 0,-18" fill="#d97706" fill-opacity="0.88" stroke="#fde047" stroke-width="1.5"/>
-                        <polygon points="0,16 78,-4 78,-38 0,-18" fill="#f59e0b" fill-opacity="0.88" stroke="#fef08a" stroke-width="1.5"/>
-                        <polygon points="0,-18 -78,-38 0,-58 78,-38" fill="#fde68a" stroke="#ffffff" stroke-width="1.5"/>
-
-                        <polygon points="-78,-38 -42,-48 -42,-82 -78,-72" fill="#ea580c" stroke="#fde047" stroke-width="1.4"/>
-                        <polygon points="-42,-48 -14,-41 -14,-75 -42,-82" fill="#fb923c" stroke="#ffffff" stroke-width="1.4"/>
-                        <polygon points="-78,-72 -42,-82 -14,-75 -50,-65" fill="#fed7aa" stroke="#ffffff" stroke-width="1.4"/>
-
-                        <polygon points="-46,-26 0,-14 0,-94 -46,-106" fill="#0284c7" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="1.6"/>
-                        <polygon points="46,-26 0,-14 0,-94 46,-106" fill="#38bdf8" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.6"/>
-                        <polygon points="0,-82 -46,-106 0,-118 46,-106" fill="#e0f2fe" fill-opacity="0.92" stroke="#ffffff" stroke-width="1.6"/>
-
-                        <ellipse cx="0" cy="-68" rx="84" ry="24" transform="rotate(-17 0 -68)" fill="none" stroke="#f472b6" stroke-width="1.8"/>
-                        <ellipse cx="0" cy="-68" rx="70" ry="20" transform="rotate(24 0 -68)" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5 3"/>
-
-                        <polygon points="0,-152 -28,-116 0,-107" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>
-                        <polygon points="0,-152 28,-116 0,-107" fill="#fb7185" stroke="#fef08a" stroke-width="1.5"/>
-
-                        <circle cx="0" cy="-152" r="4" fill="#ffffff"/>
-                        <circle cx="-46" cy="-106" r="3.4" fill="#fef08a"/>
-                        <circle cx="46" cy="-106" r="3.4" fill="#fef08a"/>
-                        <circle cx="-78" cy="-72" r="3.2" fill="#38bdf8"/>
-                        <circle cx="0" cy="-14" r="3.4" fill="#ffffff"/>
-                    </g>
-                </g>
-
-                <g transform="translate(1205, 445) scale(1.25)" filter="url(#neonGlow)">
-                    <circle r="118" fill="none" stroke="#34d399" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.55"/>
-                    <circle r="92" fill="none" stroke="#f472b6" stroke-width="1" stroke-dasharray="10 4" opacity="0.5"/>
-                    <ellipse rx="122" ry="38" transform="rotate(26)" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.6"/>
-
-                    <g transform="rotate(14)">
-                        <line x1="-108" y1="0" x2="108" y2="0" stroke="#ffffff" stroke-width="1.8"/>
-                        <line x1="0" y1="-108" x2="0" y2="108" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 4"/>
-
-                        <polygon points="-78,-42 -48,-42 -48,-80 -16,-80 -16,-14 -78,-14"
-                            fill="#fb7185" fill-opacity="0.42" stroke="#ffffff" stroke-width="1.6"/>
-                        <rect x="-78" y="16" width="62" height="62"
-                            fill="#38bdf8" fill-opacity="0.42" stroke="#ffffff" stroke-width="1.6"/>
-                        <circle cx="-47" cy="47" r="16" fill="none" stroke="#fef08a" stroke-width="1.3"/>
-                        <rect x="16" y="-80" width="62" height="66"
-                            fill="#34d399" fill-opacity="0.42" stroke="#ffffff" stroke-width="1.6"/>
-                        <line x1="16" y1="-42" x2="78" y2="-42" stroke="#fef08a" stroke-width="1.4"/>
-
-                        <g fill="none" stroke-width="1.6">
-                            <path d="M 0 16 A 16 16 0 0 0 16 0" stroke="#34d399"/>
-                            <path d="M 0 47 A 47 47 0 0 0 47 0" stroke="#fbbf24"/>
-                            <path d="M 0 78 A 78 78 0 0 0 78 0" stroke="#f472b6"/>
-                        </g>
-
-                        <g stroke="#7dd3fc" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.85">
-                            <line x1="-78" y1="-14" x2="-78" y2="16"/>
-                            <line x1="-48" y1="-42" x2="-48" y2="16"/>
-                            <line x1="-16" y1="-14" x2="-16" y2="16"/>
-                            <line x1="-16" y1="-80" x2="16" y2="-80"/>
-                            <line x1="-48" y1="-42" x2="16" y2="-42"/>
-                            <line x1="-16" y1="16" x2="0" y2="16"/>
-                            <line x1="-16" y1="78" x2="0" y2="78"/>
-                        </g>
-                    </g>
-
-                    <g transform="translate(56, 56) rotate(-24)">
-                        <polygon points="-36,24 38,24 -36,-24" fill="#38bdf8" fill-opacity="0.18" stroke="#ffffff" stroke-width="1.4"/>
-                        <polygon points="-24,14 14,14 -24,-10" fill="none" stroke="#7dd3fc" stroke-width="0.9"/>
-                        <line x1="-28" y1="24" x2="-28" y2="19" stroke="#fde047" stroke-width="1"/>
-                        <line x1="-16" y1="24" x2="-16" y2="19" stroke="#fde047" stroke-width="1"/>
-                        <line x1="-4" y1="24" x2="-4" y2="19" stroke="#fde047" stroke-width="1"/>
-                        <line x1="8" y1="24" x2="8" y2="19" stroke="#fde047" stroke-width="1"/>
-                        <line x1="20" y1="24" x2="20" y2="19" stroke="#fde047" stroke-width="1"/>
-                    </g>
-                </g>
-
-                <g fill="#ffffff" opacity="0.9">
-                    <circle cx="92" cy="94" r="2.2"/><circle cx="462" cy="88" r="2.6"/><circle cx="988" cy="86" r="2.4"/>
-                    <circle cx="1352" cy="98" r="2.2"/><circle cx="518" cy="212" r="1.7"/><circle cx="934" cy="208" r="1.8"/>
-                    <circle cx="78" cy="465" r="2"/><circle cx="1364" cy="458" r="2"/><circle cx="488" cy="758" r="2.3"/>
-                    <circle cx="952" cy="764" r="2.3"/><circle cx="720" cy="72" r="2.8"/><circle cx="720" cy="828" r="2.4"/>
-                </g>
-            </svg>
-
-            <!-- Sfumatura morbida in alto e in basso per far risaltare ancora di più titolo e pulsanti bianchi -->
-            <div class="absolute inset-0 bg-gradient-to-b from-[#020617]/75 via-transparent to-[#020617]/80"></div>
-        </div>
-
-        <!-- Intestazione in Bianco Brillante in Primo Piano -->
-        <div class="relative z-10 space-y-2.5 max-w-3xl pt-1 sm:pt-3">
-            <span class="inline-block px-3.5 py-1 rounded-md bg-white/10 backdrop-blur-md border border-white/25 text-sky-200 font-mono-tech text-[11px] sm:text-xs font-bold uppercase tracking-widest shadow-sm">
-                Disegno Tecnico
-            </span>
-            <h1 class="text-3xl sm:text-6xl font-extrabold text-white tracking-tight drop-shadow-[0_6px_24px_rgba(2,6,23,0.95)]">
-                Proiezioni Ortogonali
-            </h1>
-        </div>
-
-        <!-- Tre Pulsanti in Bianco ad Alto Contrasto in Basso -->
-        <div class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-5 w-full max-w-4xl pb-1 sm:pb-3">
-            <button onclick="openAppSection('objects')"
-                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
-                <div class="flex items-center justify-between gap-1">
-                    <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
-                        Oggetti
-                    </span>
-                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-rose-600 transition-all duration-200 group-hover:translate-x-1">
-                        →
-                    </span>
-                </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-rose-500 group-hover:w-full transition-all duration-300"></div>
-            </button>
-
-            <button onclick="openAppSection('solids')"
-                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
-                <div class="flex items-center justify-between gap-1">
-                    <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
-                        Solidi
-                    </span>
-                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-sky-600 transition-all duration-200 group-hover:translate-x-1">
-                        →
-                    </span>
-                </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-sky-500 group-hover:w-full transition-all duration-300"></div>
-            </button>
-
-            <button onclick="openAppSection('exercises')"
-                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(52,211,153,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
-                <div class="flex items-center justify-between gap-1">
-                    <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
-                        Esercizi
-                    </span>
-                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-emerald-600 transition-all duration-200 group-hover:translate-x-1">
-                        →
-                    </span>
-                </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-emerald-500 group-hover:w-full transition-all duration-300"></div>
-            </button>
-        </div>
-    </section>
-
-    <!-- Intestazione Sezioni Interne (nascosta nella Home) -->
-    <header id="app-header" class="hidden bg-[#fbfaf7] border-b border-slate-300 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-            <div id="header-top-row" class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <div>
-                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
-                            Proiezioni Ortogonali
-                        </h1>
-                    </div>
-                </div>
-
-                <!-- Selettore Pagina segmentato -->
-                <div id="header-nav-tabs" class="inline-flex p-0.5 rounded-sm bg-[#efede6] border border-slate-300 gap-0.5 shrink-0">
-                    <button onclick="showHomeScreen()"
-                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition">
-                        Home
+<div id="mobile-viewport-shell" class="paper-grid w-full min-h-screen flex flex-col">
+    <!-- Schermata Home -->
+    <section id="home-screen" class="paper-grid relative flex-1 min-h-screen w-full flex flex-col items-center justify-center px-5 sm:px-10 py-10 text-[#1a1a1a]">
+
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+
+            <div>
+                <p class="font-serif-title italic text-base sm:text-lg text-slate-600 mb-2">Disegno tecnico</p>
+                <h1 class="font-serif-title text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight">
+                    Proiezioni<br>ortogonali
+                </h1>
+                <p class="mt-4 text-sm sm:text-base text-slate-700 max-w-md leading-relaxed">
+                    Dall'oggetto reale al disegno sul foglio: vista di fronte, dall'alto e di fianco.
+                </p>
+
+                <nav class="mt-8 border-t border-[#1a1a1a]/35 max-w-md">
+                    <button onclick="openAppSection('objects')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">01</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Oggetti</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Casetta, sedia, auto, maniglia, bullone, staffa</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
                     </button>
-                    <button onclick="switchSection('objects')" id="tab-section-objects"
-                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition">
-                        Oggetti
+
+                    <button onclick="openAppSection('solids')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">02</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Solidi</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Cubo, piramide, cilindro, cono, prismi</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
                     </button>
-                    <button onclick="switchSection('solids')" id="tab-section-solids"
-                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-                        Solidi
+
+                    <button onclick="openAppSection('exercises')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">03</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Esercizi</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Colora, costruisci, disegna, quiz, ombra</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
                     </button>
-                    <button onclick="switchSection('exercises')" id="tab-section-exercises"
-                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-                        Esercizi
-                    </button>
-                    <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" title="Simula schermo smartphone"
-                        class="hidden px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-mono-tech font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition">
-                        Telefono
-                    </button>
-                </div>
+                </nav>
             </div>
 
-            <!-- Selettore Oggetto / Solido / Modalità Esercizio -->
-            <div id="header-selectors-scroll" class="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5">
-                <!-- Barra Pulsanti Oggetti Reali -->
-                <div id="selector-objects" class="flex flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
-                    <button onclick="selectObject('house')" id="btn-obj-house"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
-                        Casetta
-                    </button>
+            <!-- Illustrazione SVG: proiezioni ortogonali di una scala a gradini -->
+            <div class="flex justify-center">
+                <svg viewBox="40 10 300 280" class="w-full max-w-[420px] h-auto" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+                    <defs>
+                        <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+                            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+                        </filter>
+                        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <line x1="0" y1="0" x2="0" y2="5" stroke="#1a1a1a" stroke-opacity="0.22" stroke-width="0.7"/>
+                        </pattern>
+                    </defs>
 
-                    <button onclick="selectObject('chair')" id="btn-obj-chair"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Sedia
-                    </button>
+                    <g filter="url(#pencil)" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Quadranti PV, PL, PO -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.55" stroke-width="1">
+                            <rect x="90" y="40" width="110" height="110"/>
+                            <rect x="200" y="40" width="110" height="110"/>
+                            <rect x="90" y="150" width="110" height="110"/>
+                        </g>
 
-                    <button onclick="selectObject('car')" id="btn-obj-car"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Auto
-                    </button>
+                        <!-- Linea di terra LT e asse verticale -->
+                        <line x1="78" y1="150" x2="322" y2="150" stroke="#1a1a1a" stroke-width="1.6"/>
+                        <line x1="200" y1="28" x2="200" y2="272" stroke="#1a1a1a" stroke-opacity="0.6" stroke-width="1"/>
 
-                    <button onclick="selectObject('handle')" id="btn-obj-handle"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Maniglia
-                    </button>
+                        <!-- Linee di proiezione tratteggiate -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.5" stroke-width="0.8" stroke-dasharray="4 3">
+                            <line x1="110" y1="140" x2="110" y2="160"/>
+                            <line x1="150" y1="140" x2="150" y2="160"/>
+                            <line x1="190" y1="140" x2="190" y2="160"/>
+                            <line x1="150" y1="80" x2="210" y2="80"/>
+                            <line x1="190" y1="110" x2="210" y2="110"/>
+                            <line x1="190" y1="140" x2="210" y2="140"/>
+                            <line x1="110" y1="160" x2="200" y2="160"/>
+                            <line x1="110" y1="190" x2="200" y2="190"/>
+                            <line x1="110" y1="220" x2="200" y2="220"/>
+                            <line x1="210" y1="150" x2="210" y2="80"/>
+                            <line x1="240" y1="150" x2="240" y2="80"/>
+                            <line x1="270" y1="150" x2="270" y2="110"/>
+                        </g>
 
-                    <button onclick="selectObject('bolt')" id="btn-obj-bolt"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Bullone
-                    </button>
+                        <!-- Archi di ribaltamento -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.7" stroke-width="0.9">
+                            <path d="M200 160 A10 10 0 0 0 210 150"/>
+                            <path d="M200 190 A40 40 0 0 0 240 150"/>
+                            <path d="M200 220 A70 70 0 0 0 270 150"/>
+                        </g>
 
-                    <button onclick="selectObject('bracket')" id="btn-obj-bracket"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Staffa
-                    </button>
+                        <!-- Vista frontale PV (profilo a gradini) -->
+                        <polygon points="110,80 150,80 150,110 190,110 190,140 110,140"
+                                 fill="url(#hatch)" stroke="#b3261e" stroke-width="2"/>
+                        <!-- Vista laterale PL -->
+                        <polygon points="210,80 240,80 240,110 270,110 270,140 210,140"
+                                 fill="url(#hatch)" stroke="#2e7d4f" stroke-width="2"/>
+                        <!-- Vista dall'alto PO -->
+                        <g stroke="#1f4e8c" stroke-width="2">
+                            <rect x="110" y="160" width="80" height="60" fill="url(#hatch)"/>
+                            <line x1="150" y1="160" x2="150" y2="190"/>
+                            <line x1="110" y1="190" x2="150" y2="190"/>
+                        </g>
+                    </g>
+
+                    <!-- Etichette PV, PL, PO, LT -->
+                    <g font-family="'Source Serif 4', Georgia, serif" font-style="italic" font-size="13">
+                        <text x="96" y="55" fill="#b3261e">PV</text>
+                        <text x="304" y="55" text-anchor="end" fill="#2e7d4f">PL</text>
+                        <text x="96" y="252" fill="#1f4e8c">PO</text>
+                        <text x="318" y="145" text-anchor="end" fill="#1a1a1a" fill-opacity="0.7" font-size="10">LT</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <button onclick="toggleMobilePreview()" id="btn-mobile-preview-home"
+            class="absolute bottom-3 right-4 text-[11px] text-slate-500 underline underline-offset-2 hover:text-slate-900 cursor-pointer">
+            Vista Telefono
+        </button>
+    </section>
+
+    <!-- INTESTAZIONE SEZIONI INTERNE -->
+    <header id="app-header" class="hidden paper-grid border-b border-[#1a1a1a]/35 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-1">
+            <div id="header-top-row" class="flex items-end justify-between gap-3 overflow-x-auto no-scrollbar w-full">
+                <h1 class="font-serif-title text-base sm:text-lg font-bold pb-1.5 shrink-0">Proiezioni ortogonali</h1>
+                <div id="header-nav-tabs" class="flex shrink-0">
+                    <button onclick="showHomeScreen()" class="nav-tab">Home</button>
+                    <button onclick="switchSection('objects')" id="tab-section-objects" class="nav-tab is-active">Oggetti</button>
+                    <button onclick="switchSection('solids')" id="tab-section-solids" class="nav-tab">Solidi</button>
+                    <button onclick="switchSection('exercises')" id="tab-section-exercises" class="nav-tab">Esercizi</button>
+                    <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" class="hidden md:inline-block nav-tab">Telefono</button>
                 </div>
+            </div>
+        </div>
 
-                <!-- Barra Pulsanti Figure Geometriche Fondamentali -->
-                <div id="selector-solids" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
-                    <button onclick="selectObject('cube')" id="btn-obj-cube"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Cubo
-                    </button>
+        <div id="header-selectors-scroll" class="max-w-7xl mx-auto px-2 sm:px-3 overflow-x-auto no-scrollbar border-t border-[#1a1a1a]/15">
+            <div id="selector-objects" class="flex items-center gap-0.5">
+                <button onclick="selectObject('house')" id="btn-obj-house" class="sel-tab is-active">Casetta</button>
+                <button onclick="selectObject('chair')" id="btn-obj-chair" class="sel-tab">Sedia</button>
+                <button onclick="selectObject('car')" id="btn-obj-car" class="sel-tab">Auto</button>
+                <button onclick="selectObject('handle')" id="btn-obj-handle" class="sel-tab">Maniglia</button>
+                <button onclick="selectObject('bolt')" id="btn-obj-bolt" class="sel-tab">Bullone</button>
+                <button onclick="selectObject('bracket')" id="btn-obj-bracket" class="sel-tab">Staffa</button>
+            </div>
 
-                    <button onclick="selectObject('cuboid')" id="btn-obj-cuboid"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Parallelepipedo
-                    </button>
+            <div id="selector-solids" class="hidden items-center gap-0.5">
+                <button onclick="selectObject('cube')" id="btn-obj-cube" class="sel-tab">Cubo</button>
+                <button onclick="selectObject('cuboid')" id="btn-obj-cuboid" class="sel-tab">Parallelepipedo</button>
+                <button onclick="selectObject('tetrahedron')" id="btn-obj-tetrahedron" class="sel-tab">Tetraedro</button>
+                <button onclick="selectObject('pyramid')" id="btn-obj-pyramid" class="sel-tab">Piramide</button>
+                <button onclick="selectObject('cylinder')" id="btn-obj-cylinder" class="sel-tab">Cilindro</button>
+                <button onclick="selectObject('cone')" id="btn-obj-cone" class="sel-tab">Cono</button>
+                <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism" class="sel-tab">Prisma pentagonale</button>
+                <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism" class="sel-tab">Prisma esagonale</button>
+            </div>
 
-                    <button onclick="selectObject('tetrahedron')" id="btn-obj-tetrahedron"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Tetraedro
-                    </button>
-
-                    <button onclick="selectObject('pyramid')" id="btn-obj-pyramid"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Piramide
-                    </button>
-
-                    <button onclick="selectObject('cylinder')" id="btn-obj-cylinder"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Cilindro
-                    </button>
-
-                    <button onclick="selectObject('cone')" id="btn-obj-cone"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Cono
-                    </button>
-
-                    <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Prisma Pentagonale
-                    </button>
-
-                    <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Prisma Esagonale
-                    </button>
-                </div>
-
-                <!-- Barra Pulsanti Modalità Esercizi -->
-                <div id="selector-exercises" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
-                    <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
-                        Colora
-                    </button>
-
-                    <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Costruisci
-                    </button>
-
-                    <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Disegna
-                    </button>
-
-                    <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Quiz
-                    </button>
-
-                    <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow"
-                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
-                        Ombra
-                    </button>
-                </div>
+            <div id="selector-exercises" class="hidden items-center gap-0.5">
+                <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint" class="sel-tab is-active">Colora</button>
+                <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d" class="sel-tab">Costruisci</button>
+                <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d" class="sel-tab">Disegna</button>
+                <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz" class="sel-tab">Quiz</button>
+                <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow" class="sel-tab">Ombra</button>
             </div>
         </div>
     </header>
 
-    <!-- Contenuto Principale (Esplorazione 3D -> Foglio, nascosto all'avvio nella Home) -->
+    <!-- ESPLORATORE 3D -> FOGLIO -->
     <main id="main-explorer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid-cols-1 lg:grid-cols-12 gap-4">
 
-        <!-- Colonna Sinistra: Spazio 3D Interattivo + Controlli Apertura -->
-        <section class="lg:col-span-8 flex flex-col gap-4">
-            <div class="bg-[#fbfaf7] rounded-sm border border-slate-300 overflow-hidden flex flex-col">
+        <section id="explorer-viewer-col" class="lg:col-span-8 flex flex-col gap-4">
+            <div class="bg-[#fbfaf7] border border-slate-300 overflow-hidden flex flex-col">
 
-                <!-- Barra Pulsanti Vista Rapida -->
-                <div class="bg-[#f1efe9] border-b border-slate-300 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-slate-500">Vista:</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setCameraView('3d')" id="cam-3d"
-                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-slate-900 text-white transition">
-                            3D
-                        </button>
-                        <button onclick="setCameraView('iso')" id="cam-iso"
-                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition">
-                            Assonometria
-                        </button>
-                        <button onclick="setCameraView('pv')" id="cam-pv"
-                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
-                            PV
-                        </button>
-                        <button onclick="setCameraView('po')" id="cam-po"
-                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
-                            PO
-                        </button>
-                        <button onclick="setCameraView('pl')" id="cam-pl"
-                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
-                            PL
-                        </button>
-                        <button onclick="setCameraView('sheet')" id="cam-sheet"
-                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition">
-                            Foglio 2D
-                        </button>
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500">Vista</span>
+                    <div class="flex flex-wrap gap-1">
+                        <button onclick="setCameraView('3d')" id="cam-3d" class="cam-btn is-active" style="color:#1a1a1a">3D</button>
+                        <button onclick="setCameraView('iso')" id="cam-iso" class="cam-btn">Assonometria</button>
+                        <button onclick="setCameraView('pv')" id="cam-pv" class="cam-btn cam-pv">PV</button>
+                        <button onclick="setCameraView('po')" id="cam-po" class="cam-btn cam-po">PO</button>
+                        <button onclick="setCameraView('pl')" id="cam-pl" class="cam-btn cam-pl">PL</button>
+                        <button onclick="setCameraView('sheet')" id="cam-sheet" class="cam-btn cam-sheet">Foglio 2D</button>
                     </div>
                 </div>
 
-                <!-- Area Canvas 3D -->
-                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]">
-                    <!-- Badge Stato Chiuso / Aperto -->
-                    <div id="state-badge" class="absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none">
-                        3D (0%)
-                    </div>
+                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-[#efede6]">
+                    <div id="state-badge" class="state-badge">3D (0%)</div>
                 </div>
 
-                <!-- Pannello Comandi Apertura Piani & Linee -->
                 <div class="p-4 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-3.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">
-                                Ribaltamento dei piani
-                            </h2>
-                        </div>
-
+                        <h2 class="font-serif-title text-base sm:text-lg font-bold">Ribaltamento dei piani</h2>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="animateUnfold(0)"
-                                class="px-3 py-1.5 rounded-sm bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                                class="px-3 py-1.5 bg-transparent hover:bg-slate-100 text-[#1a1a1a] border border-[#1a1a1a] font-semibold text-xs sm:text-sm transition">
                                 Chiudi 3D
                             </button>
                             <button onclick="animateUnfold(1)"
-                                class="px-3 py-1.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
-                                Apri Foglio
+                                class="px-3 py-1.5 bg-[#1a1a1a] hover:bg-slate-700 text-white border border-[#1a1a1a] font-semibold text-xs sm:text-sm transition">
+                                Apri foglio
                             </button>
                         </div>
                     </div>
 
-                    <!-- Cursore Apertura -->
                     <div class="flex items-center gap-3.5">
                         <span class="font-mono-tech text-xs font-bold text-slate-500 w-10">0%</span>
                         <input type="range" id="unfold-slider" min="0" max="100" value="0"
                             oninput="onSliderChange(this.value)"
                             class="monge-slider flex-1">
-                        <span class="font-mono-tech text-xs font-bold text-blue-700 w-10 text-right">100%</span>
+                        <span class="font-mono-tech text-xs font-bold text-slate-700 w-10 text-right">100%</span>
                     </div>
 
-                    <!-- Interruttori Visibilità -->
-                    <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-200">
-                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
+                    <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-200">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                             <input type="checkbox" id="toggle-rays" checked onchange="toggleRays(this.checked)"
-                                class="w-4 h-4 accent-slate-900 rounded">
-                            <span class="text-xs sm:text-sm font-bold text-slate-700">
-                                Linee di proiezione
-                            </span>
+                                class="w-4 h-4 accent-slate-900">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Linee di proiezione</span>
                         </label>
 
-                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                             <input type="checkbox" id="toggle-object" checked onchange="toggleObjectVisibility(this.checked)"
-                                class="w-4 h-4 accent-slate-900 rounded">
-                            <span class="text-xs sm:text-sm font-bold text-slate-700">
-                                Modello 3D
-                            </span>
+                                class="w-4 h-4 accent-slate-900">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Modello 3D</span>
                         </label>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Colonna Destra: Spiegazione Sintetica -->
         <aside id="explorer-aside" class="lg:col-span-4 flex flex-col gap-3.5">
 
-            <!-- Scheda Oggetto / Solido Corrente -->
-            <div id="info-main-card" class="bg-[#fbfaf7] rounded-sm p-4 sm:p-5 border border-slate-300">
+            <div id="info-main-card" class="bg-[#fbfaf7] p-4 sm:p-5 border border-slate-300">
                 <div id="info-title-wrap" class="mb-2.5">
-                    <h3 id="info-title" class="text-lg font-bold text-slate-900">La Casetta</h3>
+                    <h3 id="info-title" class="font-serif-title text-xl font-bold text-[#1a1a1a]">La Casetta</h3>
                 </div>
                 <p id="info-intro" class="text-sm text-slate-600 leading-relaxed mb-4">
                     Una semplice casa con tetto a due falde, porta, finestre e un comignolo spostato su un lato.
                 </p>
 
-                <!-- Le 3 Viste -->
-                <div id="info-views-container" class="space-y-2">
-                    <div class="p-3 rounded-sm bg-red-50/80 border border-red-300">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-mono-tech text-xs font-bold text-red-700 uppercase">PV • Fronte</span>
-                            <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-700 underline">Vedi →</button>
+                <div id="info-views-container" class="space-y-3">
+                    <div class="view-note pv">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-red-800">PV, di fronte</span>
+                            <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-800 underline">Vedi →</button>
                         </div>
                         <p id="info-pv" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-sm bg-blue-50/80 border border-blue-300">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-mono-tech text-xs font-bold text-blue-700 uppercase">PO • Alto</span>
-                            <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-700 underline">Vedi →</button>
+                    <div class="view-note po">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-blue-800">PO, dall'alto</span>
+                            <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-800 underline">Vedi →</button>
                         </div>
                         <p id="info-po" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-sm bg-emerald-50/80 border border-emerald-300">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-mono-tech text-xs font-bold text-emerald-700 uppercase">PL • Fianco</span>
-                            <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-700 underline">Vedi →</button>
+                    <div class="view-note pl">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-emerald-800">PL, di fianco</span>
+                            <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-800 underline">Vedi →</button>
                         </div>
                         <p id="info-pl" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
                 </div>
-
-                <!-- Cartiglio Tecnico Discreto -->
-                <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between font-mono-tech text-[10px] text-slate-500">
-                    <span>METODO EUROPEO • SCALA 1:1</span>
-                    <span id="explorer-cartiglio-code" class="font-bold text-slate-700">TAV. S-01</span>
-                </div>
             </div>
 
-            <!-- Applicazione pratica -->
-            <div id="info-work-card" class="bg-amber-50 rounded-sm p-4 border border-amber-300">
-                <h4 class="font-mono-tech text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
-                    Applicazione
-                </h4>
-                <p id="info-work" class="text-xs sm:text-sm text-amber-950/90 leading-relaxed"></p>
+            <div id="info-work-card" class="border-t border-[#1a1a1a]/35 pt-3">
+                <h4 class="font-serif-title italic font-semibold text-sm text-[#1a1a1a] mb-1">Applicazione</h4>
+                <p id="info-work" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
             </div>
 
         </aside>
     </main>
 
-    <!-- Sezione Esercizi Interattivi -->
+    <!-- ESERCIZI -->
     <section id="main-exercises" class="hidden flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-1 sm:py-3 flex-col gap-1">
-        <!-- Area Lavoro Esercizio -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-4">
-            <!-- Colonna Sinistra: Spazio 3D Interattivo -->
-            <div class="lg:col-span-7 bg-[#fbfaf7] rounded-sm border border-slate-300 flex flex-col">
-                <div class="bg-[#f1efe9] border-b border-slate-300 rounded-t-sm px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
+            <div class="lg:col-span-7 bg-[#fbfaf7] border border-slate-300 flex flex-col">
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
                     <div class="flex items-center gap-1.5">
-                        <span id="ex-header-title" class="text-xs sm:text-sm font-bold text-slate-900">Es. 1</span>
-                        <span id="ex-level-badge" class="px-1.5 py-0.5 rounded-sm font-mono-tech text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">1/10</span>
-                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 rounded-sm bg-amber-50 border border-amber-300 font-mono-tech text-[11px] font-bold text-amber-900 transition">
+                        <span id="ex-header-title" class="font-serif-title text-sm sm:text-base font-bold text-slate-900">Es. 1</span>
+                        <span id="ex-level-badge" class="px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-slate-700 border border-slate-400">1/10</span>
+                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 border border-slate-400 font-mono-tech text-[11px] font-bold text-slate-800 transition">
                             Pt: <span id="ex-score" class="ml-0.5">0</span>
-                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 rounded-sm bg-emerald-600 text-white font-mono-tech text-[10px] font-bold shadow-lg"></span>
+                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 bg-emerald-700 text-white font-mono-tech text-[10px] font-bold"></span>
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
                         <button onclick="resetExercisePerspective()"
-                            class="px-2 py-0.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
+                            class="px-2 py-0.5 bg-[#1a1a1a] hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
                             3D
                         </button>
                         <button onclick="resetExerciseAxonometric()"
-                            class="px-2 py-0.5 rounded-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                            class="px-2 py-0.5 border border-[#1a1a1a] text-[#1a1a1a] hover:bg-slate-100 text-[11px] font-bold transition">
                             Asson.
                         </button>
                         <div id="ex-build-tools" class="flex items-center">
                             <button onclick="clearUserVoxels()"
-                                class="px-2 py-0.5 rounded-sm text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                                class="px-2 py-0.5 text-[11px] font-bold text-red-800 hover:bg-red-50 border border-red-800 transition">
                                 Svuota
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Canvas 3D Esercizi -->
-                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]"></div>
+                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-[#efede6]"></div>
 
-                <!-- Barra Navigazione + Verifica Risposta -->
-                <div class="px-2.5 py-1 bg-[#fbfaf7] border-t border-slate-300 rounded-b-sm flex flex-col gap-1">
+                <div class="px-2.5 py-1 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-1">
                     <div class="flex items-center justify-between gap-1.5">
                         <div id="ex-feedback" class="text-[11px] sm:text-xs font-bold text-slate-600 truncate"></div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button onclick="prevExercise()" title="Precedente"
-                                class="px-2 py-1 rounded-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-mono-tech font-bold text-xs transition">
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-700 border border-slate-400 font-mono-tech font-bold text-xs transition">
                                 ←
                             </button>
                             <button onclick="nextExercise()" title="Successivo"
-                                class="px-2 py-1 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-700 border border-slate-400 font-mono-tech font-bold text-xs transition">
                                 →
                             </button>
                             <button onclick="showExerciseSolution()"
-                                class="px-2 py-1 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-xs transition">
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-800 border border-slate-400 font-semibold text-xs transition">
                                 Soluzione
                             </button>
                             <button onclick="checkExerciseAnswer()"
-                                class="px-3 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                class="px-3 py-1 bg-[#1a1a1a] hover:bg-slate-700 text-white font-semibold text-xs transition">
                                 Verifica
                             </button>
                         </div>
                     </div>
 
-                    <!-- Pannello Pennelli (per Modalità Colora le Facce) integrato senza fessure -->
                     <div id="ex-paint-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
-                        <button onclick="selectPaintBrush('pv')" id="btn-brush-pv"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-600 text-white transition">
-                            PV
-                        </button>
-                        <button onclick="selectPaintBrush('po')" id="btn-brush-po"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
-                            PO
-                        </button>
-                        <button onclick="selectPaintBrush('pl')" id="btn-brush-pl"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-                            PL
-                        </button>
+                        <button onclick="selectPaintBrush('pv')" id="btn-brush-pv" class="brush-btn brush-pv is-active font-mono-tech">PV</button>
+                        <button onclick="selectPaintBrush('po')" id="btn-brush-po" class="brush-btn brush-po font-mono-tech">PO</button>
+                        <button onclick="selectPaintBrush('pl')" id="btn-brush-pl" class="brush-btn brush-pl font-mono-tech">PL</button>
                     </div>
 
-                    <!-- Pannello Torce (per Modalità Proietta l'Ombra) integrato senza fessure -->
                     <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
-                        <button onclick="castShadowBeam('pv')" id="btn-torch-pv"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-50 text-red-700 border border-red-300 hover:bg-red-100 transition">
-                            Luce PV
-                        </button>
-                        <button onclick="castShadowBeam('po')" id="btn-torch-po"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100 transition">
-                            Luce PO
-                        </button>
-                        <button onclick="castShadowBeam('pl')" id="btn-torch-pl"
-                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition">
-                            Luce PL
-                        </button>
+                        <button onclick="castShadowBeam('pv')" id="btn-torch-pv" class="brush-btn brush-pv font-mono-tech">Luce PV</button>
+                        <button onclick="castShadowBeam('po')" id="btn-torch-po" class="brush-btn brush-po font-mono-tech">Luce PO</button>
+                        <button onclick="castShadowBeam('pl')" id="btn-torch-pl" class="brush-btn brush-pl font-mono-tech">Luce PL</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Colonna Destra: Foglio Ortogonale PV / PO / PL o Scelta Multipla -->
             <div class="lg:col-span-5 flex flex-col gap-1">
-                <!-- Pannello Viste Ortogonali Canoniche (PV sopra-sx, PL sopra-dx, PO sotto-sx) -->
-                <div id="ex-views-panel" class="bg-[#fbfaf7] rounded-sm p-1.5 sm:p-3.5 border border-slate-300 flex flex-col items-center justify-center">
-                    <div class="grid grid-cols-2 bg-[#f6f5f0] p-2 sm:p-4 rounded-sm border border-slate-300">
-                        <!-- PV (1° quadrante: allineato all'incrocio centrale, etichetta a sinistra) -->
+                <div id="ex-views-panel" class="bg-[#fbfaf7] p-1.5 sm:p-3.5 border border-slate-300 flex flex-col items-center justify-center">
+                    <div class="grid grid-cols-2 bg-[#f6f5f0] p-2 sm:p-4 border border-slate-300">
                         <div class="flex flex-col items-start gap-0.5 pr-1.5 pb-1.5 border-r-2 border-b-2 border-slate-400 justify-self-end self-end">
-                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded-sm">
-                                PV
-                            </span>
+                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded-sm">PV</span>
                             <div id="ex-grid-pv" class="grid grid-cols-3 gap-0.5 bg-red-200 p-0.5 sm:p-1 rounded-sm border-2 border-red-400 shrink-0"></div>
                         </div>
 
-                        <!-- PL (2° quadrante: allineato all'incrocio centrale, etichetta a destra) -->
                         <div class="flex flex-col items-end gap-0.5 pl-1.5 pb-1.5 border-b-2 border-slate-400 justify-self-start self-end">
-                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-sm">
-                                PL
-                            </span>
+                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-sm">PL</span>
                             <div id="ex-grid-pl" class="grid grid-cols-3 gap-0.5 bg-emerald-200 p-0.5 sm:p-1 rounded-sm border-2 border-emerald-400 shrink-0"></div>
                         </div>
 
-                        <!-- PO (3° quadrante: allineato all'incrocio centrale, etichetta in basso a sinistra) -->
                         <div class="flex flex-col items-start gap-0.5 pr-1.5 pt-1.5 border-r-2 border-slate-400 justify-self-end self-start">
                             <div id="ex-grid-po" class="grid grid-cols-3 gap-0.5 bg-blue-200 p-0.5 sm:p-1 rounded-sm border-2 border-blue-400 shrink-0"></div>
-                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-sm">
-                                PO
-                            </span>
+                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-sm">PO</span>
                         </div>
 
-                        <!-- Quadrante Ribaltamento (4° quadrante: centro compasso esattamente sull'incrocio centrale (0,0)) -->
                         <div class="justify-self-start self-start flex flex-col items-start justify-between">
                             <svg viewBox="0 0 96 96" class="w-[96px] h-[96px] sm:w-[126px] sm:h-[126px]" fill="none">
-                                <!-- 4 Archi di ribaltamento centrati in (0, 0) allineati esattamente ai 4 bordi dei cubetti del PO e del PL -->
                                 <path d="M 0 11 A 11 11 0 0 0 11 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                                 <path d="M 0 37 A 37 37 0 0 0 37 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                                 <path d="M 0 63 A 63 63 0 0 0 63 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                                 <path d="M 0 89 A 89 89 0 0 0 89 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                             </svg>
-                            <!-- Cartiglio tecnico discreto nel 4° quadrante -->
-                            <div class="mt-1 pl-1.5 pt-0.5 border-t border-slate-300 font-mono-tech text-[8px] leading-tight text-slate-500 select-none">
-                                <div>METODO EUROPEO • SCALA 1:1</div>
-                                <div id="ex-cartiglio-code" class="font-bold text-slate-700">TAV. E-01</div>
-                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Pannello Scelta Multipla (per Modalità Quiz Viste) -->
-                <div id="ex-quiz-panel" class="hidden bg-[#fbfaf7] rounded-sm p-2.5 sm:p-4 border border-slate-300 flex-col gap-2">
+                <div id="ex-quiz-panel" class="hidden bg-[#fbfaf7] p-2.5 sm:p-4 border border-slate-300 flex-col gap-2">
                     <div id="ex-quiz-options" class="grid grid-cols-2 gap-2"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    </div><!-- Fine mobile-viewport-shell -->
+    </div>
 
     <script>
         let isMobilePreview = false;
@@ -1169,7 +623,6 @@
                 if (headerBtn) headerBtn.textContent = 'Telefono';
             }
 
-            // Ricalcola dimensioni dei canvas 3D dopo il cambio di larghezza
             setTimeout(() => {
                 onWindowResize();
                 onExerciseResize();
@@ -1177,7 +630,7 @@
         }
 
         // =========================================================================
-        // 1. CONTENUTI DIDATTICI SEMPLIFICATI PER GLI OGGETTI REALI
+        // 1. CONTENUTI DIDATTICI
         // =========================================================================
         const OBJECT_DATA = {
             house: {
@@ -1234,7 +687,6 @@
                 pl: 'È la vista più chiara: mostra subito il profilo a "L" e la nervatura triangolare di rinforzo al centro.',
                 work: 'Un tornitore o un fresatore usa le 3 viste per capire le dimensioni della staffa e dove saldare la nervatura di rinforzo.'
             },
-            // --- FIGURE GEOMETRICHE FONDAMENTALI ---
             cube: {
                 emoji: '🧊',
                 title: 'Il Cubo',
@@ -1343,8 +795,8 @@
             const mainExplorer = document.getElementById('main-explorer');
             const mainExercises = document.getElementById('main-exercises');
 
-            const inactiveTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-            const activeTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
+            const inactiveTabClass = 'nav-tab';
+            const activeTabClass = 'nav-tab is-active';
 
             tabObj.className = inactiveTabClass;
             tabSol.className = inactiveTabClass;
@@ -1390,7 +842,7 @@
         }
 
         // =========================================================================
-        // 2. MOTORE 3D PRINCIPALE (ESPLORATORE DIEDRO -> FOGLIO DI MONGE)
+        // 2. MOTORE 3D PRINCIPALE
         // =========================================================================
         const PLANE_SIZE = 4.2;
         const HALF = PLANE_SIZE / 2;
@@ -1444,7 +896,6 @@
             controls.minDistance = 2.5;
             controls.maxDistance = 24;
 
-            // Illuminazione morbida
             scene.add(new THREE.AmbientLight(0xffffff, 0.72));
             const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.65);
             dirLight1.position.set(6, 10, 8);
@@ -1469,7 +920,6 @@
 
             window.addEventListener('resize', onWindowResize);
 
-            // Carica primo modello
             selectObject(currentObjectKey);
             applyUnfold(0);
         }
@@ -1508,12 +958,11 @@
         }
 
         // =========================================================================
-        // 3. COSTRUZIONE DEI 3 PIANI (PV, PO, PL) E LINEA DI TERRA
+        // 3. I 3 PIANI (PV, PO, PL) E LINEA DI TERRA
         // =========================================================================
         function buildTriedro() {
             const planeGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE);
 
-            // 1. P.V. (Piano Verticale - Fisso sul fondo Z = -HALF)
             pvGroup = new THREE.Group();
             pvGroup.position.set(0, 0, -HALF);
             scene.add(pvGroup);
@@ -1525,7 +974,6 @@
             pvGroup.add(pvPlaneMesh);
             addPlaneBorder(pvGroup, 0xdc2626);
 
-            // 2. P.O. (Piano Orizzontale - Cerniera sulla Linea di Terra Y = -HALF, Z = -HALF)
             poPivotGroup = new THREE.Group();
             poPivotGroup.position.set(0, -HALF, -HALF);
             scene.add(poPivotGroup);
@@ -1539,7 +987,6 @@
             poPivotGroup.add(poPlaneMesh);
             addPlaneBorder(poPlaneMesh, 0x2563eb);
 
-            // 3. P.L. (Piano Laterale - Cerniera verticale a destra X = +HALF, Z = -HALF)
             plPivotGroup = new THREE.Group();
             plPivotGroup.position.set(HALF, 0, -HALF);
             scene.add(plPivotGroup);
@@ -1553,7 +1000,6 @@
             plPivotGroup.add(plPlaneMesh);
             addPlaneBorder(plPlaneMesh, 0x059669);
 
-            // 4. Linea di Terra (LT) sottile e continua sotto PV e PL
             const ltMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
             const ltPvGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
@@ -1577,7 +1023,7 @@
         }
 
         // =========================================================================
-        // 4. GENERAZIONE TEXTURE 2D CON ETICHETTE PV, PO, PL E PROIEZIONI
+        // 4. TEXTURE 2D DEI PIANI
         // =========================================================================
         function updatePlaneTextures(key) {
             if (pvPlaneMesh.material.map) pvPlaneMesh.material.map.dispose();
@@ -1606,11 +1052,9 @@
             };
             const th = themes[view];
 
-            // Sfondo del piano
             ctx.fillStyle = th.bg;
             ctx.fillRect(0, 0, 1024, 1024);
 
-            // Griglia millimetrata leggera
             ctx.strokeStyle = th.grid;
             ctx.lineWidth = 2;
             const step = 64;
@@ -1626,7 +1070,6 @@
                 ctx.stroke();
             }
 
-            // Etichette grandi direttamente sul piano
             ctx.save();
             ctx.fillStyle = th.accent;
             if (view === 'PL') {
@@ -1648,7 +1091,6 @@
             }
             ctx.restore();
 
-            // Etichetta LINEA DI TERRA (LT) stampata sullo spigolo inferiore del PV
             if (view === 'PV') {
                 ctx.save();
                 ctx.fillStyle = '#0f172a';
@@ -1666,7 +1108,6 @@
                 ctx.restore();
             }
 
-            // Disegno tecnico 2D dell'oggetto al centro del piano
             drawObject2D(ctx, view, key);
 
             const tex = new THREE.CanvasTexture(canvas);
@@ -1675,7 +1116,7 @@
         }
 
         // =========================================================================
-        // 5. DISEGNO 2D DELLE PROIEZIONI SUI 3 PIANI (OGGETTI REALI + SOLIDI)
+        // 5. DISEGNO 2D DELLE PROIEZIONI
         // =========================================================================
         function drawObject2D(ctx, view, key) {
             const s = 1024 / PLANE_SIZE;
@@ -1683,6 +1124,17 @@
             const cy = 512;
 
             ctx.save();
+
+            // Per i solidi: un solo colore di riempimento grigio-azzurro (#dfe5ec)
+            if (SOLID_KEYS.includes(key)) {
+                const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx), 'fillStyle');
+                Object.defineProperty(ctx, 'fillStyle', {
+                    configurable: true,
+                    get() { return desc.get.call(ctx); },
+                    set() { desc.set.call(ctx, '#dfe5ec'); }
+                });
+            }
+
             ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
 
@@ -1699,67 +1151,56 @@
 
             if (key === 'house') {
                 if (view === 'PV') {
-                    // Corpo casa: X [-0.95, 0.95], Y [-0.85, 0.25]
                     ctx.fillStyle = '#fde68a';
                     ctx.fillRect(cx - 0.95 * s, cy - 0.25 * s, 1.90 * s, 1.10 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.95 * s, cy - 0.25 * s, 1.90 * s, 1.10 * s);
 
-                    // Comignolo a destra: X [0.47, 0.83], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
                     ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
-                    // Falda frontale tetto: X [-1.10, 1.10], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
                     ctx.fillRect(cx - 1.10 * s, cy - 0.95 * s, 2.20 * s, 0.70 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 1.10 * s, cy - 0.95 * s, 2.20 * s, 0.70 * s);
 
-                    // Porta a sinistra
                     ctx.fillStyle = '#92400e';
                     ctx.fillRect(cx - 0.52 * s, cy + 0.20 * s, 0.44 * s, 0.65 * s);
                     strokeSolid(4);
                     ctx.strokeRect(cx - 0.52 * s, cy + 0.20 * s, 0.44 * s, 0.65 * s);
 
-                    // Finestra a destra
                     ctx.fillStyle = '#bae6fd';
                     ctx.fillRect(cx + 0.25 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
                     strokeSolid(4);
                     ctx.strokeRect(cx + 0.25 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
                 } else if (view === 'PO') {
-                    // Tetto visto dall'alto: X [-1.10, 1.10], Z [-0.85, 0.85]
                     ctx.fillStyle = '#4ade80';
                     ctx.fillRect(cx - 1.10 * s, cy - 0.85 * s, 2.20 * s, 1.70 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 1.10 * s, cy - 0.85 * s, 2.20 * s, 1.70 * s);
 
-                    // Linea di colmo centrale (Z = 0)
                     ctx.beginPath();
                     ctx.moveTo(cx - 1.10 * s, cy);
                     ctx.lineTo(cx + 1.10 * s, cy);
                     ctx.stroke();
 
-                    // Comignolo dall'alto: X [0.47, 0.83], Z [-0.63, -0.27]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx + 0.47 * s, cy - 0.63 * s, 0.36 * s, 0.36 * s);
                     strokeSolid(4);
                     ctx.strokeRect(cx + 0.47 * s, cy - 0.63 * s, 0.36 * s, 0.36 * s);
                 } else if (view === 'PL') {
-                    // Parete laterale: Z [-0.70, 0.70], Y [-0.85, 0.25]
                     ctx.fillStyle = '#fde68a';
                     ctx.fillRect(cx - 0.70 * s, cy - 0.25 * s, 1.40 * s, 1.10 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.70 * s, cy - 0.25 * s, 1.40 * s, 1.10 * s);
 
-                    // Comignolo dietro a sinistra: Z [-0.63, -0.27], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
                     ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
-                    // Triangolo del tetto: Z [-0.85, 0.85], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.85 * s, cy - 0.25 * s);
@@ -1770,7 +1211,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Finestra laterale centrale
                     ctx.fillStyle = '#bae6fd';
                     ctx.fillRect(cx - 0.20 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
                     strokeSolid(4);
@@ -1778,7 +1218,6 @@
                 }
             } else if (key === 'chair') {
                 if (view === 'PV') {
-                    // Montanti posteriori dietro: X [-0.60, -0.44] e [0.44, 0.60], Y [-1.05, 1.05]
                     ctx.fillStyle = '#d97706';
                     ctx.fillRect(cx - 0.60 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
                     ctx.fillRect(cx + 0.44 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
@@ -1786,42 +1225,35 @@
                     ctx.strokeRect(cx - 0.60 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
                     ctx.strokeRect(cx + 0.44 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
 
-                    // Pannello schienale superiore
                     ctx.fillStyle = '#f59e0b';
                     ctx.fillRect(cx - 0.44 * s, cy - 1.045 * s, 0.88 * s, 0.65 * s);
                     ctx.strokeRect(cx - 0.44 * s, cy - 1.045 * s, 0.88 * s, 0.65 * s);
 
-                    // Sedile frontale: X [-0.65, 0.65], Y [-0.15, 0.0]
                     ctx.fillStyle = '#fbbf24';
                     ctx.fillRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
                     ctx.strokeRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
 
-                    // 2 Gambe anteriori
                     ctx.fillStyle = '#b45309';
                     ctx.fillRect(cx - 0.60 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
                     ctx.fillRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
                     ctx.strokeRect(cx - 0.60 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
                     ctx.strokeRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
                 } else if (view === 'PO') {
-                    // Sedile quadrato dall'alto: X [-0.65, 0.65], Z [-0.65, 0.65]
                     ctx.fillStyle = '#fbbf24';
                     ctx.fillRect(cx - 0.65 * s, cy - 0.65 * s, 1.30 * s, 1.30 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.65 * s, cy - 0.65 * s, 1.30 * s, 1.30 * s);
 
-                    // Striscia schienale sul bordo posteriore: Z [-0.65, -0.48]
                     ctx.fillStyle = '#d97706';
                     ctx.fillRect(cx - 0.60 * s, cy - 0.65 * s, 1.20 * s, 0.17 * s);
                     ctx.strokeRect(cx - 0.60 * s, cy - 0.65 * s, 1.20 * s, 0.17 * s);
 
-                    // Gambe nascoste sotto il sedile (tratteggiate)
                     strokeHidden();
                     ctx.strokeRect(cx - 0.60 * s, cy + 0.44 * s, 0.16 * s, 0.16 * s);
                     ctx.strokeRect(cx + 0.44 * s, cy + 0.44 * s, 0.16 * s, 0.16 * s);
                     ctx.strokeRect(cx - 0.60 * s, cy - 0.65 * s, 0.16 * s, 0.17 * s);
                     ctx.strokeRect(cx + 0.44 * s, cy - 0.65 * s, 0.16 * s, 0.17 * s);
                 } else if (view === 'PL') {
-                    // Profilo a L: montante posteriore + sedile + gamba anteriore
                     ctx.fillStyle = '#d97706';
                     ctx.fillRect(cx - 0.65 * s, cy - 1.05 * s, 0.17 * s, 2.10 * s);
                     strokeSolid(5);
@@ -1837,7 +1269,6 @@
                 }
             } else if (key === 'car') {
                 if (view === 'PV') {
-                    // Ruote anteriori
                     ctx.fillStyle = '#1e293b';
                     ctx.fillRect(cx - 0.72 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
                     ctx.fillRect(cx + 0.52 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
@@ -1845,17 +1276,14 @@
                     ctx.strokeRect(cx - 0.72 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
                     ctx.strokeRect(cx + 0.52 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
 
-                    // Abitacolo frontale
                     ctx.fillStyle = '#93c5fd';
                     ctx.fillRect(cx - 0.52 * s, cy - 0.45 * s, 1.04 * s, 0.50 * s);
                     ctx.strokeRect(cx - 0.52 * s, cy - 0.45 * s, 1.04 * s, 0.50 * s);
 
-                    // Scocca frontale
                     ctx.fillStyle = '#3b82f6';
                     ctx.fillRect(cx - 0.65 * s, cy + 0.05 * s, 1.30 * s, 0.45 * s);
                     ctx.strokeRect(cx - 0.65 * s, cy + 0.05 * s, 1.30 * s, 0.45 * s);
 
-                    // Fari gialli
                     ctx.fillStyle = '#fde047';
                     ctx.beginPath();
                     ctx.arc(cx - 0.42 * s, cy + 0.25 * s, 0.11 * s, 0, Math.PI * 2);
@@ -1863,7 +1291,6 @@
                     ctx.fill();
                     ctx.stroke();
                 } else if (view === 'PO') {
-                    // Ruote sporgenti
                     ctx.fillStyle = '#1e293b';
                     [
                         [-0.72, 0.31], [0.52, 0.31],
@@ -1872,18 +1299,15 @@
                         ctx.fillRect(cx + rx * s, cy + rz * s, 0.20 * s, 0.50 * s);
                     });
 
-                    // Corpo auto: X [-0.65, 0.65], Z [-1.05, 1.05]
                     ctx.fillStyle = '#3b82f6';
                     ctx.fillRect(cx - 0.65 * s, cy - 1.05 * s, 1.30 * s, 2.10 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.65 * s, cy - 1.05 * s, 1.30 * s, 2.10 * s);
 
-                    // Tetto e parabrezza dall'alto
                     ctx.fillStyle = '#93c5fd';
                     ctx.fillRect(cx - 0.52 * s, cy - 0.90 * s, 1.04 * s, 1.45 * s);
                     ctx.strokeRect(cx - 0.52 * s, cy - 0.90 * s, 1.04 * s, 1.45 * s);
 
-                    // Linee parabrezza e lunotto
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.52 * s, cy + 0.25 * s);
                     ctx.lineTo(cx + 0.52 * s, cy + 0.25 * s);
@@ -1891,7 +1315,6 @@
                     ctx.lineTo(cx + 0.52 * s, cy - 0.75 * s);
                     ctx.stroke();
                 } else if (view === 'PL') {
-                    // Profilo laterale auto (cofano a destra verso +Z)
                     ctx.fillStyle = '#93c5fd';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.90 * s, cy + 0.05 * s);
@@ -1903,12 +1326,10 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Scocca laterale
                     ctx.fillStyle = '#3b82f6';
                     ctx.fillRect(cx - 1.05 * s, cy + 0.05 * s, 2.10 * s, 0.45 * s);
                     ctx.strokeRect(cx - 1.05 * s, cy + 0.05 * s, 2.10 * s, 0.45 * s);
 
-                    // 2 Ruote tonde
                     ctx.fillStyle = '#1e293b';
                     [cx - 0.56 * s, cx + 0.56 * s].forEach(wx => {
                         ctx.beginPath();
@@ -1919,7 +1340,6 @@
                 }
             } else if (key === 'handle') {
                 if (view === 'PV') {
-                    // Rosetta tonda: centro (-0.65, 0), raggio 0.42
                     ctx.fillStyle = '#94a3b8';
                     ctx.beginPath();
                     ctx.arc(cx - 0.65 * s, cy, 0.42 * s, 0, Math.PI * 2);
@@ -1927,14 +1347,12 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Anello raggio 0.18
                     ctx.fillStyle = '#cbd5e1';
                     ctx.beginPath();
                     ctx.arc(cx - 0.65 * s, cy, 0.18 * s, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
 
-                    // Leva orizzontale: X [-0.76, +0.96], Y [-0.11, +0.11]
                     ctx.fillStyle = '#e2e8f0';
                     ctx.beginPath();
                     ctx.roundRect(cx - 0.76 * s, cy - 0.11 * s, 1.72 * s, 0.22 * s, 0.08 * s);
@@ -1942,45 +1360,37 @@
                     strokeSolid(5);
                     ctx.stroke();
                 } else if (view === 'PO') {
-                    // Rosetta di taglio contro il muro: X [-1.07, -0.23], Z [-0.60, -0.48]
                     ctx.fillStyle = '#94a3b8';
                     ctx.fillRect(cx - 1.07 * s, cy - 0.60 * s, 0.84 * s, 0.12 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 1.07 * s, cy - 0.60 * s, 0.84 * s, 0.12 * s);
 
-                    // Anello: X [-0.83, -0.47], Z [-0.48, -0.42]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - 0.83 * s, cy - 0.48 * s, 0.36 * s, 0.06 * s);
                     ctx.strokeRect(cx - 0.83 * s, cy - 0.48 * s, 0.36 * s, 0.06 * s);
 
-                    // Perno: X [-0.76, -0.54], Z [-0.42, -0.02]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - 0.76 * s, cy - 0.42 * s, 0.22 * s, 0.40 * s);
                     ctx.strokeRect(cx - 0.76 * s, cy - 0.42 * s, 0.22 * s, 0.40 * s);
 
-                    // Leva davanti: X [-0.76, +0.96], Z [-0.02, +0.14]
                     ctx.fillStyle = '#e2e8f0';
                     ctx.fillRect(cx - 0.76 * s, cy - 0.02 * s, 1.72 * s, 0.16 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.76 * s, cy - 0.02 * s, 1.72 * s, 0.16 * s);
                 } else if (view === 'PL') {
-                    // Rosetta di taglio: Z [-0.60, -0.48], Y [-0.42, 0.42]
                     ctx.fillStyle = '#94a3b8';
                     ctx.fillRect(cx - 0.60 * s, cy - 0.42 * s, 0.12 * s, 0.84 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.60 * s, cy - 0.42 * s, 0.12 * s, 0.84 * s);
 
-                    // Anello: Z [-0.48, -0.42], Y [-0.18, 0.18]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - 0.48 * s, cy - 0.18 * s, 0.06 * s, 0.36 * s);
                     ctx.strokeRect(cx - 0.48 * s, cy - 0.18 * s, 0.06 * s, 0.36 * s);
 
-                    // Perno: Z [-0.42, -0.02], Y [-0.11, 0.11]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - 0.42 * s, cy - 0.11 * s, 0.40 * s, 0.22 * s);
                     ctx.strokeRect(cx - 0.42 * s, cy - 0.11 * s, 0.40 * s, 0.22 * s);
 
-                    // Sezione leva in primo piano: Z [-0.02, +0.14], Y [-0.11, 0.11]
                     ctx.fillStyle = '#e2e8f0';
                     ctx.fillRect(cx - 0.02 * s, cy - 0.11 * s, 0.16 * s, 0.22 * s);
                     strokeSolid(5);
@@ -1992,13 +1402,11 @@
                 const r = 0.34;
 
                 if (view === 'PV') {
-                    // Gambo filettato: X [-0.34, 0.34], Y [-0.85, 0.35]
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
 
-                    // Righe del filetto
                     ctx.lineWidth = 2.5;
                     for (let fy = 0.25; fy <= 0.75; fy += 0.12) {
                         ctx.beginPath();
@@ -2007,13 +1415,11 @@
                         ctx.stroke();
                     }
 
-                    // Testa esagonale (3 facce visibili): X [-0.68, 0.68], Y [0.35, 0.85]
                     ctx.fillStyle = '#94a3b8';
                     ctx.fillRect(cx - R * s, cy - 0.85 * s, 2 * R * s, 0.50 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - R * s, cy - 0.85 * s, 2 * R * s, 0.50 * s);
 
-                    // Spigoli verticali interni a -R/2 e +R/2
                     ctx.beginPath();
                     ctx.moveTo(cx - (R / 2) * s, cy - 0.85 * s);
                     ctx.lineTo(cx - (R / 2) * s, cy - 0.35 * s);
@@ -2021,7 +1427,6 @@
                     ctx.lineTo(cx + (R / 2) * s, cy - 0.35 * s);
                     ctx.stroke();
                 } else if (view === 'PO') {
-                    // Esagono regolare della testa
                     ctx.fillStyle = '#94a3b8';
                     ctx.beginPath();
                     for (let i = 0; i < 6; i++) {
@@ -2036,13 +1441,11 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Cerchio nascosto del gambo tratteggiato
                     strokeHidden();
                     ctx.beginPath();
                     ctx.arc(cx, cy, r * s, 0, Math.PI * 2);
                     ctx.stroke();
                 } else if (view === 'PL') {
-                    // Gambo
                     ctx.fillStyle = '#cbd5e1';
                     ctx.fillRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
                     strokeSolid(5);
@@ -2056,13 +1459,11 @@
                         ctx.stroke();
                     }
 
-                    // Testa esagonale di fianco (2 facce uguali): Z [-a, a], Y [0.35, 0.85]
                     ctx.fillStyle = '#94a3b8';
                     ctx.fillRect(cx - a * s, cy - 0.85 * s, 2 * a * s, 0.50 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - a * s, cy - 0.85 * s, 2 * a * s, 0.50 * s);
 
-                    // Spigolo verticale centrale
                     ctx.beginPath();
                     ctx.moveTo(cx, cy - 0.85 * s);
                     ctx.lineTo(cx, cy - 0.35 * s);
@@ -2070,39 +1471,32 @@
                 }
             } else if (key === 'bracket') {
                 if (view === 'PV') {
-                    // Parete verticale dietro: X [-0.75, 0.75], Y [-0.50, 0.75]
                     ctx.fillStyle = '#60a5fa';
                     ctx.fillRect(cx - 0.75 * s, cy - 0.75 * s, 1.50 * s, 1.25 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.75 * s, cy - 0.75 * s, 1.50 * s, 1.25 * s);
 
-                    // Base inferiore: X [-0.75, 0.75], Y [-0.75, -0.50]
                     ctx.fillStyle = '#3b82f6';
                     ctx.fillRect(cx - 0.75 * s, cy + 0.50 * s, 1.50 * s, 0.25 * s);
                     ctx.strokeRect(cx - 0.75 * s, cy + 0.50 * s, 1.50 * s, 0.25 * s);
 
-                    // Nervatura centrale: X [-0.10, 0.10], Y [-0.50, 0.55]
                     ctx.fillStyle = '#93c5fd';
                     ctx.fillRect(cx - 0.10 * s, cy - 0.55 * s, 0.20 * s, 1.05 * s);
                     ctx.strokeRect(cx - 0.10 * s, cy - 0.55 * s, 0.20 * s, 1.05 * s);
                 } else if (view === 'PO') {
-                    // Base dall'alto: X [-0.75, 0.75], Z [-0.65, 0.65]
                     ctx.fillStyle = '#3b82f6';
                     ctx.fillRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 1.30 * s);
                     strokeSolid(5);
                     ctx.strokeRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 1.30 * s);
 
-                    // Spessore parete verticale in alto: Z [-0.65, -0.40]
                     ctx.fillStyle = '#60a5fa';
                     ctx.fillRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 0.25 * s);
                     ctx.strokeRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 0.25 * s);
 
-                    // Nervatura centrale: X [-0.10, 0.10], Z [-0.40, 0.45]
                     ctx.fillStyle = '#93c5fd';
                     ctx.fillRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
                     ctx.strokeRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
                 } else if (view === 'PL') {
-                    // Profilo a L
                     ctx.fillStyle = '#3b82f6';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.65 * s, cy - 0.75 * s);
@@ -2116,7 +1510,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Nervatura triangolare di rinforzo
                     ctx.fillStyle = '#93c5fd';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.40 * s, cy - 0.55 * s);
@@ -2413,10 +1806,12 @@
         }
 
         // =========================================================================
-        // 6. COSTRUZIONE MODELLI 3D AL CENTRO DEL TRIEDRO
+        // 6. MODELLI 3D AL CENTRO DEL TRIEDRO
         // =========================================================================
+        let forcedColor = null;
+
         function addMeshWithEdges(parent, geometry, colorHex, x = 0, y = 0, z = 0) {
-            const mat = new THREE.MeshLambertMaterial({ color: colorHex });
+            const mat = new THREE.MeshLambertMaterial({ color: forcedColor !== null ? forcedColor : colorHex });
             const mesh = new THREE.Mesh(geometry, mat);
             mesh.position.set(x, y, z);
 
@@ -2436,11 +1831,12 @@
                 objectGroup.remove(objectGroup.children[0]);
             }
 
+            // Tutti i solidi geometrici in un solo grigio-azzurro (#c9d3de)
+            forcedColor = SOLID_KEYS.includes(key) ? 0xc9d3de : null;
+
             if (key === 'house') {
-                // Corpo casetta: X [-0.95, 0.95], Y [-0.85, 0.25], Z [-0.70, 0.70]
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.90, 1.10, 1.40), 0xfde68a, 0, -0.30, 0);
 
-                // Tetto a due falde: X [-1.10, 1.10], Y [0.25, 0.95], Z [-0.85, 0.85]
                 const roofShape = new THREE.Shape();
                 roofShape.moveTo(-0.85, 0);
                 roofShape.lineTo(0.85, 0);
@@ -2452,16 +1848,9 @@
                 roofGeo.translate(-1.10, 0.25, 0);
                 addMeshWithEdges(objectGroup, roofGeo, 0x4ade80, 0, 0, 0);
 
-                // Comignolo asimmetrico: X [0.47, 0.83], Y [0.43, 1.15], Z [-0.63, -0.27]
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.72, 0.36), 0xcbd5e1, 0.65, 0.79, -0.45);
-
-                // Porta frontale
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.44, 0.65, 0.04), 0x92400e, -0.30, -0.525, 0.71);
-
-                // Finestra frontale
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.40, 0.36, 0.04), 0xbae6fd, 0.45, -0.13, 0.71);
-
-                // Finestra laterale sinistra
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.04, 0.36, 0.40), 0xbae6fd, -0.96, -0.13, 0);
             } else if (key === 'chair') {
                 buildChair3D();
@@ -2683,19 +2072,17 @@
         }
 
         // =========================================================================
-        // 7. RAGGI DI PROIEZIONE 3D E LINEE DI TRASPORTO + ARCHI COMPASSO NEL 2D
+        // 7. RAGGI DI PROIEZIONE E ARCHI DEL COMPASSO
         // =========================================================================
         function getKeyPointsForObject(key) {
             if (key === 'house') {
                 return [
-                    // Vertici estremi del tetto a due falde
                     [-1.10, 0.25, 0.85],
                     [1.10, 0.25, 0.85],
                     [-1.10, 0.25, -0.85],
                     [1.10, 0.25, -0.85],
                     [-1.10, 0.95, 0.0],
                     [1.10, 0.95, 0.0],
-                    // Vertici del corpo principale della casetta
                     [-0.95, -0.85, 0.70],
                     [0.95, -0.85, 0.70],
                     [-0.95, -0.85, -0.70],
@@ -2704,24 +2091,20 @@
                     [0.95, 0.25, 0.70],
                     [-0.95, 0.25, -0.70],
                     [0.95, 0.25, -0.70],
-                    // Vertici del comignolo
                     [0.47, 1.15, -0.63],
                     [0.83, 1.15, -0.63],
                     [0.47, 1.15, -0.27],
                     [0.83, 1.15, -0.27],
                     [0.47, 0.43, -0.63],
                     [0.83, 0.43, -0.27],
-                    // Porta frontale
                     [-0.52, -0.85, 0.71],
                     [-0.08, -0.85, 0.71],
                     [-0.52, -0.20, 0.71],
                     [-0.08, -0.20, 0.71],
-                    // Finestra frontale
                     [0.25, -0.31, 0.71],
                     [0.65, -0.31, 0.71],
                     [0.25, 0.05, 0.71],
                     [0.65, 0.05, 0.71],
-                    // Finestra laterale sinistra
                     [-0.96, -0.31, -0.20],
                     [-0.96, -0.31, 0.20],
                     [-0.96, 0.05, -0.20],
@@ -2898,7 +2281,6 @@
                 }
                 return pts;
             }
-            // bracket
             return [
                 [-0.75, 0.75, -0.65],
                 [0.75, 0.75, -0.40],
@@ -2916,14 +2298,10 @@
             const pts = getKeyPointsForObject(key);
 
             pts.forEach(([x, y, z]) => {
-                // Raggio verso PV (rosso)
                 addDashedLine(rays3DGroup, [x, y, z], [x, y, -HALF], 0xdc2626);
-                // Raggio verso PO (blu)
                 addDashedLine(rays3DGroup, [x, y, z], [x, -HALF, z], 0x2563eb);
-                // Raggio verso PL (verde)
                 addDashedLine(rays3DGroup, [x, y, z], [HALF, y, z], 0x059669);
 
-                // Pallino luminoso sul vertice
                 const dot = new THREE.Mesh(
                     new THREE.SphereGeometry(0.038, 12, 12),
                     new THREE.MeshBasicMaterial({ color: 0xf59e0b })
@@ -2932,7 +2310,6 @@
                 rays3DGroup.add(dot);
             });
 
-            // Linee di trasporto e archi a compasso sul foglio aperto al 100%
             buildCompassArcs(pts);
         }
 
@@ -2965,17 +2342,14 @@
                 yValues.add(+y.toFixed(3));
             });
 
-            // 1. Linee verticali blu (PV <-> PO)
             xValues.forEach(x => {
                 addDashedLine(sheetArcsGroup, [x, HALF, 0], [x, -HALF - PLANE_SIZE, 0], 0x3b82f6);
             });
 
-            // 2. Linee orizzontali rosse (PV <-> PL)
             yValues.forEach(y => {
                 addDashedLine(sheetArcsGroup, [-HALF, y, 0], [HALF + PLANE_SIZE, y, 0], 0xef4444);
             });
 
-            // 3. Linee verdi e archi a compasso nel 4° quadrante (PO <-> PL)
             const centerX = HALF;
             const centerY = -HALF;
 
@@ -3012,29 +2386,22 @@
         function applyUnfold(t) {
             unfoldProgress = Math.max(0, Math.min(1, t));
 
-            // PO ruota di +90° attorno ad X per scendere sotto PV
             poPivotGroup.rotation.x = unfoldProgress * (Math.PI / 2);
-
-            // PL ruota di +90° attorno ad Y per aprirsi a destra di PV
             plPivotGroup.rotation.y = unfoldProgress * (Math.PI / 2);
 
-            // Mostra raggi 3D quando chiuso, archi compasso quando completamente aperto
             rays3DGroup.visible = showRays && unfoldProgress < 0.92;
             sheetArcsGroup.visible = showRays && unfoldProgress >= 0.96;
 
-            // Aggiorna slider e badge
             const pct = Math.round(unfoldProgress * 100);
             document.getElementById('unfold-slider').value = pct;
             const badge = document.getElementById('state-badge');
+            badge.className = 'state-badge';
             if (pct === 0) {
                 badge.textContent = 'Angolo 3D (0%)';
-                badge.className = 'absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             } else if (pct === 100) {
-                badge.textContent = 'Foglio Aperto 2D (100%)';
-                badge.className = 'absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
+                badge.textContent = 'Foglio aperto 2D (100%)';
             } else {
                 badge.textContent = `Apertura piani: ${pct}%`;
-                badge.className = 'absolute top-3 right-3 bg-amber-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             }
         }
 
@@ -3065,18 +2432,12 @@
                 lastSolidKey = key;
             }
 
-            // Aggiorna stile pulsanti
             [...OBJECT_KEYS, ...SOLID_KEYS].forEach(k => {
                 const btn = document.getElementById(`btn-obj-${k}`);
                 if (!btn) return;
-                if (k === key) {
-                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
-                }
+                btn.className = (k === key) ? 'sel-tab is-active' : 'sel-tab';
             });
 
-            // Aggiorna testi scheda
             const data = OBJECT_DATA[key];
             document.getElementById('info-title').textContent = data.title;
             document.getElementById('info-intro').textContent = data.intro;
@@ -3085,18 +2446,16 @@
             document.getElementById('info-pl').textContent = data.pl;
             document.getElementById('info-work').textContent = data.work;
 
-            // Adatta visibilità scheda laterale tra Oggetti e Solidi
             const isSolid = SOLID_KEYS.includes(key);
+            const viewerCol = document.getElementById('explorer-viewer-col');
             const explorerAside = document.getElementById('explorer-aside');
             const titleWrap = document.getElementById('info-title-wrap');
             const introEl = document.getElementById('info-intro');
             const viewsContainer = document.getElementById('info-views-container');
             const workCard = document.getElementById('info-work-card');
-            const cartiglioCode = document.getElementById('explorer-cartiglio-code');
 
             if (isSolid) {
-                const solidIdx = SOLID_KEYS.indexOf(key) + 1;
-                if (cartiglioCode) cartiglioCode.textContent = `TAV. S-${String(solidIdx).padStart(2, '0')}`;
+                if (viewerCol) viewerCol.className = 'lg:col-span-8 flex flex-col gap-4';
                 explorerAside.classList.remove('hidden');
                 titleWrap.className = 'mb-2.5';
                 introEl.className = 'text-sm text-slate-600 leading-relaxed';
@@ -3104,33 +2463,25 @@
                 viewsContainer.classList.add('hidden');
                 workCard.classList.add('hidden');
             } else {
+                if (viewerCol) viewerCol.className = 'lg:col-span-12 flex flex-col gap-4';
                 explorerAside.classList.add('hidden');
             }
 
-            // Rigenera 3D, texture 2D sui piani e raggi
             buildObject3D(key);
             updatePlaneTextures(key);
             buildProjectionRays(key);
             applyUnfold(unfoldProgress);
+            setTimeout(() => onWindowResize(), 0);
         }
 
         function setCameraView(mode) {
             activeCameraMode = mode;
 
-            // Aggiorna evidenziazione pulsanti camera
-            const styles = {
-                '3d': ['bg-slate-900 text-white font-mono-tech', 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 font-mono-tech'],
-                'iso': ['bg-indigo-700 text-white', 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200'],
-                'pv': ['bg-red-700 text-white font-mono-tech', 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 font-mono-tech'],
-                'po': ['bg-blue-700 text-white font-mono-tech', 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 font-mono-tech'],
-                'pl': ['bg-emerald-700 text-white font-mono-tech', 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-mono-tech'],
-                'sheet': ['bg-amber-700 text-white', 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300']
-            };
-
-            Object.keys(styles).forEach(k => {
+            ['3d', 'iso', 'pv', 'po', 'pl', 'sheet'].forEach(k => {
                 const btn = document.getElementById(`cam-${k}`);
                 if (!btn) return;
-                btn.className = `px-2.5 py-1 rounded-sm text-xs font-bold transition ${k === mode ? styles[k][0] : styles[k][1]}`;
+                btn.className = `cam-btn cam-${k}${k === mode ? ' is-active' : ''}`;
+                if (k === '3d') btn.style.color = '#1a1a1a';
             });
 
             if (mode === '3d') {
@@ -3703,20 +3054,19 @@
             return best;
         }
 
-        function renderVoxelList3D(list, colorHex = 0x3b82f6) {
+        function renderVoxelList3D(list, colorHex = 0xcbd5e1) {
             while (exVoxelsGroup.children.length > 0) {
                 exVoxelsGroup.remove(exVoxelsGroup.children[0]);
             }
 
             const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-            const faceMaterials = exIndex === 0 ? [
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }),
-                new THREE.MeshLambertMaterial({ color: 0x10b981 }),
-                new THREE.MeshLambertMaterial({ color: 0x2563eb }),
-                new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }),
-                new THREE.MeshLambertMaterial({ color: 0xef4444 }),
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
-            ] : new THREE.MeshLambertMaterial({ color: colorHex });
+            const isShadowMode = exMode === 'shadow';
+            const faceMaterials = new THREE.MeshLambertMaterial({
+                color: colorHex,
+                transparent: isShadowMode,
+                opacity: isShadowMode ? 0.42 : 1.0,
+                depthWrite: !isShadowMode
+            });
 
             list.forEach(([x, y, z]) => {
                 const mesh = new THREE.Mesh(boxGeo, faceMaterials);
@@ -3734,18 +3084,18 @@
             const exists = userVoxels.some(([vx, vy, vz]) => vx === x && vy === y && vz === z);
             if (!exists) {
                 userVoxels.push([x, y, z]);
-                renderVoxelList3D(userVoxels, 0x3b82f6);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
             }
         }
 
         function removeUserVoxel(x, y, z) {
             userVoxels = userVoxels.filter(([vx, vy, vz]) => !(vx === x && vy === y && vz === z));
-            renderVoxelList3D(userVoxels, 0x3b82f6);
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
         }
 
         function clearUserVoxels() {
             userVoxels = [];
-            renderVoxelList3D(userVoxels, 0x3b82f6);
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
         }
 
         function setExerciseMode(mode) {
@@ -3753,11 +3103,7 @@
             ['paint', 'build3d', 'draw2d', 'quiz', 'shadow'].forEach(m => {
                 const btn = document.getElementById(`btn-ex-mode-${m}`);
                 if (!btn) return;
-                if (m === mode) {
-                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
-                }
+                btn.className = (m === mode) ? 'sel-tab is-active' : 'sel-tab';
             });
 
             loadExercise(exIndex);
@@ -3826,14 +3172,14 @@
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.id = `quiz-opt-${idx}`;
-                card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
+                card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
                 card.onclick = () => {
                     selectedQuizOption = idx;
                     currentQuizChoices.forEach((_, j) => {
                         const cEl = document.getElementById(`quiz-opt-${j}`);
                         cEl.className = j === idx
-                            ? 'p-2.5 rounded-sm border-2 border-blue-600 bg-blue-50 transition flex flex-col items-center gap-1.5 text-left'
-                            : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
+                            ? 'p-2.5 rounded-sm border-2 border-[#1a1a1a] bg-white transition flex flex-col items-center gap-1.5 text-left'
+                            : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
                     });
                 };
 
@@ -3901,15 +3247,10 @@
 
         function selectPaintBrush(brush) {
             activePaintBrush = brush;
-            const styles = {
-                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'],
-                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'],
-                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100']
-            };
             ['pv', 'po', 'pl'].forEach(b => {
                 const btn = document.getElementById(`btn-brush-${b}`);
                 if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${b === brush ? styles[b][0] : styles[b][1]}`;
+                btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
             });
         }
 
@@ -3920,7 +3261,7 @@
 
             const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
             const brushHex = {
-                none: 0xe2e8f0,
+                none: 0xcbd5e1,
                 pv: 0xef4444,
                 po: 0x2563eb,
                 pl: 0x10b981
@@ -4085,15 +3426,10 @@
         function castShadowBeam(view) {
             activeShadowTorch = view;
 
-            const styles = {
-                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-300 hover:bg-red-100'],
-                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'],
-                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100']
-            };
             ['pv', 'po', 'pl'].forEach(v => {
                 const btn = document.getElementById(`btn-torch-${v}`);
                 if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${v === view ? styles[v][0] : styles[v][1]}`;
+                btn.className = `brush-btn brush-${v} font-mono-tech${v === view ? ' is-active' : ''}`;
             });
 
             while (exBeamsGroup.children.length > 0) {
@@ -4150,8 +3486,6 @@
 
             document.getElementById('ex-header-title').textContent = puzzle.name;
             document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${EXERCISE_PUZZLES.length}`;
-            const exCartiglio = document.getElementById('ex-cartiglio-code');
-            if (exCartiglio) exCartiglio.textContent = `TAV. E-${String(exIndex + 1).padStart(2, '0')}`;
 
             const fb = document.getElementById('ex-feedback');
             fb.textContent = '';
@@ -4191,14 +3525,14 @@
                 buildTools.classList.add('flex');
 
                 userVoxels = [];
-                renderVoxelList3D([], 0x3b82f6);
+                renderVoxelList3D([], 0xcbd5e1);
                 renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
                 renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
                 renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
             } else if (exMode === 'draw2d') {
                 plBadge.textContent = 'PL';
 
-                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
                 renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
 
@@ -4209,7 +3543,7 @@
                 quizPanel.classList.remove('hidden');
                 quizPanel.classList.add('flex');
 
-                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 buildQuizOptions(exIndex);
             } else if (exMode === 'shadow') {
                 shadowPanel.classList.remove('hidden');
@@ -4221,7 +3555,7 @@
                     pl: Array.from({ length: 3 }, () => [false, false, false])
                 };
 
-                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 renderAllShadowGrids();
                 castShadowBeam('pv');
             }
@@ -4403,7 +3737,7 @@
                 fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
             } else if (exMode === 'build3d') {
                 userVoxels = targetPuzzle.voxels.map(v => [...v]);
-                renderVoxelList3D(userVoxels, 0x10b981);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
                 fb.textContent = 'Soluzione mostrata';
                 fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
             } else if (exMode === 'draw2d') {
