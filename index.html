@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proiezioni Ortogonali: Dal 3D al Foglio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpolygon points='32,34 10,42 10,16 32,8' fill='%23ef4444' opacity='0.88'/%3E%3Cpolygon points='32,34 54,42 54,16 32,8' fill='%2310b981' opacity='0.88'/%3E%3Cpolygon points='32,34 10,42 32,50 54,42' fill='%233b82f6' opacity='0.92'/%3E%3Cpolyline points='10,42 32,34 54,42' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='8' x2='32' y2='34' stroke='%23fde047' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -118,11 +119,20 @@
         }
         body.mobile-preview-mode #header-top-row {
             width: 100%;
-            justify-content: flex-start;
-            overflow-x: auto;
+            justify-content: center;
         }
         body.mobile-preview-mode #header-nav-tabs button {
             padding: 5px 8px !important;
+            font-size: 11px !important;
+        }
+        body.mobile-preview-mode #header-selectors-scroll > div {
+            flex-wrap: wrap !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+        body.mobile-preview-mode #header-selectors-scroll button {
+            padding: 4px 8px !important;
             font-size: 11px !important;
         }
         /* Animazione bagliore punteggio e badge +10 */
@@ -695,7 +705,7 @@
             <div id="header-top-row" class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
                 <div class="flex items-center gap-2.5 shrink-0">
                     <button onclick="showHomeScreen()" title="Torna alla pagina iniziale"
-                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-900 hover:bg-slate-700 text-white flex items-center justify-center font-mono-tech font-bold text-xs sm:text-sm tracking-tight transition cursor-pointer shrink-0">
+                        class="hidden sm:flex w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-900 hover:bg-slate-700 text-white items-center justify-center font-mono-tech font-bold text-xs sm:text-sm tracking-tight transition cursor-pointer shrink-0">
                         3D
                     </button>
                     <div>
@@ -731,9 +741,9 @@
             </div>
 
             <!-- Selettore Oggetto / Solido / Modalità Esercizio -->
-            <div class="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5">
+            <div id="header-selectors-scroll" class="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5">
                 <!-- Barra Pulsanti Oggetti Reali -->
-                <div id="selector-objects" class="flex items-center lg:justify-end gap-1.5 min-w-max">
+                <div id="selector-objects" class="flex flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('house')" id="btn-obj-house"
                         class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
                         Casetta
@@ -766,7 +776,7 @@
                 </div>
 
                 <!-- Barra Pulsanti Figure Geometriche Fondamentali -->
-                <div id="selector-solids" class="hidden items-center lg:justify-end gap-1.5 min-w-max">
+                <div id="selector-solids" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('cube')" id="btn-obj-cube"
                         class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
                         Cubo
@@ -809,7 +819,7 @@
                 </div>
 
                 <!-- Barra Pulsanti Modalità Esercizi -->
-                <div id="selector-exercises" class="hidden items-center lg:justify-end gap-1.5 min-w-max">
+                <div id="selector-exercises" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint"
                         class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-700 text-white transition shrink-0">
                         1. Colora
@@ -938,11 +948,11 @@
         </section>
 
         <!-- Colonna Destra: Spiegazione Sintetica -->
-        <aside class="lg:col-span-4 flex flex-col gap-3.5">
+        <aside id="explorer-aside" class="lg:col-span-4 flex flex-col gap-3.5">
 
-            <!-- Scheda Oggetto Corrente -->
-            <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200">
-                <div class="mb-2.5">
+            <!-- Scheda Oggetto / Solido Corrente -->
+            <div id="info-main-card" class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200">
+                <div id="info-title-wrap" class="mb-2.5">
                     <h3 id="info-title" class="text-lg font-extrabold text-slate-900">La Casetta</h3>
                 </div>
                 <p id="info-intro" class="text-sm text-slate-600 leading-relaxed mb-4">
@@ -950,7 +960,7 @@
                 </p>
 
                 <!-- Le 3 Viste -->
-                <div class="space-y-2">
+                <div id="info-views-container" class="space-y-2">
                     <div class="p-3 rounded-lg bg-red-50/80 border border-red-200">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-mono-tech text-xs font-bold text-red-700 uppercase">PV • Fronte</span>
@@ -978,7 +988,7 @@
             </div>
 
             <!-- Applicazione pratica -->
-            <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <div id="info-work-card" class="bg-amber-50 rounded-xl p-4 border border-amber-200">
                 <h4 class="font-mono-tech text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
                     Applicazione
                 </h4>
@@ -1689,9 +1699,9 @@
 
                     // Comignolo a destra: X [0.47, 0.83], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
-                    ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
-                    ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
                     // Falda frontale tetto: X [-1.10, 1.10], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
@@ -1737,9 +1747,9 @@
 
                     // Comignolo dietro a sinistra: Z [-0.63, -0.27], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
-                    ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
-                    ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
                     // Triangolo del tetto: Z [-0.85, 0.85], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
@@ -2434,8 +2444,8 @@
                 roofGeo.translate(-1.10, 0.25, 0);
                 addMeshWithEdges(objectGroup, roofGeo, 0x4ade80, 0, 0, 0);
 
-                // Comignolo asimmetrico: X [0.47, 0.83], Y [0.55, 1.15], Z [-0.63, -0.27]
-                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.60, 0.36), 0xcbd5e1, 0.65, 0.85, -0.45);
+                // Comignolo asimmetrico: X [0.47, 0.83], Y [0.43, 1.15], Z [-0.63, -0.27]
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.72, 0.36), 0xcbd5e1, 0.65, 0.79, -0.45);
 
                 // Porta frontale
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.44, 0.65, 0.04), 0x92400e, -0.30, -0.525, 0.71);
@@ -2670,12 +2680,44 @@
         function getKeyPointsForObject(key) {
             if (key === 'house') {
                 return [
+                    // Vertici estremi del tetto a due falde
                     [-1.10, 0.25, 0.85],
                     [1.10, 0.25, 0.85],
-                    [0.0, 0.95, 0.0],
+                    [-1.10, 0.25, -0.85],
+                    [1.10, 0.25, -0.85],
+                    [-1.10, 0.95, 0.0],
+                    [1.10, 0.95, 0.0],
+                    // Vertici del corpo principale della casetta
                     [-0.95, -0.85, 0.70],
+                    [0.95, -0.85, 0.70],
+                    [-0.95, -0.85, -0.70],
                     [0.95, -0.85, -0.70],
-                    [0.65, 1.15, -0.45]
+                    [-0.95, 0.25, 0.70],
+                    [0.95, 0.25, 0.70],
+                    [-0.95, 0.25, -0.70],
+                    [0.95, 0.25, -0.70],
+                    // Vertici del comignolo
+                    [0.47, 1.15, -0.63],
+                    [0.83, 1.15, -0.63],
+                    [0.47, 1.15, -0.27],
+                    [0.83, 1.15, -0.27],
+                    [0.47, 0.43, -0.63],
+                    [0.83, 0.43, -0.27],
+                    // Porta frontale
+                    [-0.52, -0.85, 0.71],
+                    [-0.08, -0.85, 0.71],
+                    [-0.52, -0.20, 0.71],
+                    [-0.08, -0.20, 0.71],
+                    // Finestra frontale
+                    [0.25, -0.31, 0.71],
+                    [0.65, -0.31, 0.71],
+                    [0.25, 0.05, 0.71],
+                    [0.65, 0.05, 0.71],
+                    // Finestra laterale sinistra
+                    [-0.96, -0.31, -0.20],
+                    [-0.96, -0.31, 0.20],
+                    [-0.96, 0.05, -0.20],
+                    [-0.96, 0.05, 0.20]
                 ];
             }
             if (key === 'chair') {
@@ -3034,6 +3076,25 @@
             document.getElementById('info-po').textContent = data.po;
             document.getElementById('info-pl').textContent = data.pl;
             document.getElementById('info-work').textContent = data.work;
+
+            // Adatta visibilità scheda laterale tra Oggetti e Solidi
+            const isSolid = SOLID_KEYS.includes(key);
+            const explorerAside = document.getElementById('explorer-aside');
+            const titleWrap = document.getElementById('info-title-wrap');
+            const introEl = document.getElementById('info-intro');
+            const viewsContainer = document.getElementById('info-views-container');
+            const workCard = document.getElementById('info-work-card');
+
+            if (isSolid) {
+                explorerAside.classList.remove('hidden');
+                titleWrap.className = 'mb-2.5';
+                introEl.className = 'text-sm text-slate-600 leading-relaxed';
+                introEl.classList.remove('hidden');
+                viewsContainer.classList.add('hidden');
+                workCard.classList.add('hidden');
+            } else {
+                explorerAside.classList.add('hidden');
+            }
 
             // Rigenera 3D, texture 2D sui piani e raggi
             buildObject3D(key);
