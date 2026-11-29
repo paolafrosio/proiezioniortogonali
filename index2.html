@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proiezioni Ortogonali: Dal 3D al Foglio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpolygon points='32,34 10,42 10,16 32,8' fill='%23ef4444' opacity='0.88'/%3E%3Cpolygon points='32,34 54,42 54,16 32,8' fill='%2310b981' opacity='0.88'/%3E%3Cpolygon points='32,34 10,42 32,50 54,42' fill='%233b82f6' opacity='0.92'/%3E%3Cpolyline points='10,42 32,34 54,42' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='8' x2='32' y2='34' stroke='%23fde047' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: #f6f5f0;
             color: #0f172a;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
         }
         /* Slider personalizzato per aprire i piani */
         input[type="range"].monge-slider {
             -webkit-appearance: none;
             appearance: none;
-            height: 12px;
+            height: 10px;
             background: #e2e8f0;
             border-radius: 999px;
             outline: none;
@@ -26,17 +30,17 @@
         input[type="range"].monge-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 28px;
-            height: 28px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            background: #2563eb;
-            border: 4px solid #ffffff;
-            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+            background: #1d4ed8;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
             cursor: pointer;
             transition: transform 0.15s ease;
         }
         input[type="range"].monge-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.12);
+            transform: scale(1.1);
         }
         #canvas-3d-wrapper canvas {
             display: block;
@@ -52,12 +56,121 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Modalità Anteprima Telefono (390px) */
+        body.mobile-preview-mode {
+            background-color: #1e293b;
+            padding: 16px 8px;
+            align-items: center;
+        }
+        body.mobile-preview-mode #mobile-viewport-shell {
+            width: 390px;
+            max-width: 100%;
+            height: 820px;
+            max-height: calc(100vh - 32px);
+            border: 10px solid #0f172a;
+            border-radius: 38px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: #f6f5f0;
+            position: relative;
+        }
+        body.mobile-preview-mode #home-screen {
+            min-height: 100%;
+            height: 100%;
+            padding: 20px 14px;
+        }
+        body.mobile-preview-mode #home-screen h1 {
+            font-size: 1.85rem;
+            line-height: 1.15;
+        }
+        body.mobile-preview-mode #home-screen .grid-cols-3 {
+            gap: 8px;
+        }
+        body.mobile-preview-mode #home-screen .grid-cols-3 button {
+            padding: 12px 10px;
+        }
+        body.mobile-preview-mode #home-screen .grid-cols-3 button span:first-child {
+            font-size: 0.875rem;
+        }
+        body.mobile-preview-mode #app-header > div,
+        body.mobile-preview-mode #main-explorer,
+        body.mobile-preview-mode #main-exercises {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #main-explorer.hidden,
+        body.mobile-preview-mode #main-exercises.hidden,
+        body.mobile-preview-mode #app-header.hidden {
+            display: none !important;
+        }
+        body.mobile-preview-mode #main-exercises > .grid {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #canvas-3d-wrapper {
+            height: 310px !important;
+        }
+        body.mobile-preview-mode #ex-canvas-wrapper {
+            height: 190px !important;
+        }
+        body.mobile-preview-mode #app-header h1 {
+            display: none !important;
+        }
+        body.mobile-preview-mode #header-top-row {
+            width: 100%;
+            justify-content: center;
+        }
+        body.mobile-preview-mode #header-nav-tabs button {
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+        }
+        body.mobile-preview-mode #header-selectors-scroll > div {
+            flex-wrap: wrap !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+        body.mobile-preview-mode #header-selectors-scroll button {
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+        }
+        /* Animazione bagliore punteggio e badge +10 */
+        @keyframes scoreBadgeGlow {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+            35% { transform: scale(1.16); box-shadow: 0 0 14px rgba(16, 185, 129, 0.85); background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+            70% { transform: scale(1.06); box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes floatPlusBlink {
+            0% { opacity: 0; transform: translate(0px, 0px) scale(0.75); }
+            20% { opacity: 1; transform: translate(4px, -2px) scale(1.15); }
+            40% { opacity: 0.35; transform: translate(6px, -3px) scale(1.05); }
+            60% { opacity: 1; transform: translate(8px, -4px) scale(1.15); }
+            85% { opacity: 0.9; transform: translate(10px, -4px) scale(1); }
+            100% { opacity: 0; transform: translate(12px, -5px) scale(0.9); }
+        }
+        .score-glow-active {
+            animation: scoreBadgeGlow 0.95s ease-out;
+        }
+        .score-plus-popup {
+            animation: floatPlusBlink 1.15s ease-out forwards;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+    <!-- Contenitore adattivo per Anteprima Telefono / Desktop -->
+    <div id="mobile-viewport-shell" class="w-full min-h-screen flex flex-col bg-[#f6f5f0]">
+
     <!-- Schermata Iniziale Full-Screen con Grafica a Pieno Schermo + Titolo e Pulsanti in Bianco -->
     <section id="home-screen" class="relative flex-1 min-h-screen w-full overflow-hidden bg-[#020617] flex flex-col items-center justify-between px-4 sm:px-8 py-7 sm:py-12 text-center">
+
+        <!-- Pulsante Anteprima Telefono nella Home -->
+        <button onclick="toggleMobilePreview()" id="btn-mobile-preview-home"
+            class="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-mono-tech text-xs font-bold shadow-md transition cursor-pointer">
+            Vista Telefono
+        </button>
 
         <!-- Sfondo Vettoriale Cosmico-Geometrico a Pieno Schermo -->
         <div class="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden">
@@ -142,12 +255,10 @@
 
                 <!-- NUCLEO CENTRALE COMPLESSO E VISIONARIO (ARCHITETTURA MULTILIVELLO + FASCI DI LUCE) -->
                 <g transform="translate(220, 385)" filter="url(#glowMob)">
-                    <!-- Piani inclinati semi-trasparenti con doppio reticolo -->
                     <polygon points="0,0 -170,46 -170,-152 0,-198" fill="url(#beamPinkMob)" stroke="#fb7185" stroke-width="2"/>
                     <polygon points="0,0 170,46 170,-152 0,-198" fill="url(#beamEmeraldMob)" stroke="#34d399" stroke-width="2"/>
                     <polygon points="0,0 -170,46 0,92 170,46" fill="url(#beamCyanMob)" stroke="#38bdf8" stroke-width="2"/>
 
-                    <!-- Reticolo fitto sui tre piani -->
                     <g stroke-width="0.6" opacity="0.55">
                         <line x1="-42.5" y1="11.5" x2="-42.5" y2="-186.5" stroke="#fda4af"/>
                         <line x1="-85" y1="23" x2="-85" y2="-175" stroke="#fda4af"/>
@@ -171,32 +282,26 @@
                         <line x1="127.5" y1="34.5" x2="-42.5" y2="80.5" stroke="#7dd3fc"/>
                     </g>
 
-                    <!-- Assi luminosi principali -->
                     <line x1="-186" y1="50" x2="0" y2="0" stroke="#ffffff" stroke-width="2.4"/>
                     <line x1="0" y1="0" x2="186" y2="50" stroke="#ffffff" stroke-width="2.4"/>
                     <line x1="0" y1="0" x2="0" y2="-215" stroke="#fde047" stroke-width="1.8" stroke-dasharray="5 3"/>
 
-                    <!-- Proiezioni stratificate e complesse sui 3 piani -->
                     <g opacity="0.85">
-                        <!-- Ombra/Profilo su PV -->
                         <polygon points="-35,-18 -75,-7 -115,4 -115,-48 -85,-56 -85,-98 -55,-106 -55,-138 -35,-143"
                             fill="#fb7185" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.4"/>
                         <circle cx="-75" cy="-42" r="14" fill="none" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="3 2"/>
                         <line x1="-115" y1="-48" x2="-35" y2="-70" stroke="#fda4af" stroke-width="1"/>
 
-                        <!-- Ombra/Profilo su PL -->
                         <polygon points="35,-18 115,4 115,-48 85,-56 85,-112 35,-126"
                             fill="#34d399" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.4"/>
                         <circle cx="72" cy="-46" r="15" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
                         <line x1="35" y1="-72" x2="115" y2="-48" stroke="#6ee7b7" stroke-width="1"/>
 
-                        <!-- Ombra/Profilo su PO -->
                         <polygon points="0,20 -88,44 0,68 88,44"
                             fill="#38bdf8" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.4"/>
                         <ellipse cx="0" cy="44" rx="34" ry="12" fill="none" stroke="#fde047" stroke-width="1.2"/>
                     </g>
 
-                    <!-- Raggi di luce incrociati dal nucleo verso i piani -->
                     <g stroke-width="1.1" stroke-dasharray="3 2.5" opacity="0.85">
                         <line x1="0" y1="-128" x2="-55" y2="-138" stroke="#fda4af"/>
                         <line x1="36" y1="-102" x2="-85" y2="-98" stroke="#fda4af"/>
@@ -208,23 +313,18 @@
                         <line x1="44" y1="-46" x2="88" y2="44" stroke="#7dd3fc"/>
                     </g>
 
-                    <!-- Scultura centrale composta da prismi intrecciati, anelli e cristalli luminosi -->
                     <g>
-                        <!-- Basamento ottagonale luminoso -->
                         <polygon points="0,16 -72,-3 -72,-36 0,-17" fill="#d97706" fill-opacity="0.85" stroke="#fde047" stroke-width="1.4"/>
                         <polygon points="0,16 72,-3 72,-36 0,-17" fill="#f59e0b" fill-opacity="0.85" stroke="#fef08a" stroke-width="1.4"/>
                         <polygon points="0,-17 -72,-36 0,-55 72,-36" fill="#fde68a" stroke="#ffffff" stroke-width="1.4"/>
 
-                        <!-- Corpo centrale traslucido con taglio diagonale -->
                         <polygon points="-44,-32 0,-20 0,-88 -44,-100" fill="#0284c7" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="1.5"/>
                         <polygon points="44,-32 0,-20 0,-88 44,-100" fill="#38bdf8" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.5"/>
                         <polygon points="0,-76 -44,-100 0,-112 44,-100" fill="#e0f2fe" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.5"/>
 
-                        <!-- Anello orbitale inclinato attorno alla scultura -->
                         <ellipse cx="0" cy="-64" rx="76" ry="22" transform="rotate(-16 0 -64)" fill="none" stroke="#f472b6" stroke-width="1.7"/>
                         <ellipse cx="0" cy="-64" rx="64" ry="18" transform="rotate(22 0 -64)" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3"/>
 
-                        <!-- Gemma piramidale sospesa in cima -->
                         <polygon points="0,-142 -26,-110 0,-102" fill="#f43f5e" stroke="#ffffff" stroke-width="1.4"/>
                         <polygon points="0,-142 26,-110 0,-102" fill="#fb7185" stroke="#fef08a" stroke-width="1.4"/>
                         <circle cx="0" cy="-142" r="4" fill="#ffffff"/>
@@ -233,7 +333,6 @@
                     </g>
                 </g>
 
-                <!-- Elementi fluttuanti ruotati nello spazio (Poliedro + Sezione Aurea inclinati) -->
                 <g transform="translate(220, 580)" filter="url(#glowMob)">
                     <g transform="translate(-105, 4) rotate(-18)" stroke="#e0f2fe" fill="none">
                         <circle r="54" stroke="#c084fc" stroke-width="0.9" stroke-dasharray="3 3"/>
@@ -255,7 +354,6 @@
                     </g>
                 </g>
 
-                <!-- Costellazione di punti luminosi mobile -->
                 <g fill="#ffffff" opacity="0.9">
                     <circle cx="52" cy="84" r="1.8"/><circle cx="388" cy="96" r="2.2"/><circle cx="72" cy="218" r="1.5"/>
                     <circle cx="368" cy="204" r="1.8"/><circle cx="38" cy="492" r="2"/><circle cx="402" cy="510" r="1.6"/>
@@ -306,11 +404,9 @@
                     </filter>
                 </defs>
 
-                <!-- Sfondo Cosmico e Griglia Infinita -->
                 <rect width="1440" height="900" fill="url(#cosmosDesk)"/>
                 <rect width="1440" height="900" fill="url(#macroGridDesk)"/>
 
-                <!-- Fasci di prospettiva radianti dal centro su tutto lo schermo -->
                 <g stroke-width="0.7" opacity="0.3">
                     <line x1="720" y1="450" x2="0" y2="0" stroke="#38bdf8"/>
                     <line x1="720" y1="450" x2="1440" y2="0" stroke="#e879f9"/>
@@ -324,7 +420,6 @@
                     <line x1="720" y1="450" x2="1440" y2="450" stroke="#7dd3fc"/>
                 </g>
 
-                <!-- Grande Sfera Armillare Cosmica dietro al Triedro -->
                 <g transform="translate(720, 450)" fill="none">
                     <circle r="395" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="2 6" opacity="0.4"/>
                     <circle r="350" stroke="#c084fc" stroke-width="1.3" stroke-dasharray="18 6 2 6" opacity="0.55"/>
@@ -341,12 +436,9 @@
                     <polygon points="-350,0 175,303 175,-303" stroke="#34d399" stroke-width="0.7" opacity="0.25"/>
                 </g>
 
-                <!-- Bagliore Centrale -->
                 <circle cx="720" cy="450" r="335" fill="url(#coreBurstDesk)"/>
 
-                <!-- LATO SINISTRO: COSTELLAZIONE RUOTATA DI SOLIDI, SPIRALE AUREA INCLINATA E COMPASSO VOLANTE -->
                 <g transform="translate(225, 420) scale(1.22)" filter="url(#neonGlow)">
-                    <!-- Poliedro stellato ruotato nello spazio -->
                     <g transform="translate(-10, -85) rotate(-16)">
                         <circle r="96" fill="none" stroke="#818cf8" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.65"/>
                         <circle r="74" fill="none" stroke="#38bdf8" stroke-width="1.1" opacity="0.7"/>
@@ -373,7 +465,6 @@
                         </g>
                     </g>
 
-                    <!-- Rettangolo e Spirale Aurea ruotati dinamicamente in prospettiva -->
                     <g transform="translate(-25, 118) rotate(-22) skewX(12)">
                         <rect x="-77" y="-47" width="154" height="95" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.3"/>
                         <line x1="18" y1="-47" x2="18" y2="48" stroke="#38bdf8" stroke-width="1"/>
@@ -385,7 +476,6 @@
                         <circle cx="18" cy="25" r="3" fill="#fde047"/>
                     </g>
 
-                    <!-- Compasso tecnico inclinato in diagonale con arco luminoso tracciato -->
                     <g transform="translate(88, 52) rotate(36)">
                         <path d="M -52 108 A 74 74 0 0 1 54 106" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 3"/>
                         <rect x="-3.5" y="-18" width="7" height="16" rx="2" fill="#fde047"/>
@@ -399,14 +489,11 @@
                     </g>
                 </g>
 
-                <!-- CENTRO: SCULTURA ARCHITETTONICA COMPLESSA NEL TRIEDRO MULTILIVELLO -->
                 <g transform="translate(720, 485) scale(1.26)" filter="url(#neonGlow)">
-                    <!-- Tre piani traslucidi con doppia cornice -->
                     <polygon points="0,0 -184,49 -184,-164 0,-213" fill="url(#beamPinkDesk)" stroke="#fb7185" stroke-width="2.2"/>
                     <polygon points="0,0 184,49 184,-164 0,-213" fill="url(#beamEmeraldDesk)" stroke="#34d399" stroke-width="2.2"/>
                     <polygon points="0,0 -184,49 0,98 184,49" fill="url(#beamCyanDesk)" stroke="#38bdf8" stroke-width="2.2"/>
 
-                    <!-- Reticolo fitto a 4 suddivisioni sui 3 piani -->
                     <g stroke-width="0.65" opacity="0.55">
                         <line x1="-46" y1="12.2" x2="-46" y2="-200.8" stroke="#fda4af"/>
                         <line x1="-92" y1="24.5" x2="-92" y2="-188.5" stroke="#fda4af"/>
@@ -430,14 +517,11 @@
                         <line x1="138" y1="36.7" x2="-46" y2="85.7" stroke="#7dd3fc"/>
                     </g>
 
-                    <!-- Assi principali luminosi -->
                     <line x1="0" y1="0" x2="-198" y2="52.7" stroke="#ffffff" stroke-width="2.5"/>
                     <line x1="0" y1="0" x2="198" y2="52.7" stroke="#ffffff" stroke-width="2.5"/>
                     <line x1="0" y1="0" x2="0" y2="-228" stroke="#fde047" stroke-width="1.8" stroke-dasharray="6 4"/>
 
-                    <!-- Proiezioni stratificate ad alta densità sui 3 piani (con sezioni, assi e cerchi) -->
                     <g opacity="0.88">
-                        <!-- Impronta complessa su PV -->
                         <polygon points="-38,-19 -82,-7 -126,5 -126,-52 -92,-61 -92,-106 -60,-115 -60,-148 -38,-154"
                             fill="#fb7185" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5"/>
                         <polygon points="-60,-68 -92,-59 -92,-92 -60,-101" fill="#fef08a" fill-opacity="0.25" stroke="#fde047" stroke-width="1.1"/>
@@ -445,7 +529,6 @@
                         <line x1="-126" y1="-52" x2="-38" y2="-76" stroke="#fda4af" stroke-width="1.1"/>
                         <line x1="-82" y1="-150" x2="-82" y2="10" stroke="#fda4af" stroke-width="0.9" stroke-dasharray="4 3"/>
 
-                        <!-- Impronta complessa su PL -->
                         <polygon points="38,-19 126,5 126,-52 92,-61 92,-120 38,-135"
                             fill="#34d399" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5"/>
                         <polygon points="60,-65 92,-56 92,-96 60,-105" fill="#38bdf8" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="1.1"/>
@@ -453,7 +536,6 @@
                         <line x1="38" y1="-78" x2="126" y2="-52" stroke="#6ee7b7" stroke-width="1.1"/>
                         <line x1="82" y1="-145" x2="82" y2="10" stroke="#6ee7b7" stroke-width="0.9" stroke-dasharray="4 3"/>
 
-                        <!-- Impronta complessa su PO -->
                         <polygon points="0,22 -96,47 0,72 96,47"
                             fill="#38bdf8" fill-opacity="0.36" stroke="#ffffff" stroke-width="1.5"/>
                         <polygon points="0,32 -52,46 0,60 52,46"
@@ -463,7 +545,6 @@
                         <line x1="0" y1="22" x2="0" y2="72" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="3 2"/>
                     </g>
 
-                    <!-- Fascio di raggi laser incrociati tra la scultura centrale e i tre piani -->
                     <g stroke-width="1.15" stroke-dasharray="3.5 2.5" opacity="0.88">
                         <line x1="0" y1="-148" x2="-60" y2="-148" stroke="#fda4af"/>
                         <line x1="42" y1="-108" x2="-92" y2="-106" stroke="#fda4af"/>
@@ -480,32 +561,25 @@
                         <line x1="0" y1="16" x2="0" y2="72" stroke="#7dd3fc"/>
                     </g>
 
-                    <!-- Scultura centrale articolata: basamento a gradini, nucleo cristallino, anelli orbitali e cuspide -->
                     <g>
-                        <!-- Basamento a gradini dorato -->
                         <polygon points="0,16 -78,-4 -78,-38 0,-18" fill="#d97706" fill-opacity="0.88" stroke="#fde047" stroke-width="1.5"/>
                         <polygon points="0,16 78,-4 78,-38 0,-18" fill="#f59e0b" fill-opacity="0.88" stroke="#fef08a" stroke-width="1.5"/>
                         <polygon points="0,-18 -78,-38 0,-58 78,-38" fill="#fde68a" stroke="#ffffff" stroke-width="1.5"/>
 
-                        <!-- Ala laterale aggettante -->
                         <polygon points="-78,-38 -42,-48 -42,-82 -78,-72" fill="#ea580c" stroke="#fde047" stroke-width="1.4"/>
                         <polygon points="-42,-48 -14,-41 -14,-75 -42,-82" fill="#fb923c" stroke="#ffffff" stroke-width="1.4"/>
                         <polygon points="-78,-72 -42,-82 -14,-75 -50,-65" fill="#fed7aa" stroke="#ffffff" stroke-width="1.4"/>
 
-                        <!-- Torre centrale traslucida con taglio obliquo -->
                         <polygon points="-46,-26 0,-14 0,-94 -46,-106" fill="#0284c7" fill-opacity="0.72" stroke="#7dd3fc" stroke-width="1.6"/>
                         <polygon points="46,-26 0,-14 0,-94 46,-106" fill="#38bdf8" fill-opacity="0.72" stroke="#ffffff" stroke-width="1.6"/>
                         <polygon points="0,-82 -46,-106 0,-118 46,-106" fill="#e0f2fe" fill-opacity="0.92" stroke="#ffffff" stroke-width="1.6"/>
 
-                        <!-- Doppio anello orbitale inclinato attorno al nucleo -->
                         <ellipse cx="0" cy="-68" rx="84" ry="24" transform="rotate(-17 0 -68)" fill="none" stroke="#f472b6" stroke-width="1.8"/>
                         <ellipse cx="0" cy="-68" rx="70" ry="20" transform="rotate(24 0 -68)" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5 3"/>
 
-                        <!-- Cuspide cristallina sospesa in alto -->
                         <polygon points="0,-152 -28,-116 0,-107" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>
                         <polygon points="0,-152 28,-116 0,-107" fill="#fb7185" stroke="#fef08a" stroke-width="1.5"/>
 
-                        <!-- Nodi luminosi sui vertici chiave -->
                         <circle cx="0" cy="-152" r="4" fill="#ffffff"/>
                         <circle cx="-46" cy="-106" r="3.4" fill="#fef08a"/>
                         <circle cx="46" cy="-106" r="3.4" fill="#fef08a"/>
@@ -514,13 +588,11 @@
                     </g>
                 </g>
 
-                <!-- LATO DESTRO: TAVOLA DI RIBALTAMENTO RUOTATA CON SQUADRA VOLANTE E ARCHI ARCOBALENO -->
                 <g transform="translate(1205, 445) scale(1.25)" filter="url(#neonGlow)">
                     <circle r="118" fill="none" stroke="#34d399" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.55"/>
                     <circle r="92" fill="none" stroke="#f472b6" stroke-width="1" stroke-dasharray="10 4" opacity="0.5"/>
                     <ellipse rx="122" ry="38" transform="rotate(26)" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.6"/>
 
-                    <!-- Sistema di ribaltamento inclinato nello spazio per dare dinamismo -->
                     <g transform="rotate(14)">
                         <line x1="-108" y1="0" x2="108" y2="0" stroke="#ffffff" stroke-width="1.8"/>
                         <line x1="0" y1="-108" x2="0" y2="108" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 4"/>
@@ -551,7 +623,6 @@
                         </g>
                     </g>
 
-                    <!-- Squadra da disegno traslucida ruotata in basso a destra -->
                     <g transform="translate(56, 56) rotate(-24)">
                         <polygon points="-36,24 38,24 -36,-24" fill="#38bdf8" fill-opacity="0.18" stroke="#ffffff" stroke-width="1.4"/>
                         <polygon points="-24,14 14,14 -24,-10" fill="none" stroke="#7dd3fc" stroke-width="0.9"/>
@@ -563,7 +634,6 @@
                     </g>
                 </g>
 
-                <!-- Costellazione di stelle e nodi luminosi su tutta la tavola -->
                 <g fill="#ffffff" opacity="0.9">
                     <circle cx="92" cy="94" r="2.2"/><circle cx="462" cy="88" r="2.6"/><circle cx="988" cy="86" r="2.4"/>
                     <circle cx="1352" cy="98" r="2.2"/><circle cx="518" cy="212" r="1.7"/><circle cx="934" cy="208" r="1.8"/>
@@ -578,8 +648,8 @@
 
         <!-- Intestazione in Bianco Brillante in Primo Piano -->
         <div class="relative z-10 space-y-2.5 max-w-3xl pt-1 sm:pt-3">
-            <span class="inline-block px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-sky-200 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest shadow-sm">
-                Laboratorio Interattivo di Disegno Tecnico
+            <span class="inline-block px-3.5 py-1 rounded-md bg-white/10 backdrop-blur-md border border-white/25 text-sky-200 font-mono-tech text-[11px] sm:text-xs font-bold uppercase tracking-widest shadow-sm">
+                Disegno Tecnico
             </span>
             <h1 class="text-3xl sm:text-6xl font-extrabold text-white tracking-tight drop-shadow-[0_6px_24px_rgba(2,6,23,0.95)]">
                 Proiezioni Ortogonali
@@ -589,185 +659,186 @@
         <!-- Tre Pulsanti in Bianco ad Alto Contrasto in Basso -->
         <div class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-5 w-full max-w-4xl pb-1 sm:pb-3">
             <button onclick="openAppSection('objects')"
-                class="group relative overflow-hidden rounded-xl bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
+                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
                         Oggetti
                     </span>
-                    <span class="text-xs sm:text-base font-mono font-extrabold text-slate-400 group-hover:text-rose-600 transition-all duration-200 group-hover:translate-x-1">
+                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-rose-600 transition-all duration-200 group-hover:translate-x-1">
                         →
                     </span>
                 </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-full bg-rose-500 group-hover:w-full transition-all duration-300"></div>
+                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-rose-500 group-hover:w-full transition-all duration-300"></div>
             </button>
 
             <button onclick="openAppSection('solids')"
-                class="group relative overflow-hidden rounded-xl bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
+                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
                         Solidi
                     </span>
-                    <span class="text-xs sm:text-base font-mono font-extrabold text-slate-400 group-hover:text-sky-600 transition-all duration-200 group-hover:translate-x-1">
+                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-sky-600 transition-all duration-200 group-hover:translate-x-1">
                         →
                     </span>
                 </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-full bg-sky-500 group-hover:w-full transition-all duration-300"></div>
+                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-sky-500 group-hover:w-full transition-all duration-300"></div>
             </button>
 
             <button onclick="openAppSection('exercises')"
-                class="group relative overflow-hidden rounded-xl bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(52,211,153,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
+                class="group relative overflow-hidden rounded-lg bg-white hover:bg-sky-50 border-2 border-white px-3.5 sm:px-7 py-3.5 sm:py-4.5 text-left shadow-[0_14px_34px_rgba(2,6,23,0.75)] hover:shadow-[0_18px_42px_rgba(52,211,153,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-sm sm:text-xl font-extrabold tracking-tight text-slate-900">
                         Esercizi
                     </span>
-                    <span class="text-xs sm:text-base font-mono font-extrabold text-slate-400 group-hover:text-emerald-600 transition-all duration-200 group-hover:translate-x-1">
+                    <span class="font-mono-tech text-xs sm:text-base font-bold text-slate-400 group-hover:text-emerald-600 transition-all duration-200 group-hover:translate-x-1">
                         →
                     </span>
                 </div>
-                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-full bg-emerald-500 group-hover:w-full transition-all duration-300"></div>
+                <div class="mt-2 sm:mt-2.5 h-1 w-7 sm:w-10 rounded-sm bg-emerald-500 group-hover:w-full transition-all duration-300"></div>
             </button>
         </div>
     </section>
 
     <!-- Intestazione Sezioni Interne (nascosta nella Home) -->
-    <header id="app-header" class="hidden bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <button onclick="showHomeScreen()" title="Torna alla pagina iniziale"
-                        class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-md font-extrabold text-base sm:text-xl transition cursor-pointer shrink-0">
-                        3D
-                    </button>
+    <header id="app-header" class="hidden bg-[#fbfaf7] border-b border-slate-300 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div id="header-top-row" class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-2.5 shrink-0">
                     <div>
-                        <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
                             Proiezioni Ortogonali
                         </h1>
-                        <p class="text-[11px] sm:text-sm text-slate-500 font-medium hidden sm:block">
-                            Guarda un oggetto reale e apri i piani per disegnarlo sul foglio
-                        </p>
                     </div>
                 </div>
 
-                <!-- Selettore Pagina compatto visibile subito anche su mobile -->
-                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 gap-0.5 sm:gap-1 shrink-0">
+                <!-- Selettore Pagina segmentato -->
+                <div id="header-nav-tabs" class="inline-flex p-0.5 rounded-sm bg-[#efede6] border border-slate-300 gap-0.5 shrink-0">
                     <button onclick="showHomeScreen()"
-                        class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition">
-                        🏡 <span class="hidden sm:inline">Home</span>
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition">
+                        Home
                     </button>
                     <button onclick="switchSection('objects')" id="tab-section-objects"
-                        class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition">
                         Oggetti
                     </button>
                     <button onclick="switchSection('solids')" id="tab-section-solids"
-                        class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                         Solidi
                     </button>
                     <button onclick="switchSection('exercises')" id="tab-section-exercises"
-                        class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                         Esercizi
+                    </button>
+                    <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" title="Simula schermo smartphone"
+                        class="hidden px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-mono-tech font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition">
+                        Telefono
                     </button>
                 </div>
             </div>
 
-            <!-- Selettore Oggetto / Solido / Modalità Esercizio (scorrevole orizzontalmente su telefono) -->
-            <div class="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Selettore Oggetto / Solido / Modalità Esercizio -->
+            <div id="header-selectors-scroll" class="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5">
                 <!-- Barra Pulsanti Oggetti Reali -->
-                <div id="selector-objects" class="flex items-center lg:justify-end gap-1.5 sm:gap-2 min-w-max">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Scegli oggetto:</span>
-
+                <div id="selector-objects" class="flex flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('house')" id="btn-obj-house"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🏠</span> Casetta
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
+                        Casetta
                     </button>
 
                     <button onclick="selectObject('chair')" id="btn-obj-chair"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🪑</span> Sedia
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Sedia
                     </button>
 
                     <button onclick="selectObject('car')" id="btn-obj-car"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🚗</span> Auto
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Auto
                     </button>
 
                     <button onclick="selectObject('handle')" id="btn-obj-handle"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🚪</span> Maniglia
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Maniglia
                     </button>
 
                     <button onclick="selectObject('bolt')" id="btn-obj-bolt"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🔩</span> Bullone
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Bullone
                     </button>
 
                     <button onclick="selectObject('bracket')" id="btn-obj-bracket"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">⚙️</span> Pezzo Meccanico
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Staffa
                     </button>
                 </div>
 
                 <!-- Barra Pulsanti Figure Geometriche Fondamentali -->
-                <div id="selector-solids" class="hidden items-center lg:justify-end gap-1.5 sm:gap-2 min-w-max">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Scegli solido:</span>
-
+                <div id="selector-solids" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('cube')" id="btn-obj-cube"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🧊</span> Cubo
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Cubo
                     </button>
 
                     <button onclick="selectObject('cuboid')" id="btn-obj-cuboid"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🧱</span> Parallelepipedo
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Parallelepipedo
                     </button>
 
                     <button onclick="selectObject('tetrahedron')" id="btn-obj-tetrahedron"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🔺</span> Tetraedro
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Tetraedro
                     </button>
 
                     <button onclick="selectObject('pyramid')" id="btn-obj-pyramid"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🏜️</span> Piramide
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Piramide
                     </button>
 
                     <button onclick="selectObject('cylinder')" id="btn-obj-cylinder"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🥫</span> Cilindro
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Cilindro
                     </button>
 
                     <button onclick="selectObject('cone')" id="btn-obj-cone"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">🎉</span> Cono
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Cono
                     </button>
 
                     <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">⬠</span> Prisma Pentagonale
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Prisma Pentagonale
                     </button>
 
                     <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span class="text-base">⬡</span> Prisma Esagonale
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Prisma Esagonale
                     </button>
                 </div>
 
-                <!-- Barra Pulsanti Modalità Esercizi (Stile DWO) -->
-                <div id="selector-exercises" class="hidden items-center lg:justify-end gap-1.5 sm:gap-2 min-w-max">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Tipo esercizio:</span>
+                <!-- Barra Pulsanti Modalità Esercizi -->
+                <div id="selector-exercises" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
+                    <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint"
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
+                        Colora
+                    </button>
 
                     <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5 shrink-0">
-                        <span>🧱</span> 1. Costruisci il 3D
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Costruisci
                     </button>
 
                     <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span>✏️</span> 2. Disegna la Vista
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Disegna
                     </button>
 
                     <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz"
-                        class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5 shrink-0">
-                        <span>🔍</span> 3. Quiz Viste
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Quiz
+                    </button>
+
+                    <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow"
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Ombra
                     </button>
                 </div>
             </div>
@@ -775,104 +846,96 @@
     </header>
 
     <!-- Contenuto Principale (Esplorazione 3D -> Foglio, nascosto all'avvio nella Home) -->
-    <main id="main-explorer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid-cols-1 lg:grid-cols-12 gap-5">
+    <main id="main-explorer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid-cols-1 lg:grid-cols-12 gap-4">
 
         <!-- Colonna Sinistra: Spazio 3D Interattivo + Controlli Apertura -->
         <section class="lg:col-span-8 flex flex-col gap-4">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-[#fbfaf7] rounded-sm border border-slate-300 overflow-hidden flex flex-col">
 
                 <!-- Barra Pulsanti Vista Rapida -->
-                <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Punto di vista rapido:</span>
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-slate-500">Vista:</span>
                     <div class="flex flex-wrap gap-1.5">
                         <button onclick="setCameraView('3d')" id="cam-3d"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition">
-                            🎥 3D Prospettico
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-slate-900 text-white transition">
+                            3D
                         </button>
                         <button onclick="setCameraView('iso')" id="cam-iso"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
-                            📐 Assonometrica
+                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition">
+                            Assonometria
                         </button>
                         <button onclick="setCameraView('pv')" id="cam-pv"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
-                            🔴 PV (Fronte)
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                            PV
                         </button>
                         <button onclick="setCameraView('po')" id="cam-po"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
-                            🔵 PO (Alto)
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                            PO
                         </button>
                         <button onclick="setCameraView('pl')" id="cam-pl"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
-                            🟢 PL (Fianco)
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                            PL
                         </button>
                         <button onclick="setCameraView('sheet')" id="cam-sheet"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition">
-                            📄 Foglio 2D
+                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition">
+                            Foglio 2D
                         </button>
                     </div>
                 </div>
 
                 <!-- Area Canvas 3D -->
-                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-gradient-to-b from-slate-100 to-slate-200">
-                    <!-- Badge Istruzione Touch/Mouse -->
-                    <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold text-slate-600 pointer-events-none">
-                        👆 Trascina per ruotare • Pizzica o rotella per ingrandire
-                    </div>
-
+                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]">
                     <!-- Badge Stato Chiuso / Aperto -->
-                    <div id="state-badge" class="absolute top-3 right-3 bg-blue-600 text-white px-3 py-1.5 rounded-xl shadow-sm text-xs font-bold pointer-events-none">
-                        Angolo 3D (0%)
+                    <div id="state-badge" class="absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none">
+                        3D (0%)
                     </div>
                 </div>
 
                 <!-- Pannello Comandi Apertura Piani & Linee -->
-                <div class="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-col gap-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="p-4 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div>
-                            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
-                                📖 Apri i 3 piani per ottenere il foglio da disegno
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                                Ribaltamento dei piani
                             </h2>
-                            <p class="text-xs sm:text-sm text-slate-500">
-                                Sposta il cursore o usa i pulsanti per distendere <strong>PO</strong> e <strong>PL</strong> sullo stesso piano di <strong>PV</strong>.
-                            </p>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="animateUnfold(0)"
-                                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
-                                📦 Chiudi (3D)
+                                class="px-3 py-1.5 rounded-sm bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                                Chiudi 3D
                             </button>
                             <button onclick="animateUnfold(1)"
-                                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                                📄 Apri Foglio (2D)
+                                class="px-3 py-1.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
+                                Apri Foglio
                             </button>
                         </div>
                     </div>
 
                     <!-- Cursore Apertura -->
-                    <div class="flex items-center gap-4">
-                        <span class="text-xs font-extrabold text-slate-500 w-16">3D (0%)</span>
+                    <div class="flex items-center gap-3.5">
+                        <span class="font-mono-tech text-xs font-bold text-slate-500 w-10">0%</span>
                         <input type="range" id="unfold-slider" min="0" max="100" value="0"
                             oninput="onSliderChange(this.value)"
                             class="monge-slider flex-1">
-                        <span class="text-xs font-extrabold text-blue-600 w-20 text-right">Foglio (100%)</span>
+                        <span class="font-mono-tech text-xs font-bold text-blue-700 w-10 text-right">100%</span>
                     </div>
 
                     <!-- Interruttori Visibilità -->
-                    <div class="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-100">
-                        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition select-none">
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-200">
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
                             <input type="checkbox" id="toggle-rays" checked onchange="toggleRays(this.checked)"
-                                class="w-4 h-4 accent-blue-600 rounded">
+                                class="w-4 h-4 accent-slate-900 rounded">
                             <span class="text-xs sm:text-sm font-bold text-slate-700">
-                                📏 Mostra linee di proiezione e ribaltamento
+                                Linee di proiezione
                             </span>
                         </label>
 
-                        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition select-none">
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
                             <input type="checkbox" id="toggle-object" checked onchange="toggleObjectVisibility(this.checked)"
-                                class="w-4 h-4 accent-blue-600 rounded">
+                                class="w-4 h-4 accent-slate-900 rounded">
                             <span class="text-xs sm:text-sm font-bold text-slate-700">
-                                🧊 Mostra oggetto 3D al centro
+                                Modello 3D
                             </span>
                         </label>
                     </div>
@@ -880,186 +943,239 @@
             </div>
         </section>
 
-        <!-- Colonna Destra: Spiegazione Pratica e Concreta -->
-        <aside class="lg:col-span-4 flex flex-col gap-4">
+        <!-- Colonna Destra: Spiegazione Sintetica -->
+        <aside id="explorer-aside" class="lg:col-span-4 flex flex-col gap-3.5">
 
-            <!-- Scheda Oggetto Corrente -->
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center gap-3 mb-3">
-                    <span id="info-emoji" class="text-3xl bg-blue-50 w-12 h-12 rounded-2xl flex items-center justify-center border border-blue-100">🏠</span>
-                    <div>
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Esempio pratico</span>
-                        <h3 id="info-title" class="text-lg font-extrabold text-slate-900">La Casetta</h3>
-                    </div>
+            <!-- Scheda Oggetto / Solido Corrente -->
+            <div id="info-main-card" class="bg-[#fbfaf7] rounded-sm p-4 sm:p-5 border border-slate-300">
+                <div id="info-title-wrap" class="mb-2.5">
+                    <h3 id="info-title" class="text-lg font-bold text-slate-900">La Casetta</h3>
                 </div>
                 <p id="info-intro" class="text-sm text-slate-600 leading-relaxed mb-4">
-                    Un oggetto reale ha 3 dimensioni (larghezza, altezza, profondità). Sul foglio di carta abbiamo solo 2 dimensioni: per questo lo disegniamo da 3 punti di vista diversi.
+                    Una semplice casa con tetto a due falde, porta, finestre e un comignolo spostato su un lato.
                 </p>
 
-                <!-- Le 3 Viste Spiegate Semplicemente -->
-                <div class="space-y-2.5">
-                    <div class="p-3 rounded-xl bg-red-50 border border-red-200">
+                <!-- Le 3 Viste -->
+                <div id="info-views-container" class="space-y-2">
+                    <div class="p-3 rounded-sm bg-red-50/80 border border-red-300">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-extrabold text-red-700 uppercase">1. PV • Vista di Fronte</span>
-                            <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-700 underline">Guarda →</button>
+                            <span class="font-mono-tech text-xs font-bold text-red-700 uppercase">PV • Fronte</span>
+                            <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-700 underline">Vedi →</button>
                         </div>
-                        <p id="info-pv" class="text-xs sm:text-sm text-slate-700">
-                            Vedi la facciata principale con la porta a sinistra, la finestra a destra e il comignolo sul tetto.
-                        </p>
+                        <p id="info-pv" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                    <div class="p-3 rounded-sm bg-blue-50/80 border border-blue-300">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-extrabold text-blue-700 uppercase">2. PO • Vista dall'Alto</span>
-                            <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-700 underline">Guarda →</button>
+                            <span class="font-mono-tech text-xs font-bold text-blue-700 uppercase">PO • Alto</span>
+                            <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-700 underline">Vedi →</button>
                         </div>
-                        <p id="info-po" class="text-xs sm:text-sm text-slate-700">
-                            Guardi come un drone sopra il tetto: vedi le due falde del tetto e la posizione esatta del comignolo.
-                        </p>
+                        <p id="info-po" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="p-3 rounded-sm bg-emerald-50/80 border border-emerald-300">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-extrabold text-emerald-700 uppercase">3. PL • Vista di Fianco</span>
-                            <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-700 underline">Guarda →</button>
+                            <span class="font-mono-tech text-xs font-bold text-emerald-700 uppercase">PL • Fianco</span>
+                            <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-700 underline">Vedi →</button>
                         </div>
-                        <p id="info-pl" class="text-xs sm:text-sm text-slate-700">
-                            Guardi dal lato sinistro: vedi la parete laterale con la finestra e la pendenza triangolare del tetto.
-                        </p>
+                        <p id="info-pl" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
+                </div>
+
+                <!-- Cartiglio Tecnico Discreto -->
+                <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between font-mono-tech text-[10px] text-slate-500">
+                    <span>METODO EUROPEO • SCALA 1:1</span>
+                    <span id="explorer-cartiglio-code" class="font-bold text-slate-700">TAV. S-01</span>
                 </div>
             </div>
 
-            <!-- A Cosa Serve nel Lavoro -->
-            <div class="bg-amber-50 rounded-2xl p-5 border border-amber-200 shadow-sm">
-                <h4 class="text-sm font-extrabold text-amber-900 flex items-center gap-2 mb-2">
-                    🛠️ A cosa serve nel lavoro?
+            <!-- Applicazione pratica -->
+            <div id="info-work-card" class="bg-amber-50 rounded-sm p-4 border border-amber-300">
+                <h4 class="font-mono-tech text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
+                    Applicazione
                 </h4>
-                <p id="info-work" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed mb-3">
-                    Un muratore, un falegname o un meccanico non può costruire un pezzo guardando solo una foto: ha bisogno di tutte e 3 le viste per conoscere altezza, larghezza e profondità esatte.
-                </p>
-                <div class="bg-white/80 rounded-xl p-3 border border-amber-200 text-xs text-slate-700 space-y-1.5">
-                    <div class="font-bold text-slate-900">📌 Ricorda le 3 regole d'oro:</div>
-                    <div>• <strong>Linea di Terra (LT):</strong> è la riga centrale che separa il piano verticale da quello orizzontale.</div>
-                    <div>• <strong>Linee tratteggiate:</strong> uniscono gli stessi punti tra PV, PO e PL (non si disegna mai a caso!).</div>
-                    <div>• <strong>Archi a compasso:</strong> servono a ribaltare le misure dal <strong>PO</strong> al <strong>PL</strong>.</div>
-                </div>
+                <p id="info-work" class="text-xs sm:text-sm text-amber-950/90 leading-relaxed"></p>
             </div>
 
         </aside>
     </main>
 
-    <!-- Sezione Esercizi Interattivi (Stile DWO - Pulita e Immediata) -->
-    <section id="main-exercises" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-col gap-3 sm:gap-4">
-        <!-- Barra Compatta Livello e Punteggio -->
-        <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <h2 id="ex-header-title" class="text-sm sm:text-lg font-extrabold text-slate-900">
-                    Cubetto Singolo
-                </h2>
-                <span id="ex-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
-                    1 / 6
-                </span>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-extrabold text-amber-900">
-                    ⭐ <span id="ex-score">0</span>
-                </div>
-                <button onclick="prevExercise()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
-                    ←
-                </button>
-                <button onclick="nextExercise()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
-                    Avanti →
-                </button>
-            </div>
-        </div>
-
+    <!-- Sezione Esercizi Interattivi -->
+    <section id="main-exercises" class="hidden flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-1 sm:py-3 flex-col gap-1">
         <!-- Area Lavoro Esercizio -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-4">
             <!-- Colonna Sinistra: Spazio 3D Interattivo -->
-            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <div class="bg-slate-50 border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+            <div class="lg:col-span-7 bg-[#fbfaf7] rounded-sm border border-slate-300 flex flex-col">
+                <div class="bg-[#f1efe9] border-b border-slate-300 rounded-t-sm px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
                     <div class="flex items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold">🔴 PV</span>
-                        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-extrabold">🟢 PL</span>
-                        <button onclick="resetExerciseAxonometric()"
-                            class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold transition">
-                            📐 Assonometrica
-                        </button>
+                        <span id="ex-header-title" class="text-xs sm:text-sm font-bold text-slate-900">Es. 1</span>
+                        <span id="ex-level-badge" class="px-1.5 py-0.5 rounded-sm font-mono-tech text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">1/10</span>
+                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 rounded-sm bg-amber-50 border border-amber-300 font-mono-tech text-[11px] font-bold text-amber-900 transition">
+                            Pt: <span id="ex-score" class="ml-0.5">0</span>
+                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 rounded-sm bg-emerald-600 text-white font-mono-tech text-[10px] font-bold shadow-lg"></span>
+                        </div>
                     </div>
-                    <div id="ex-build-tools" class="flex items-center gap-1.5">
-                        <button onclick="clearUserVoxels()"
-                            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
-                            🗑️ Svuota
+                    <div class="flex items-center gap-1">
+                        <button onclick="resetExercisePerspective()"
+                            class="px-2 py-0.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
+                            3D
                         </button>
+                        <button onclick="resetExerciseAxonometric()"
+                            class="px-2 py-0.5 rounded-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                            Asson.
+                        </button>
+                        <div id="ex-build-tools" class="flex items-center">
+                            <button onclick="clearUserVoxels()"
+                                class="px-2 py-0.5 rounded-sm text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                                Svuota
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Canvas 3D Esercizi -->
-                <div id="ex-canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] bg-gradient-to-b from-slate-100 to-slate-200"></div>
+                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]"></div>
 
-                <!-- Barra Verifica Risposta -->
-                <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
-                    <div id="ex-feedback" class="text-xs sm:text-sm font-bold text-slate-600"></div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="showExerciseSolution()"
-                            class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition">
-                            👁️ Soluzione
+                <!-- Barra Navigazione + Verifica Risposta -->
+                <div class="px-2.5 py-1 bg-[#fbfaf7] border-t border-slate-300 rounded-b-sm flex flex-col gap-1">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div id="ex-feedback" class="text-[11px] sm:text-xs font-bold text-slate-600 truncate"></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="prevExercise()" title="Precedente"
+                                class="px-2 py-1 rounded-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-mono-tech font-bold text-xs transition">
+                                ←
+                            </button>
+                            <button onclick="nextExercise()" title="Successivo"
+                                class="px-2 py-1 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
+                                →
+                            </button>
+                            <button onclick="showExerciseSolution()"
+                                class="px-2 py-1 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-xs transition">
+                                Soluzione
+                            </button>
+                            <button onclick="checkExerciseAnswer()"
+                                class="px-3 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                Verifica
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pannello Pennelli (per Modalità Colora le Facce) integrato senza fessure -->
+                    <div id="ex-paint-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
+                        <button onclick="selectPaintBrush('pv')" id="btn-brush-pv"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-600 text-white transition">
+                            PV
                         </button>
-                        <button onclick="checkExerciseAnswer()"
-                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
-                            ✅ Verifica
+                        <button onclick="selectPaintBrush('po')" id="btn-brush-po"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                            PO
+                        </button>
+                        <button onclick="selectPaintBrush('pl')" id="btn-brush-pl"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                            PL
+                        </button>
+                    </div>
+
+                    <!-- Pannello Torce (per Modalità Proietta l'Ombra) integrato senza fessure -->
+                    <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
+                        <button onclick="castShadowBeam('pv')" id="btn-torch-pv"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-50 text-red-700 border border-red-300 hover:bg-red-100 transition">
+                            Luce PV
+                        </button>
+                        <button onclick="castShadowBeam('po')" id="btn-torch-po"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100 transition">
+                            Luce PO
+                        </button>
+                        <button onclick="castShadowBeam('pl')" id="btn-torch-pl"
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition">
+                            Luce PL
                         </button>
                     </div>
                 </div>
             </div>
 
             <!-- Colonna Destra: Foglio Ortogonale PV / PO / PL o Scelta Multipla -->
-            <div class="lg:col-span-5 flex flex-col gap-4">
-                <!-- Pannello Viste Ortogonali (per Modalità 1 e Modalità 2) -->
-                <div id="ex-views-panel" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center">
-                    <div class="grid grid-cols-2 gap-4 sm:gap-5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 w-full max-w-md">
-                        <!-- PV -->
-                        <div class="flex flex-col items-center gap-1.5">
-                            <span class="text-xs font-extrabold text-red-700 bg-red-100 px-2.5 py-0.5 rounded-md">
+            <div class="lg:col-span-5 flex flex-col gap-1">
+                <!-- Pannello Viste Ortogonali Canoniche (PV sopra-sx, PL sopra-dx, PO sotto-sx) -->
+                <div id="ex-views-panel" class="bg-[#fbfaf7] rounded-sm p-1.5 sm:p-3.5 border border-slate-300 flex flex-col items-center justify-center">
+                    <div class="grid grid-cols-2 bg-[#f6f5f0] p-2 sm:p-4 rounded-sm border border-slate-300">
+                        <!-- PV (1° quadrante: allineato all'incrocio centrale, etichetta a sinistra) -->
+                        <div class="flex flex-col items-start gap-0.5 pr-1.5 pb-1.5 border-r-2 border-b-2 border-slate-400 justify-self-end self-end">
+                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded-sm">
                                 PV
                             </span>
-                            <div id="ex-grid-pv" class="grid grid-cols-3 gap-1 bg-red-200 p-1.5 rounded-xl border-2 border-red-400"></div>
+                            <div id="ex-grid-pv" class="grid grid-cols-3 gap-0.5 bg-red-200 p-0.5 sm:p-1 rounded-sm border-2 border-red-400 shrink-0"></div>
                         </div>
 
-                        <!-- PL -->
-                        <div class="flex flex-col items-center gap-1.5">
-                            <span id="ex-pl-badge" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+                        <!-- PL (2° quadrante: allineato all'incrocio centrale, etichetta a destra) -->
+                        <div class="flex flex-col items-end gap-0.5 pl-1.5 pb-1.5 border-b-2 border-slate-400 justify-self-start self-end">
+                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-sm">
                                 PL
                             </span>
-                            <div id="ex-grid-pl" class="grid grid-cols-3 gap-1 bg-emerald-200 p-1.5 rounded-xl border-2 border-emerald-400"></div>
+                            <div id="ex-grid-pl" class="grid grid-cols-3 gap-0.5 bg-emerald-200 p-0.5 sm:p-1 rounded-sm border-2 border-emerald-400 shrink-0"></div>
                         </div>
 
-                        <!-- PO -->
-                        <div class="flex flex-col items-center gap-1.5">
-                            <span class="text-xs font-extrabold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-md">
+                        <!-- PO (3° quadrante: allineato all'incrocio centrale, etichetta in basso a sinistra) -->
+                        <div class="flex flex-col items-start gap-0.5 pr-1.5 pt-1.5 border-r-2 border-slate-400 justify-self-end self-start">
+                            <div id="ex-grid-po" class="grid grid-cols-3 gap-0.5 bg-blue-200 p-0.5 sm:p-1 rounded-sm border-2 border-blue-400 shrink-0"></div>
+                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-sm">
                                 PO
                             </span>
-                            <div id="ex-grid-po" class="grid grid-cols-3 gap-1 bg-blue-200 p-1.5 rounded-xl border-2 border-blue-400"></div>
                         </div>
 
-                        <!-- Quadrante Vuoto per Allineamento Classico PV/PO/PL -->
-                        <div class="flex items-center justify-center text-slate-300 font-mono text-xs select-none">
-                            3 × 3
+                        <!-- Quadrante Ribaltamento (4° quadrante: centro compasso esattamente sull'incrocio centrale (0,0)) -->
+                        <div class="justify-self-start self-start flex flex-col items-start justify-between">
+                            <svg viewBox="0 0 96 96" class="w-[96px] h-[96px] sm:w-[126px] sm:h-[126px]" fill="none">
+                                <!-- 4 Archi di ribaltamento centrati in (0, 0) allineati esattamente ai 4 bordi dei cubetti del PO e del PL -->
+                                <path d="M 0 11 A 11 11 0 0 0 11 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 37 A 37 37 0 0 0 37 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 63 A 63 63 0 0 0 63 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 89 A 89 89 0 0 0 89 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                            </svg>
+                            <!-- Cartiglio tecnico discreto nel 4° quadrante -->
+                            <div class="mt-1 pl-1.5 pt-0.5 border-t border-slate-300 font-mono-tech text-[8px] leading-tight text-slate-500 select-none">
+                                <div>METODO EUROPEO • SCALA 1:1</div>
+                                <div id="ex-cartiglio-code" class="font-bold text-slate-700">TAV. E-01</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Pannello Scelta Multipla (per Modalità 3: Quiz Viste) -->
-                <div id="ex-quiz-panel" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex-col gap-3">
-                    <div id="ex-quiz-options" class="grid grid-cols-2 gap-3"></div>
+                <!-- Pannello Scelta Multipla (per Modalità Quiz Viste) -->
+                <div id="ex-quiz-panel" class="hidden bg-[#fbfaf7] rounded-sm p-2.5 sm:p-4 border border-slate-300 flex-col gap-2">
+                    <div id="ex-quiz-options" class="grid grid-cols-2 gap-2"></div>
                 </div>
             </div>
         </div>
     </section>
 
+    </div><!-- Fine mobile-viewport-shell -->
+
     <script>
+        let isMobilePreview = false;
+
+        function toggleMobilePreview() {
+            isMobilePreview = !isMobilePreview;
+            document.body.classList.toggle('mobile-preview-mode', isMobilePreview);
+
+            const homeBtn = document.getElementById('btn-mobile-preview-home');
+            const headerBtn = document.getElementById('btn-mobile-preview-header');
+
+            if (isMobilePreview) {
+                if (homeBtn) homeBtn.textContent = 'Vista Desktop';
+                if (headerBtn) headerBtn.textContent = 'Desktop';
+            } else {
+                if (homeBtn) homeBtn.textContent = 'Vista Telefono';
+                if (headerBtn) headerBtn.textContent = 'Telefono';
+            }
+
+            // Ricalcola dimensioni dei canvas 3D dopo il cambio di larghezza
+            setTimeout(() => {
+                onWindowResize();
+                onExerciseResize();
+            }, 50);
+        }
+
         // =========================================================================
         // 1. CONTENUTI DIDATTICI SEMPLIFICATI PER GLI OGGETTI REALI
         // =========================================================================
@@ -1227,7 +1343,8 @@
             const mainExplorer = document.getElementById('main-explorer');
             const mainExercises = document.getElementById('main-exercises');
 
-            const inactiveTabClass = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
+            const inactiveTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            const activeTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
 
             tabObj.className = inactiveTabClass;
             tabSol.className = inactiveTabClass;
@@ -1239,7 +1356,7 @@
             });
 
             if (section === 'exercises') {
-                tabEx.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm transition';
+                tabEx.className = activeTabClass;
                 selEx.classList.remove('hidden');
                 selEx.classList.add('flex');
 
@@ -1259,12 +1376,12 @@
             mainExplorer.classList.add('grid');
 
             if (section === 'objects') {
-                tabObj.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition';
+                tabObj.className = activeTabClass;
                 selObj.classList.remove('hidden');
                 selObj.classList.add('flex');
                 selectObject(lastObjectKey);
             } else {
-                tabSol.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-sm transition';
+                tabSol.className = activeTabClass;
                 selSol.classList.remove('hidden');
                 selSol.classList.add('flex');
                 selectObject(lastSolidKey);
@@ -1273,52 +1390,50 @@
         }
 
         // =========================================================================
-        // 2. VARIABILI GLOBALI SCENA 3D
+        // 2. MOTORE 3D PRINCIPALE (ESPLORATORE DIEDRO -> FOGLIO DI MONGE)
         // =========================================================================
-        let scene, camera, perspCamera, orthoCamera, renderer, controls;
-        let activeCameraMode = '3d';
-        let pvGroup, poPivotGroup, plPivotGroup;
-        let objectGroup, rays3DGroup, sheetArcsGroup;
-        let pvPlaneMesh, poPlaneMesh, plPlaneMesh;
-
         const PLANE_SIZE = 4.2;
         const HALF = PLANE_SIZE / 2;
 
+        let scene, camera, perspCamera, orthoCamera, renderer, controls;
+        let pvGroup, poPivotGroup, plPivotGroup;
+        let pvPlaneMesh, poPlaneMesh, plPlaneMesh;
+        let objectGroup, rays3DGroup, sheetArcsGroup;
+
         let currentObjectKey = 'house';
-        let unfoldProgress = 0; // 0 = 3D, 1 = Foglio 2D
+        let activeCameraMode = '3d';
+        let unfoldProgress = 0;
         let targetUnfold = null;
         let showRays = true;
         let showObject = true;
 
-        // =========================================================================
-        // 3. INIZIALIZZAZIONE SCENA THREE.JS E TRIEDRO CON ETICHETTE INCOLLATE
-        // =========================================================================
         function initScene() {
             const container = document.getElementById('canvas-3d-wrapper');
+            if (!container) return;
+
             scene = new THREE.Scene();
 
-            const width = container.clientWidth;
-            const height = container.clientHeight;
-            const aspect = width / height;
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 450;
+            const aspect = w / h;
 
             perspCamera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
             perspCamera.position.set(-5.2, 4.2, 6.8);
 
-            const frustumSize = 6.2;
+            const frustum = 6.2;
             orthoCamera = new THREE.OrthographicCamera(
-                -frustumSize * aspect / 2,
-                frustumSize * aspect / 2,
-                frustumSize / 2,
-                -frustumSize / 2,
+                -frustum * aspect / 2,
+                frustum * aspect / 2,
+                frustum / 2,
+                -frustum / 2,
                 0.1,
                 100
             );
             orthoCamera.position.copy(perspCamera.position);
-
             camera = perspCamera;
 
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setSize(width, height);
+            renderer.setSize(w, h);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container.appendChild(renderer.domElement);
 
@@ -1329,9 +1444,8 @@
             controls.minDistance = 2.5;
             controls.maxDistance = 24;
 
-            // Luci
+            // Illuminazione morbida
             scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-
             const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.65);
             dirLight1.position.set(6, 10, 8);
             scene.add(dirLight1);
@@ -1353,18 +1467,19 @@
             sheetArcsGroup.visible = false;
             scene.add(sheetArcsGroup);
 
-            selectObject('house');
-
             window.addEventListener('resize', onWindowResize);
+
+            // Carica primo modello
+            selectObject(currentObjectKey);
+            applyUnfold(0);
         }
 
         function switchCamera(useOrtho) {
-            const targetCam = useOrtho ? orthoCamera : perspCamera;
-            if (camera === targetCam) return;
-
+            if (!perspCamera || !orthoCamera || !controls) return;
+            const prevPos = camera.position.clone();
             const prevTarget = controls.target.clone();
-            targetCam.position.copy(camera.position);
-            camera = targetCam;
+            camera = useOrtho ? orthoCamera : perspCamera;
+            camera.position.copy(prevPos);
             controls.object = camera;
             controls.target.copy(prevTarget);
             onWindowResize();
@@ -1376,23 +1491,24 @@
             if (!container || !renderer) return;
             const w = container.clientWidth;
             const h = container.clientHeight;
-            const aspect = w / h;
+            if (w === 0 || h === 0) return;
 
+            const aspect = w / h;
             perspCamera.aspect = aspect;
             perspCamera.updateProjectionMatrix();
 
-            const frustumSize = 6.2;
-            orthoCamera.left = -frustumSize * aspect / 2;
-            orthoCamera.right = frustumSize * aspect / 2;
-            orthoCamera.top = frustumSize / 2;
-            orthoCamera.bottom = -frustumSize / 2;
+            const frustum = 6.2;
+            orthoCamera.left = -frustum * aspect / 2;
+            orthoCamera.right = frustum * aspect / 2;
+            orthoCamera.top = frustum / 2;
+            orthoCamera.bottom = -frustum / 2;
             orthoCamera.updateProjectionMatrix();
 
             renderer.setSize(w, h);
         }
 
         // =========================================================================
-        // 4. COSTRUZIONE TRIEDRO (PV, PO, PL) + LINEA DI TERRA COESA AL PIANO
+        // 3. COSTRUZIONE DEI 3 PIANI (PV, PO, PL) E LINEA DI TERRA
         // =========================================================================
         function buildTriedro() {
             const planeGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE);
@@ -1437,7 +1553,7 @@
             plPivotGroup.add(plPlaneMesh);
             addPlaneBorder(plPlaneMesh, 0x059669);
 
-            // 4. Linea di Terra (LT) sottile e continua sotto PV (tra PV e PO) e sotto PL
+            // 4. Linea di Terra (LT) sottile e continua sotto PV e PL
             const ltMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
             const ltPvGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
@@ -1446,7 +1562,6 @@
             ltPvMesh.position.set(0, -HALF, -HALF);
             scene.add(ltPvMesh);
 
-            // Prosecuzione della Linea di Terra lungo il bordo inferiore di PL (solidale a plPivotGroup)
             const ltPlGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
             ltPlGeo.rotateX(Math.PI / 2);
             const ltPlMesh = new THREE.Mesh(ltPlGeo, ltMat);
@@ -1462,7 +1577,7 @@
         }
 
         // =========================================================================
-        // 5. GENERAZIONE TEXTURE 2D CON ETICHETTE PV, PO, PL E PROIEZIONI
+        // 4. GENERAZIONE TEXTURE 2D CON ETICHETTE PV, PO, PL E PROIEZIONI
         // =========================================================================
         function updatePlaneTextures(key) {
             if (pvPlaneMesh.material.map) pvPlaneMesh.material.map.dispose();
@@ -1511,31 +1626,26 @@
                 ctx.stroke();
             }
 
-            // Assi centrali di riferimento
-            ctx.strokeStyle = th.accent;
-            ctx.globalAlpha = 0.22;
-            ctx.lineWidth = 3;
-            ctx.setLineDash([12, 12]);
-            ctx.beginPath();
-            ctx.moveTo(512, 0);
-            ctx.lineTo(512, 1024);
-            ctx.moveTo(0, 512);
-            ctx.lineTo(1024, 512);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.globalAlpha = 1;
-
-            // Scritta grande direttamente sul piano (PO spostata al limite anteriore in basso)
+            // Etichette grandi direttamente sul piano
             ctx.save();
             ctx.fillStyle = th.accent;
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'top';
-            ctx.font = '800 84px Inter, sans-serif';
-            const labelY = view === 'PO' ? 865 : 34;
-            ctx.fillText(th.title, 42, labelY);
+            if (view === 'PL') {
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.title, 982, 34);
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.sub, 978, 122);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
+                const labelY = view === 'PO' ? 865 : 34;
+                ctx.fillText(th.title, 42, labelY);
 
-            ctx.font = '700 24px Inter, sans-serif';
-            ctx.fillText(th.sub, 46, labelY + 88);
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.sub, 46, labelY + 88);
+            }
             ctx.restore();
 
             // Etichetta LINEA DI TERRA (LT) stampata sullo spigolo inferiore del PV
@@ -1544,13 +1654,12 @@
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 992, 1024, 32);
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '700 20px Inter, sans-serif';
+                ctx.font = '700 20px "IBM Plex Sans", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('LINEA DI TERRA (LT)', 512, 1008);
                 ctx.restore();
             } else if (view === 'PL') {
-                // Continuazione sottile della Linea di Terra sul bordo inferiore del PL
                 ctx.save();
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 1006, 1024, 18);
@@ -1566,10 +1675,10 @@
         }
 
         // =========================================================================
-        // 6. DISEGNO 2D DELLE PROIEZIONI SUI 3 PIANI (OGGETTI REALI + SOLIDI)
+        // 5. DISEGNO 2D DELLE PROIEZIONI SUI 3 PIANI (OGGETTI REALI + SOLIDI)
         // =========================================================================
         function drawObject2D(ctx, view, key) {
-            const s = 1024 / PLANE_SIZE; // ~243.8 px per unità 3D
+            const s = 1024 / PLANE_SIZE;
             const cx = 512;
             const cy = 512;
 
@@ -1598,9 +1707,9 @@
 
                     // Comignolo a destra: X [0.47, 0.83], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
-                    ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
-                    ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
                     // Falda frontale tetto: X [-1.10, 1.10], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
@@ -1646,9 +1755,9 @@
 
                     // Comignolo dietro a sinistra: Z [-0.63, -0.27], Y [0.55, 1.15]
                     ctx.fillStyle = '#cbd5e1';
-                    ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
                     strokeSolid(4);
-                    ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.60 * s);
+                    ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
 
                     // Triangolo del tetto: Z [-0.85, 0.85], Y [0.25, 0.95]
                     ctx.fillStyle = '#4ade80';
@@ -1993,7 +2102,7 @@
                     ctx.fillRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
                     ctx.strokeRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
                 } else if (view === 'PL') {
-                    // Profilo a L: parete verticale Z [-0.65, -0.40], Y [-0.75, 0.75] + base Z [-0.65, 0.65], Y [-0.75, -0.50]
+                    // Profilo a L
                     ctx.fillStyle = '#3b82f6';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.65 * s, cy - 0.75 * s);
@@ -2007,7 +2116,7 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Nervatura triangolare di rinforzo: (-0.40, -0.55) -> (-0.40, 0.50) -> (0.45, 0.50)
+                    // Nervatura triangolare di rinforzo
                     ctx.fillStyle = '#93c5fd';
                     ctx.beginPath();
                     ctx.moveTo(cx - 0.40 * s, cy - 0.55 * s);
@@ -2019,14 +2128,12 @@
                     ctx.stroke();
                 }
             } else if (key === 'cube') {
-                // Cubo di lato 1.30: X, Y, Z in [-0.65, +0.65]
                 const h = 0.65;
                 ctx.fillStyle = '#60a5fa';
                 ctx.fillRect(cx - h * s, cy - h * s, 2 * h * s, 2 * h * s);
                 strokeSolid(5);
                 ctx.strokeRect(cx - h * s, cy - h * s, 2 * h * s, 2 * h * s);
             } else if (key === 'cuboid') {
-                // Parallelepipedo: larghezza X [-0.85, 0.85] (1.70), altezza Y [-0.65, 0.65] (1.30), profondità Z [-0.45, 0.45] (0.90)
                 if (view === 'PV') {
                     ctx.fillStyle = '#38bdf8';
                     ctx.fillRect(cx - 0.85 * s, cy - 0.65 * s, 1.70 * s, 1.30 * s);
@@ -2044,16 +2151,10 @@
                     ctx.strokeRect(cx - 0.45 * s, cy - 0.65 * s, 0.90 * s, 1.30 * s);
                 }
             } else if (key === 'tetrahedron') {
-                // Tetraedro regolare con base triangolare equilatera appoggiata in Y = -0.65 e vertice in Y = +0.75
-                // Raggio circoscritto base R = 0.82:
-                // V1 (davanti): (0, -0.65, +0.82)
-                // V2 (dietro sx): (-0.82*cos30, -0.65, -0.82*sin30) = (-0.710, -0.65, -0.410)
-                // V3 (dietro dx): (+0.710, -0.65, -0.410)
-                // Apice V4: (0, +0.75, 0)
                 const R = 0.82;
-                const vx = R * Math.cos(Math.PI / 6); // 0.710
-                const vzBack = -R * Math.sin(Math.PI / 6); // -0.410
-                const vzFront = R; // +0.820
+                const vx = R * Math.cos(Math.PI / 6);
+                const vzBack = -R * Math.sin(Math.PI / 6);
+                const vzFront = R;
                 const yBot = -0.65;
                 const yTop = 0.75;
 
@@ -2068,7 +2169,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Spigolo anteriore centrale da (0, yBot) a (0, yTop)
                     ctx.beginPath();
                     ctx.moveTo(cx, cy - yBot * s);
                     ctx.lineTo(cx, cy - yTop * s);
@@ -2084,7 +2184,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // 3 spigoli inclinati verso il centro (0, 0)
                     ctx.beginPath();
                     ctx.moveTo(cx, cy + vzFront * s);
                     ctx.lineTo(cx, cy);
@@ -2105,7 +2204,6 @@
                     ctx.stroke();
                 }
             } else if (key === 'pyramid') {
-                // Piramide a base quadrata: X, Z in [-0.70, +0.70], base Y = -0.65, apice (0, +0.75, 0)
                 const b = 0.70;
                 const yBot = -0.65;
                 const yTop = 0.75;
@@ -2126,7 +2224,6 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx - b * s, cy - b * s, 2 * b * s, 2 * b * s);
 
-                    // Diagonali verso l'apice al centro
                     ctx.beginPath();
                     ctx.moveTo(cx - b * s, cy - b * s);
                     ctx.lineTo(cx + b * s, cy + b * s);
@@ -2135,7 +2232,6 @@
                     ctx.stroke();
                 }
             } else if (key === 'cylinder') {
-                // Cilindro verticale: raggio R = 0.65, altezza Y in [-0.70, +0.70]
                 const R = 0.65;
                 const h = 0.70;
 
@@ -2145,7 +2241,6 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
 
-                    // Asse verticale di simmetria tratto-punto
                     ctx.strokeStyle = '#065f46';
                     ctx.lineWidth = 2.5;
                     ctx.setLineDash([14, 6, 3, 6]);
@@ -2162,7 +2257,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Assi ortogonali del cerchio
                     ctx.strokeStyle = '#065f46';
                     ctx.lineWidth = 2.5;
                     ctx.setLineDash([14, 6, 3, 6]);
@@ -2175,7 +2269,6 @@
                     ctx.setLineDash([]);
                 }
             } else if (key === 'cone') {
-                // Cono verticale: raggio R = 0.68, base Y = -0.65, vertice Y = +0.75
                 const R = 0.68;
                 const yBot = -0.65;
                 const yTop = 0.75;
@@ -2191,7 +2284,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Asse verticale di simmetria tratto-punto
                     ctx.strokeStyle = '#9a3412';
                     ctx.lineWidth = 2.5;
                     ctx.setLineDash([14, 6, 3, 6]);
@@ -2208,7 +2300,6 @@
                     strokeSolid(5);
                     ctx.stroke();
 
-                    // Assi ortogonali del cerchio e punto centrale del vertice
                     ctx.strokeStyle = '#9a3412';
                     ctx.lineWidth = 2.5;
                     ctx.setLineDash([14, 6, 3, 6]);
@@ -2226,8 +2317,6 @@
                     ctx.fill();
                 }
             } else if (key === 'pentagonal_prism') {
-                // Prisma a base pentagonale regolare: raggio R = 0.72, altezza Y in [-0.70, +0.70]
-                // Vertice 0 in avanti (+Z = +R), vertici simmetrici lungo X
                 const R = 0.72;
                 const h = 0.70;
                 const verts = [];
@@ -2246,7 +2335,6 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx + xMin * s, cy - h * s, (xMax - xMin) * s, 2 * h * s);
 
-                    // Spigoli verticali visibili (v[1], v[0], v[4])
                     [verts[1].x, verts[0].x, verts[4].x].forEach(vx => {
                         ctx.beginPath();
                         ctx.moveTo(cx + vx * s, cy - h * s);
@@ -2272,16 +2360,14 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx + zMin * s, cy - h * s, (zMax - zMin) * s, 2 * h * s);
 
-                    // Spigolo verticale anteriore-laterale (v[1].z = v[4].z)
                     ctx.beginPath();
                     ctx.moveTo(cx + verts[1].z * s, cy - h * s);
                     ctx.lineTo(cx + verts[1].z * s, cy + h * s);
                     ctx.stroke();
                 }
             } else if (key === 'hexagonal_prism') {
-                // Prisma a base esagonale regolare: raggio R = 0.72, altezza Y in [-0.70, +0.70]
                 const R = 0.72;
-                const a = R * Math.cos(Math.PI / 6); // 0.6235
+                const a = R * Math.cos(Math.PI / 6);
                 const h = 0.70;
 
                 if (view === 'PV') {
@@ -2290,7 +2376,6 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
 
-                    // 2 spigoli verticali delle 3 facce visibili a X = -R/2 e +R/2
                     ctx.beginPath();
                     ctx.moveTo(cx - (R / 2) * s, cy - h * s);
                     ctx.lineTo(cx - (R / 2) * s, cy + h * s);
@@ -2317,7 +2402,6 @@
                     strokeSolid(5);
                     ctx.strokeRect(cx - a * s, cy - h * s, 2 * a * s, 2 * h * s);
 
-                    // Spigolo verticale centrale a Z = 0
                     ctx.beginPath();
                     ctx.moveTo(cx, cy - h * s);
                     ctx.lineTo(cx, cy + h * s);
@@ -2329,7 +2413,7 @@
         }
 
         // =========================================================================
-        // 7. COSTRUZIONE MODELLI 3D AL CENTRO DEL TRIEDRO
+        // 6. COSTRUZIONE MODELLI 3D AL CENTRO DEL TRIEDRO
         // =========================================================================
         function addMeshWithEdges(parent, geometry, colorHex, x = 0, y = 0, z = 0) {
             const mat = new THREE.MeshLambertMaterial({ color: colorHex });
@@ -2368,8 +2452,8 @@
                 roofGeo.translate(-1.10, 0.25, 0);
                 addMeshWithEdges(objectGroup, roofGeo, 0x4ade80, 0, 0, 0);
 
-                // Comignolo asimmetrico: X [0.47, 0.83], Y [0.55, 1.15], Z [-0.63, -0.27]
-                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.60, 0.36), 0xcbd5e1, 0.65, 0.85, -0.45);
+                // Comignolo asimmetrico: X [0.47, 0.83], Y [0.43, 1.15], Z [-0.63, -0.27]
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.72, 0.36), 0xcbd5e1, 0.65, 0.79, -0.45);
 
                 // Porta frontale
                 addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.44, 0.65, 0.04), 0x92400e, -0.30, -0.525, 0.71);
@@ -2422,10 +2506,10 @@
             const v3 = [0, yTop, 0];
 
             const positions = new Float32Array([
-                ...v0, ...v2, ...v1, // base inferiore
-                ...v0, ...v3, ...v2, // faccia destra
-                ...v2, ...v3, ...v1, // faccia posteriore
-                ...v1, ...v3, ...v0  // faccia sinistra
+                ...v0, ...v2, ...v1,
+                ...v0, ...v3, ...v2,
+                ...v2, ...v3, ...v1,
+                ...v1, ...v3, ...v0
             ]);
 
             const geo = new THREE.BufferGeometry();
@@ -2478,26 +2562,17 @@
         }
 
         function buildChair3D() {
-            // Sedile
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.30, 0.15, 1.30), 0xfbbf24, 0, -0.075, 0);
-
-            // 2 gambe anteriori
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 0.90, 0.16), 0xb45309, -0.52, -0.60, 0.52);
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 0.90, 0.16), 0xb45309, 0.52, -0.60, 0.52);
-
-            // 2 montanti posteriori completi (gambe + supporto schienale)
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 2.10, 0.17), 0xd97706, -0.52, 0, -0.565);
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 2.10, 0.17), 0xd97706, 0.52, 0, -0.565);
-
-            // Pannello schienale superiore
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.88, 0.65, 0.12), 0xf59e0b, 0, 0.72, -0.565);
         }
 
         function buildCar3D() {
-            // Scocca inferiore
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.30, 0.45, 2.10), 0x3b82f6, 0, -0.275, 0);
 
-            // Abitacolo sagomato con cofano basso in avanti (+Z) e coda dietro (-Z)
             const cabinShape = new THREE.Shape();
             cabinShape.moveTo(-0.90, 0);
             cabinShape.lineTo(-0.75, 0.50);
@@ -2510,7 +2585,6 @@
             cabinGeo.translate(0.52, -0.05, 0);
             addMeshWithEdges(objectGroup, cabinGeo, 0x93c5fd, 0, 0, 0);
 
-            // 4 Ruote
             const wheelGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.20, 24);
             wheelGeo.rotateZ(Math.PI / 2);
             [
@@ -2522,34 +2596,28 @@
                 addMeshWithEdges(objectGroup, wheelGeo, 0x1e293b, wx, wy, wz);
             });
 
-            // Fari gialli anteriori (+Z)
             const lightGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16);
             lightGeo.rotateX(Math.PI / 2);
             addMeshWithEdges(objectGroup, lightGeo, 0xfde047, -0.42, -0.25, 1.06);
             addMeshWithEdges(objectGroup, lightGeo, 0xfde047, 0.42, -0.25, 1.06);
 
-            // Luci rosse posteriori (-Z)
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.24, 0.12, 0.04), 0xef4444, -0.42, -0.25, -1.06);
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.24, 0.12, 0.04), 0xef4444, 0.42, -0.25, -1.06);
         }
 
         function buildHandle3D() {
-            // Rosetta circolare contro la porta (piano Z = -0.54)
             const rosetteGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 32);
             rosetteGeo.rotateX(Math.PI / 2);
             addMeshWithEdges(objectGroup, rosetteGeo, 0x94a3b8, -0.65, 0, -0.54);
 
-            // Anello di finitura
             const collarGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 24);
             collarGeo.rotateX(Math.PI / 2);
             addMeshWithEdges(objectGroup, collarGeo, 0xcbd5e1, -0.65, 0, -0.45);
 
-            // Perno cilindrico che esce lungo +Z fino al centro della leva
             const neckGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.48, 24);
             neckGeo.rotateX(Math.PI / 2);
             addMeshWithEdges(objectGroup, neckGeo, 0xcbd5e1, -0.65, 0, -0.18);
 
-            // Leva orizzontale sagomata lungo +X (da X = -0.76 a X = +0.96, spessore Z [-0.02, +0.14])
             const leverShape = new THREE.Shape();
             const lx0 = -0.76, lx1 = 0.96, ly0 = -0.11, ly1 = 0.11, lr = 0.08;
             leverShape.moveTo(lx0 + lr, ly0);
@@ -2571,7 +2639,6 @@
             const R = 0.68;
             const r = 0.34;
 
-            // Testa esagonale (6 lati, altezza 0.50 da Y = 0.35 a Y = 0.85)
             const headShape = new THREE.Shape();
             for (let i = 0; i < 6; i++) {
                 const ang = (i * Math.PI) / 3;
@@ -2587,11 +2654,9 @@
             headGeo.translate(0, 0.85, 0);
             addMeshWithEdges(objectGroup, headGeo, 0x94a3b8, 0, 0, 0);
 
-            // Gambo cilindrico verticale (Y da -0.85 a +0.35)
             const shaftGeo = new THREE.CylinderGeometry(r, r, 1.20, 32);
             addMeshWithEdges(objectGroup, shaftGeo, 0xcbd5e1, 0, -0.25, 0);
 
-            // Anelli estetici del filetto nella parte inferiore
             for (let fy = -0.75; fy <= -0.25; fy += 0.12) {
                 const ringGeo = new THREE.TorusGeometry(r + 0.006, 0.008, 8, 32);
                 ringGeo.rotateX(Math.PI / 2);
@@ -2602,14 +2667,9 @@
         }
 
         function buildBracket3D() {
-            // Staffa a L con nervatura triangolare di rinforzo (senza foro)
-            // Base orizzontale: X [-0.75, 0.75], Y [-0.75, -0.50], Z [-0.65, 0.65]
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.50, 0.25, 1.30), 0x3b82f6, 0, -0.625, 0);
-
-            // Parete verticale posteriore: X [-0.75, 0.75], Y [-0.50, 0.75], Z [-0.65, -0.40]
             addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.50, 1.25, 0.25), 0x60a5fa, 0, 0.125, -0.525);
 
-            // Nervatura triangolare centrale: X [-0.10, 0.10], Y [-0.50, 0.55], Z [-0.40, 0.45]
             const ribShape = new THREE.Shape();
             ribShape.moveTo(-0.40, -0.50);
             ribShape.lineTo(0.45, -0.50);
@@ -2623,32 +2683,61 @@
         }
 
         // =========================================================================
-        // 8. RAGGI DI PROIEZIONE 3D E LINEE DI TRASPORTO + ARCHI COMPASSO NEL 2D
+        // 7. RAGGI DI PROIEZIONE 3D E LINEE DI TRASPORTO + ARCHI COMPASSO NEL 2D
         // =========================================================================
         function getKeyPointsForObject(key) {
             if (key === 'house') {
                 return [
+                    // Vertici estremi del tetto a due falde
                     [-1.10, 0.25, 0.85],
                     [1.10, 0.25, 0.85],
-                    [0.0, 0.95, 0.0],
+                    [-1.10, 0.25, -0.85],
+                    [1.10, 0.25, -0.85],
+                    [-1.10, 0.95, 0.0],
+                    [1.10, 0.95, 0.0],
+                    // Vertici del corpo principale della casetta
                     [-0.95, -0.85, 0.70],
+                    [0.95, -0.85, 0.70],
+                    [-0.95, -0.85, -0.70],
                     [0.95, -0.85, -0.70],
-                    [0.65, 1.15, -0.45]
+                    [-0.95, 0.25, 0.70],
+                    [0.95, 0.25, 0.70],
+                    [-0.95, 0.25, -0.70],
+                    [0.95, 0.25, -0.70],
+                    // Vertici del comignolo
+                    [0.47, 1.15, -0.63],
+                    [0.83, 1.15, -0.63],
+                    [0.47, 1.15, -0.27],
+                    [0.83, 1.15, -0.27],
+                    [0.47, 0.43, -0.63],
+                    [0.83, 0.43, -0.27],
+                    // Porta frontale
+                    [-0.52, -0.85, 0.71],
+                    [-0.08, -0.85, 0.71],
+                    [-0.52, -0.20, 0.71],
+                    [-0.08, -0.20, 0.71],
+                    // Finestra frontale
+                    [0.25, -0.31, 0.71],
+                    [0.65, -0.31, 0.71],
+                    [0.25, 0.05, 0.71],
+                    [0.65, 0.05, 0.71],
+                    // Finestra laterale sinistra
+                    [-0.96, -0.31, -0.20],
+                    [-0.96, -0.31, 0.20],
+                    [-0.96, 0.05, -0.20],
+                    [-0.96, 0.05, 0.20]
                 ];
             }
             if (key === 'chair') {
                 return [
-                    // 4 vertici superiori del sedile (Y = 0.0)
                     [-0.65, 0.0, 0.65],
                     [0.65, 0.0, 0.65],
                     [-0.65, 0.0, -0.65],
                     [0.65, 0.0, -0.65],
-                    // 4 vertici inferiori del sedile (Y = -0.15)
                     [-0.65, -0.15, 0.65],
                     [0.65, -0.15, 0.65],
                     [-0.65, -0.15, -0.65],
                     [0.65, -0.15, -0.65],
-                    // Attacco superiore delle 2 gambe anteriori sotto il sedile (Y = -0.15)
                     [-0.60, -0.15, 0.60],
                     [-0.44, -0.15, 0.60],
                     [-0.60, -0.15, 0.44],
@@ -2657,7 +2746,6 @@
                     [0.60, -0.15, 0.60],
                     [0.44, -0.15, 0.44],
                     [0.60, -0.15, 0.44],
-                    // Piedi completi delle 2 gambe anteriori a terra (Y = -1.05)
                     [-0.60, -1.05, 0.60],
                     [-0.44, -1.05, 0.60],
                     [-0.60, -1.05, 0.44],
@@ -2666,7 +2754,6 @@
                     [0.60, -1.05, 0.60],
                     [0.44, -1.05, 0.44],
                     [0.60, -1.05, 0.44],
-                    // Piedi completi delle 2 gambe posteriori a terra (Y = -1.05)
                     [-0.60, -1.05, -0.48],
                     [-0.44, -1.05, -0.48],
                     [-0.60, -1.05, -0.65],
@@ -2675,7 +2762,6 @@
                     [0.60, -1.05, -0.48],
                     [0.44, -1.05, -0.65],
                     [0.60, -1.05, -0.65],
-                    // Vertici superiori dei montanti posteriori (Y = +1.05)
                     [-0.60, 1.05, -0.65],
                     [-0.44, 1.05, -0.65],
                     [-0.60, 1.05, -0.48],
@@ -2684,7 +2770,6 @@
                     [0.60, 1.05, -0.65],
                     [0.44, 1.05, -0.48],
                     [0.60, 1.05, -0.48],
-                    // Bordo inferiore del pannello dello schienale (Y = +0.395)
                     [-0.44, 0.395, -0.505],
                     [0.44, 0.395, -0.505],
                     [-0.44, 0.395, -0.625],
@@ -2813,17 +2898,7 @@
                 }
                 return pts;
             }
-            if (key === 'hexagonal_prism') {
-                const R = 0.72;
-                const a = R * Math.cos(Math.PI / 6);
-                return [
-                    [-R, 0.70, 0.0],
-                    [R, 0.70, 0.0],
-                    [-R / 2, -0.70, a],
-                    [R / 2, -0.70, -a]
-                ];
-            }
-            // bracket (senza foro)
+            // bracket
             return [
                 [-0.75, 0.75, -0.65],
                 [0.75, 0.75, -0.40],
@@ -2908,13 +2983,9 @@
                 const yPO = centerY - r;
                 const xPL = centerX + r;
 
-                // Tratto orizzontale dal PO fino all'asse verticale
                 addDashedLine(sheetArcsGroup, [-HALF, yPO, 0], [centerX, yPO, 0], 0x059669);
-
-                // Tratto verticale dall'asse orizzontale fino al PL
                 addDashedLine(sheetArcsGroup, [xPL, centerY, 0], [xPL, HALF, 0], 0x059669);
 
-                // Quarto di cerchio a compasso da -90° a 0°
                 const curve = new THREE.EllipseCurve(
                     centerX, centerY,
                     r, r,
@@ -2936,7 +3007,7 @@
         }
 
         // =========================================================================
-        // 9. INTERAZIONE: APERTURA PIANI, SELEZIONE OGGETTI E TELECAMERA
+        // 8. INTERAZIONE: APERTURA PIANI, SELEZIONE OGGETTI E TELECAMERA
         // =========================================================================
         function applyUnfold(t) {
             unfoldProgress = Math.max(0, Math.min(1, t));
@@ -2957,13 +3028,13 @@
             const badge = document.getElementById('state-badge');
             if (pct === 0) {
                 badge.textContent = 'Angolo 3D (0%)';
-                badge.className = 'absolute top-3 right-3 bg-blue-600 text-white px-3 py-1.5 rounded-xl shadow-sm text-xs font-bold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             } else if (pct === 100) {
                 badge.textContent = 'Foglio Aperto 2D (100%)';
-                badge.className = 'absolute top-3 right-3 bg-emerald-600 text-white px-3 py-1.5 rounded-xl shadow-sm text-xs font-bold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             } else {
                 badge.textContent = `Apertura piani: ${pct}%`;
-                badge.className = 'absolute top-3 right-3 bg-amber-600 text-white px-3 py-1.5 rounded-xl shadow-sm text-xs font-bold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-amber-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             }
         }
 
@@ -2999,21 +3070,42 @@
                 const btn = document.getElementById(`btn-obj-${k}`);
                 if (!btn) return;
                 if (k === key) {
-                    btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
                 } else {
-                    btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
                 }
             });
 
             // Aggiorna testi scheda
             const data = OBJECT_DATA[key];
-            document.getElementById('info-emoji').textContent = data.emoji;
             document.getElementById('info-title').textContent = data.title;
             document.getElementById('info-intro').textContent = data.intro;
             document.getElementById('info-pv').textContent = data.pv;
             document.getElementById('info-po').textContent = data.po;
             document.getElementById('info-pl').textContent = data.pl;
             document.getElementById('info-work').textContent = data.work;
+
+            // Adatta visibilità scheda laterale tra Oggetti e Solidi
+            const isSolid = SOLID_KEYS.includes(key);
+            const explorerAside = document.getElementById('explorer-aside');
+            const titleWrap = document.getElementById('info-title-wrap');
+            const introEl = document.getElementById('info-intro');
+            const viewsContainer = document.getElementById('info-views-container');
+            const workCard = document.getElementById('info-work-card');
+            const cartiglioCode = document.getElementById('explorer-cartiglio-code');
+
+            if (isSolid) {
+                const solidIdx = SOLID_KEYS.indexOf(key) + 1;
+                if (cartiglioCode) cartiglioCode.textContent = `TAV. S-${String(solidIdx).padStart(2, '0')}`;
+                explorerAside.classList.remove('hidden');
+                titleWrap.className = 'mb-2.5';
+                introEl.className = 'text-sm text-slate-600 leading-relaxed';
+                introEl.classList.remove('hidden');
+                viewsContainer.classList.add('hidden');
+                workCard.classList.add('hidden');
+            } else {
+                explorerAside.classList.add('hidden');
+            }
 
             // Rigenera 3D, texture 2D sui piani e raggi
             buildObject3D(key);
@@ -3027,18 +3119,18 @@
 
             // Aggiorna evidenziazione pulsanti camera
             const styles = {
-                '3d': ['bg-slate-800 text-white', 'bg-slate-100 text-slate-700 hover:bg-slate-200'],
-                'iso': ['bg-indigo-600 text-white', 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'],
-                'pv': ['bg-red-600 text-white', 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200'],
-                'po': ['bg-blue-600 text-white', 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200'],
-                'pl': ['bg-emerald-600 text-white', 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'],
-                'sheet': ['bg-amber-600 text-white', 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300']
+                '3d': ['bg-slate-900 text-white font-mono-tech', 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 font-mono-tech'],
+                'iso': ['bg-indigo-700 text-white', 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200'],
+                'pv': ['bg-red-700 text-white font-mono-tech', 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 font-mono-tech'],
+                'po': ['bg-blue-700 text-white font-mono-tech', 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 font-mono-tech'],
+                'pl': ['bg-emerald-700 text-white font-mono-tech', 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-mono-tech'],
+                'sheet': ['bg-amber-700 text-white', 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300']
             };
 
             Object.keys(styles).forEach(k => {
                 const btn = document.getElementById(`cam-${k}`);
                 if (!btn) return;
-                btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${k === mode ? styles[k][0] : styles[k][1]}`;
+                btn.className = `px-2.5 py-1 rounded-sm text-xs font-bold transition ${k === mode ? styles[k][0] : styles[k][1]}`;
             });
 
             if (mode === '3d') {
@@ -3113,112 +3205,27 @@
         }
 
         // =========================================================================
-        // 11. MOTORE ESERCIZI INTERATTIVI (STILE DWO - DIGITALE WISKUNDE OMGEVING)
+        // 11. MOTORE ESERCIZI INTERATTIVI
         // =========================================================================
-        // Coordinate griglia 3x3x3:
-        // x in {0, 1, 2} (sinistra -> destra)
-        // y in {0, 1, 2} (basso -> alto)
-        // z in {0, 1, 2} (dietro -> davanti)
         const EXERCISE_PUZZLES = [
-            {
-                name: 'Cubetto Singolo (Livello Base)',
-                hint: 'C’è un solo cubetto appoggiato a terra! Guarda nel PO dove si trova (fila davanti in basso a sinistra) e clicca su quella casella.',
-                voxels: [
-                    [0,0,2]
-                ]
-            },
-            {
-                name: 'Fila Orizzontale',
-                hint: 'Sono 3 cubetti affiancati a terra lungo tutta la fila anteriore (in basso nel PO, a sinistra nel PL).',
-                voxels: [
-                    [0,0,2], [1,0,2], [2,0,2]
-                ]
-            },
-            {
-                name: 'Scalino a L',
-                hint: 'Una fila di 3 cubetti a terra sul davanti, con un secondo cubetto impilato sopra l’angolo sinistro.',
-                voxels: [
-                    [0,0,2], [1,0,2], [2,0,2],
-                    [0,1,2]
-                ]
-            },
-            {
-                name: 'Torre a L',
-                hint: 'Guarda il PO: i cubetti sono solo sul lato sinistro e davanti. Nel PV l’angolo sinistro sale fino a 3 cubetti.',
-                voxels: [
-                    [0,0,0], [0,1,0], [0,2,0],
-                    [0,0,1], [0,1,1],
-                    [0,0,2], [1,0,2], [2,0,2]
-                ]
-            },
-            {
-                name: 'Ponte ad Arco',
-                hint: 'Ci sono due pilastri laterali (sinistra e destra) alti 3 cubetti collegati in cima da un architrave centrale.',
-                voxels: [
-                    [0,0,1], [0,1,1], [0,2,1],
-                    [1,2,1],
-                    [2,0,1], [2,1,1], [2,2,1]
-                ]
-            },
-            {
-                name: 'Gradinata Angolare',
-                hint: 'Nel PO tutti i 9 quadrati della base sono occupati (altezza almeno 1), mentre dietro a sinistra si sale a gradini.',
-                voxels: [
-                    [0,0,0], [1,0,0], [2,0,0],
-                    [0,0,1], [1,0,1], [2,0,1],
-                    [0,0,2], [1,0,2], [2,0,2],
-                    [0,1,0], [1,1,0], [0,1,1],
-                    [0,2,0]
-                ]
-            },
-            {
-                name: 'Diagonale Minimale',
-                hint: 'Bastano solo 3 cubetti lungo la diagonale per illuminare tutte le caselle di PV, PO e PL!',
-                voxels: [
-                    [0,0,0],
-                    [1,1,1],
-                    [2,2,2]
-                ]
-            },
-            {
-                name: 'Arco Doppio',
-                hint: 'Due portali incrociati: guarda bene i vuoti al centro di ciascuna vista.',
-                voxels: [
-                    [0,0,0], [0,1,0], [0,2,0],
-                    [1,2,0], [2,2,0],
-                    [2,0,0], [2,1,0],
-                    [2,0,1], [2,0,2],
-                    [2,1,2], [2,2,2]
-                ]
-            },
-            {
-                name: 'Croce Sospesa',
-                hint: 'Puoi ottenere queste proiezioni anche con pochissimi cubi sfalsati nello spazio.',
-                voxels: [
-                    [1,0,1],
-                    [0,1,1], [2,1,1],
-                    [1,1,0], [1,1,2],
-                    [1,2,1]
-                ]
-            },
-            {
-                name: 'Scultura Incastro 3D',
-                hint: 'Sfida finale: combina altezze sfalsate su tutti e tre gli assi usando il minor numero di cubetti.',
-                voxels: [
-                    [0,0,2], [1,0,2],
-                    [0,1,1], [1,1,0],
-                    [2,1,0], [2,2,0],
-                    [0,2,1]
-                ]
-            }
+            { name: 'Es. 1', voxels: [[0,0,2]] },
+            { name: 'Es. 2', voxels: [[0,0,2], [1,0,2], [2,0,2]] },
+            { name: 'Es. 3', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2]] },
+            { name: 'Es. 4', voxels: [[0,0,0], [0,1,0], [0,2,0], [0,0,1], [0,1,1], [0,0,2], [1,0,2], [2,0,2]] },
+            { name: 'Es. 5', voxels: [[0,0,1], [0,1,1], [0,2,1], [1,2,1], [2,0,1], [2,1,1], [2,2,1]] },
+            { name: 'Es. 6', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
+            { name: 'Es. 7', voxels: [[0,0,0], [1,1,1], [2,2,2]] },
+            { name: 'Es. 8', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,2,0], [2,2,0], [2,0,0], [2,1,0], [2,0,1], [2,0,2], [2,1,2], [2,2,2]] },
+            { name: 'Es. 9', voxels: [[1,0,1], [0,1,1], [2,1,1], [1,1,0], [1,1,2], [1,2,1]] },
+            { name: 'Es. 10', voxels: [[0,0,2], [1,0,2], [0,1,1], [1,1,0], [2,1,0], [2,2,0], [0,2,1]] }
         ];
 
         let exInitialized = false;
         let exScene, exCamera, exPerspCamera, exOrthoCamera, exRenderer, exControls;
-        let exVoxelsGroup, exBaseGroup, exGuidesGroup;
+        let exVoxelsGroup, exBaseGroup, exGuidesGroup, exBeamsGroup;
         let exRaycaster, exMouse;
 
-        let exMode = 'build3d'; // 'build3d' | 'draw2d' | 'quiz'
+        let exMode = 'paint';
         let exIndex = 0;
         let exScore = 0;
         let exBestScoreMap = new Map();
@@ -3228,6 +3235,17 @@
         let userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
         let selectedQuizOption = null;
         let currentQuizChoices = [];
+
+        let activePaintBrush = 'pv';
+        let paintedFacesMap = new Map();
+
+        let activeShadowTorch = 'pv';
+        let userShadowGrids = {
+            pv: Array.from({ length: 3 }, () => [false, false, false]),
+            po: Array.from({ length: 3 }, () => [false, false, false]),
+            pl: Array.from({ length: 3 }, () => [false, false, false])
+        };
+        let exShadowTilesGroup;
 
         function initExerciseEngine() {
             if (exInitialized) {
@@ -3271,34 +3289,76 @@
             exControls.maxDistance = 16;
 
             exScene.add(new THREE.AmbientLight(0xffffff, 0.78));
-            const dl1 = new THREE.DirectionalLight(0xffffff, 0.65);
-            dl1.position.set(5, 9, 7);
-            exScene.add(dl1);
-            const dl2 = new THREE.DirectionalLight(0xe0f2fe, 0.35);
-            dl2.position.set(-5, 3, -5);
-            exScene.add(dl2);
+            const exDir1 = new THREE.DirectionalLight(0xffffff, 0.65);
+            exDir1.position.set(5, 10, 7);
+            exScene.add(exDir1);
+
+            const exDir2 = new THREE.DirectionalLight(0xe0f2fe, 0.3);
+            exDir2.position.set(-5, 4, -5);
+            exScene.add(exDir2);
 
             exBaseGroup = new THREE.Group();
             exScene.add(exBaseGroup);
 
-            exVoxelsGroup = new THREE.Group();
-            exScene.add(exVoxelsGroup);
-
             exGuidesGroup = new THREE.Group();
             exScene.add(exGuidesGroup);
 
-            // Pedana 3x3 cliccabile
-            const tileGeo = new THREE.BoxGeometry(0.96, 0.12, 0.96);
+            exVoxelsGroup = new THREE.Group();
+            exScene.add(exVoxelsGroup);
+
+            exBeamsGroup = new THREE.Group();
+            exScene.add(exBeamsGroup);
+
+            exShadowTilesGroup = new THREE.Group();
+            exScene.add(exShadowTilesGroup);
+
+            const poWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(3, 3),
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PO', '#bfdbfe', '#2563eb', false),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            poWall.rotation.x = -Math.PI / 2;
+            poWall.position.set(0, 0, 0);
+            exGuidesGroup.add(poWall);
+
+            const poGridMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 });
+            for (let i = 0; i <= 3; i++) {
+                const pos = -1.5 + i;
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(-1.5, 0.002, pos),
+                        new THREE.Vector3(1.5, 0.002, pos)
+                    ]),
+                    poGridMat
+                ));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(pos, 0.002, -1.5),
+                        new THREE.Vector3(pos, 0.002, 1.5)
+                    ]),
+                    poGridMat
+                ));
+            }
+
+            const tileGeo = new THREE.PlaneGeometry(0.96, 0.96);
             for (let x = 0; x < 3; x++) {
                 for (let z = 0; z < 3; z++) {
-                    const isEven = (x + z) % 2 === 0;
-                    const tileMat = new THREE.MeshLambertMaterial({ color: isEven ? 0xe2e8f0 : 0xcbd5e1 });
+                    const tileMat = new THREE.MeshBasicMaterial({
+                        color: 0x60a5fa,
+                        transparent: true,
+                        opacity: 0.14,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    });
                     const tile = new THREE.Mesh(tileGeo, tileMat);
-                    tile.position.set(x - 1, -0.06, z - 1);
+                    tile.rotation.x = -Math.PI / 2;
+                    tile.position.set(x - 1, 0.004, z - 1);
                     tile.userData.baseCoord = [x, z];
-
-                    const edges = new THREE.EdgesGeometry(tileGeo);
-                    tile.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x64748b })));
                     exBaseGroup.add(tile);
                 }
             }
@@ -3308,7 +3368,6 @@
             exRaycaster = new THREE.Raycaster();
             exMouse = new THREE.Vector2();
 
-            // Gestione click rapido (aggiungi cubetto) e pressione prolungata / tasto destro (elimina cubetto)
             const domEl = exRenderer.domElement;
             let pointerDownPos = { x: 0, y: 0 };
             let longPressTimer = null;
@@ -3361,7 +3420,6 @@
                     longPressTriggered = false;
                     return;
                 }
-                if (exMode !== 'build3d') return;
                 const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
                 if (dist > 6) return;
 
@@ -3370,79 +3428,160 @@
                 exMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
                 exRaycaster.setFromCamera(exMouse, exCamera);
 
-                const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
-                if (voxelHits.length > 0) {
-                    const hit = voxelHits[0];
-                    const [vx, vy, vz] = hit.object.userData.voxelCoord;
-                    if (e.button === 2) {
-                        removeUserVoxel(vx, vy, vz);
-                    } else {
-                        const n = hit.face.normal;
-                        addUserVoxel(vx + Math.round(n.x), vy + Math.round(n.y), vz + Math.round(n.z));
+                if (exMode === 'paint' && e.button === 0) {
+                    const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                    if (voxelHits.length > 0) {
+                        const hit = voxelHits[0];
+                        const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                        const faceIdx = hit.face.materialIndex;
+                        handlePaintFaceClick(vx, vy, vz, faceIdx);
                     }
                     return;
                 }
 
-                if (e.button === 0) {
-                    const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
-                    if (baseHits.length > 0) {
-                        const [bx, bz] = baseHits[0].object.userData.baseCoord;
-                        addUserVoxel(bx, 0, bz);
+                if (exMode === 'shadow' && e.button === 0) {
+                    const wallHits = exRaycaster.intersectObjects(exShadowTilesGroup.children, false);
+                    const matchingHit = wallHits.find(h => h.object.userData.wallView === activeShadowTorch);
+                    if (matchingHit) {
+                        const { wallView, row, col } = matchingHit.object.userData;
+                        toggleShadowCell(wallView, row, col);
                     }
+                    return;
+                }
+
+                if (exMode !== 'build3d') return;
+
+                if (e.button === 2) {
+                    const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                    if (voxelHits.length > 0) {
+                        const [vx, vy, vz] = voxelHits[0].object.userData.voxelCoord;
+                        removeUserVoxel(vx, vy, vz);
+                    }
+                    return;
+                }
+
+                if (e.button !== 0) return;
+
+                const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                if (voxelHits.length > 0) {
+                    const hit = voxelHits[0];
+                    const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                    const n = hit.face.normal;
+                    const nx = vx + Math.round(n.x);
+                    const ny = vy + Math.round(n.y);
+                    const nz = vz + Math.round(n.z);
+                    addUserVoxel(nx, ny, nz);
+                    return;
+                }
+
+                const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
+                const tileHit = baseHits.find(h => h.object.userData && h.object.userData.baseCoord);
+                if (tileHit) {
+                    const [bx, bz] = tileHit.object.userData.baseCoord;
+                    addUserVoxel(bx, 0, bz);
                 }
             });
 
             domEl.addEventListener('contextmenu', (e) => e.preventDefault());
-            window.addEventListener('resize', onExerciseResize);
 
             loadExercise(0);
         }
 
+        function createExerciseWallTexture(label, bgHex, accentHex, alignRight = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgHex;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.fillStyle = accentHex;
+            ctx.font = '700 78px "JetBrains Mono", monospace';
+            ctx.textBaseline = 'top';
+            if (alignRight) {
+                ctx.textAlign = 'right';
+                ctx.fillText(label, 488, 18);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.fillText(label, 24, 18);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
         function buildExerciseGuides() {
-            // Pareti semitrasparenti di riferimento dietro (PV) e a destra (PL)
             const backWall = new THREE.Mesh(
                 new THREE.PlaneGeometry(3, 3),
-                new THREE.MeshBasicMaterial({ color: 0xfecaca, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PV', '#fecaca', '#dc2626', false),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide
+                })
             );
             backWall.position.set(0, 1.5, -1.52);
             exGuidesGroup.add(backWall);
 
             const rightWall = new THREE.Mesh(
                 new THREE.PlaneGeometry(3, 3),
-                new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PL', '#a7f3d0', '#059669', true),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide
+                })
             );
             rightWall.rotation.y = -Math.PI / 2;
             rightWall.position.set(1.52, 1.5, 0);
             exGuidesGroup.add(rightWall);
 
-            // Griglia 3x3 sottile sulle pareti PV e PL
             const gridMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
             for (let i = 0; i <= 3; i++) {
                 const pos = -1.5 + i;
-                const hPv = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(-1.5, i, -1.51),
-                    new THREE.Vector3(1.5, i, -1.51)
-                ]);
-                exGuidesGroup.add(new THREE.Line(hPv, gridMat));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(-1.5, i, -1.51),
+                        new THREE.Vector3(1.5, i, -1.51)
+                    ]),
+                    gridMat
+                ));
 
-                const vPv = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(pos, 0, -1.51),
-                    new THREE.Vector3(pos, 3, -1.51)
-                ]);
-                exGuidesGroup.add(new THREE.Line(vPv, gridMat));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(pos, 0, -1.51),
+                        new THREE.Vector3(pos, 3, -1.51)
+                    ]),
+                    gridMat
+                ));
 
-                const hPl = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(1.51, i, -1.5),
-                    new THREE.Vector3(1.51, i, 1.5)
-                ]);
-                exGuidesGroup.add(new THREE.Line(hPl, gridMat));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(1.51, i, -1.5),
+                        new THREE.Vector3(1.51, i, 1.5)
+                    ]),
+                    gridMat
+                ));
 
-                const vPl = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(1.51, 0, pos),
-                    new THREE.Vector3(1.51, 3, pos)
-                ]);
-                exGuidesGroup.add(new THREE.Line(vPl, gridMat));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(1.51, 0, pos),
+                        new THREE.Vector3(1.51, 3, pos)
+                    ]),
+                    gridMat
+                ));
             }
+        }
+
+        function resetExercisePerspective() {
+            if (!exInitialized || !exRenderer) return;
+            exCamera = exPerspCamera;
+            exControls.object = exCamera;
+            exCamera.position.set(-4.8, 4.4, 5.2);
+            exControls.target.set(0, 1.0, 0);
+            exControls.update();
         }
 
         function resetExerciseAxonometric() {
@@ -3510,7 +3649,6 @@
             return true;
         }
 
-        // Calcola il numero minimo teorico di cubetti necessari per ottenere esatte proiezioni PV, PO e PL
         function getMinVoxelsForGrids(grids) {
             const key = JSON.stringify(grids);
             if (minVoxelsCache.has(key)) return minVoxelsCache.get(key);
@@ -3526,7 +3664,6 @@
                 }
             }
 
-            // Limite inferiore: massimo numero di celle attive tra le 3 viste
             const countTrue = (g) => g.flat().filter(Boolean).length;
             const lowerBound = Math.max(countTrue(grids.pv), countTrue(grids.po), countTrue(grids.pl));
 
@@ -3548,9 +3685,7 @@
                 const bPo = 1 << (z * 3 + x);
                 const bPl = 1 << ((2 - y) * 3 + z);
 
-                // Prova a includere il candidato
                 backtrack(idx + 1, chosen + 1, pvMask | bPv, poMask | bPo, plMask | bPl);
-                // Prova a escludere il candidato
                 backtrack(idx + 1, chosen, pvMask, poMask, plMask);
             }
 
@@ -3574,14 +3709,13 @@
             }
 
             const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-            // Nel primo esercizio coloriamo le facce dei cubetti come PV (rosso), PO (blu) e PL (verde)
             const faceMaterials = exIndex === 0 ? [
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }), // +X (destra)
-                new THREE.MeshLambertMaterial({ color: 0x10b981 }), // -X (fianco sinistro -> PL verde)
-                new THREE.MeshLambertMaterial({ color: 0x2563eb }), // +Y (sopra -> PO blu)
-                new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }), // -Y (sotto)
-                new THREE.MeshLambertMaterial({ color: 0xef4444 }), // +Z (davanti -> PV rosso)
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })  // -Z (dietro)
+                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }),
+                new THREE.MeshLambertMaterial({ color: 0x10b981 }),
+                new THREE.MeshLambertMaterial({ color: 0x2563eb }),
+                new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }),
+                new THREE.MeshLambertMaterial({ color: 0xef4444 }),
+                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
             ] : new THREE.MeshLambertMaterial({ color: colorHex });
 
             list.forEach(([x, y, z]) => {
@@ -3616,81 +3750,28 @@
 
         function setExerciseMode(mode) {
             exMode = mode;
-            ['build3d', 'draw2d', 'quiz'].forEach(m => {
+            ['paint', 'build3d', 'draw2d', 'quiz', 'shadow'].forEach(m => {
                 const btn = document.getElementById(`btn-ex-mode-${m}`);
                 if (!btn) return;
                 if (m === mode) {
-                    btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
                 } else {
-                    btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
                 }
             });
 
             loadExercise(exIndex);
         }
 
-        function loadExercise(idx) {
-            exIndex = (idx + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
-
-            document.getElementById('ex-header-title').textContent = puzzle.name;
-            document.getElementById('ex-level-badge').textContent = `${exIndex + 1} / ${EXERCISE_PUZZLES.length}`;
-            const feedback = document.getElementById('ex-feedback');
-            feedback.className = 'text-xs sm:text-sm font-bold text-slate-600';
-            feedback.textContent = '';
-
-            const buildTools = document.getElementById('ex-build-tools');
-            const viewsPanel = document.getElementById('ex-views-panel');
-            const quizPanel = document.getElementById('ex-quiz-panel');
-            const plBadge = document.getElementById('ex-pl-badge');
-
-            if (exMode === 'build3d') {
-                buildTools.classList.remove('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
-                plBadge.textContent = 'PL';
-
-                userVoxels = [];
-                renderVoxelList3D(userVoxels, 0x3b82f6);
-                renderStaticGrid('ex-grid-pv', targetGrids.pv, 'bg-red-600');
-                renderStaticGrid('ex-grid-po', targetGrids.po, 'bg-blue-600');
-                renderStaticGrid('ex-grid-pl', targetGrids.pl, 'bg-emerald-600');
-            } else if (exMode === 'draw2d') {
-                buildTools.classList.add('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
-                plBadge.textContent = '✏️ PL';
-
-                renderVoxelList3D(puzzle.voxels, 0x8b5cf6);
-                renderStaticGrid('ex-grid-pv', targetGrids.pv, 'bg-red-600');
-                renderStaticGrid('ex-grid-po', targetGrids.po, 'bg-blue-600');
-
-                userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
-                renderEditablePLGrid();
-            } else if (exMode === 'quiz') {
-                buildTools.classList.add('hidden');
-                viewsPanel.classList.add('hidden');
-                quizPanel.classList.remove('hidden');
-                quizPanel.classList.add('flex');
-
-                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
-                buildQuizOptions(exIndex);
+        function clearShadowBeams() {
+            if (exBeamsGroup) {
+                while (exBeamsGroup.children.length > 0) {
+                    exBeamsGroup.remove(exBeamsGroup.children[0]);
+                }
             }
-        }
-
-        function renderStaticGrid(containerId, grid, activeColorClass) {
-            const el = document.getElementById(containerId);
-            el.innerHTML = '';
-            for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 3; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = `w-9 h-9 sm:w-11 sm:h-11 rounded-md border border-slate-300 transition ${
-                        grid[r][c] ? activeColorClass : 'bg-white'
-                    }`;
-                    el.appendChild(cell);
+            if (exShadowTilesGroup) {
+                while (exShadowTilesGroup.children.length > 0) {
+                    exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
                 }
             }
         }
@@ -3702,7 +3783,7 @@
                 for (let c = 0; c < 3; c++) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = `w-9 h-9 sm:w-11 sm:h-11 rounded-md border-2 transition cursor-pointer ${
+                    btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
                         userDrawnPL[r][c]
                             ? 'bg-emerald-600 border-emerald-800 shadow-inner'
                             : 'bg-white border-emerald-300 hover:bg-emerald-50'
@@ -3721,11 +3802,9 @@
             const correctPuzzle = EXERCISE_PUZZLES[correctIdx];
             const correctGrids = computeOrthogonalGrids(correctPuzzle.voxels);
 
-            // Crea 3 distrattori plausibili (altri solidi o viste scambiate)
             const otherIndices = EXERCISE_PUZZLES.map((_, i) => i).filter(i => i !== correctIdx);
             const d1 = computeOrthogonalGrids(EXERCISE_PUZZLES[otherIndices[0]].voxels);
             const d2 = computeOrthogonalGrids(EXERCISE_PUZZLES[otherIndices[1]].voxels);
-            // Distrattore 3: scambia PV e PL del solido corretto
             const d3 = { pv: correctGrids.pl, po: correctGrids.po, pl: correctGrids.pv };
 
             const rawChoices = [
@@ -3735,7 +3814,6 @@
                 { isCorrect: false, grids: d3 }
             ];
 
-            // Mescola deterministicamente in base all'indice
             currentQuizChoices = rawChoices
                 .map((item, idx) => ({ item, sort: (idx * 7 + correctIdx * 3) % 11 }))
                 .sort((a, b) => a.sort - b.sort)
@@ -3748,163 +3826,611 @@
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.id = `quiz-opt-${idx}`;
-                card.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-blue-400 transition flex flex-col gap-2 text-left';
+                card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
                 card.onclick = () => {
                     selectedQuizOption = idx;
                     currentQuizChoices.forEach((_, j) => {
                         const cEl = document.getElementById(`quiz-opt-${j}`);
                         cEl.className = j === idx
-                            ? 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 shadow-sm transition flex flex-col gap-2 text-left'
-                            : 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-blue-400 transition flex flex-col gap-2 text-left';
+                            ? 'p-2.5 rounded-sm border-2 border-blue-600 bg-blue-50 transition flex flex-col items-center gap-1.5 text-left'
+                            : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
                     });
                 };
 
                 const title = document.createElement('div');
-                title.className = 'text-xs font-extrabold text-slate-700';
+                title.className = 'w-full font-mono-tech text-xs font-bold text-slate-700';
                 title.textContent = `Opzione ${String.fromCharCode(65 + idx)}`;
                 card.appendChild(title);
 
-                const miniRow = document.createElement('div');
-                miniRow.className = 'grid grid-cols-3 gap-2';
+                const orthoBox = document.createElement('div');
+                orthoBox.className = 'grid grid-cols-2 bg-white p-1.5 rounded-sm border border-slate-300';
 
-                [
-                    { label: 'PV', grid: choice.grids.pv, color: 'bg-red-600' },
-                    { label: 'PO', grid: choice.grids.po, color: 'bg-blue-600' },
-                    { label: 'PL', grid: choice.grids.pl, color: 'bg-emerald-600' }
-                ].forEach(v => {
-                    const wrap = document.createElement('div');
-                    wrap.className = 'flex flex-col items-center gap-1';
-                    const lbl = document.createElement('span');
-                    lbl.className = 'text-[10px] font-extrabold text-slate-500';
-                    lbl.textContent = v.label;
-                    wrap.appendChild(lbl);
-
+                const makeMiniGrid = (grid, color) => {
                     const gEl = document.createElement('div');
-                    gEl.className = 'grid grid-cols-3 gap-0.5 bg-slate-200 p-1 rounded border border-slate-300';
+                    gEl.className = 'grid grid-cols-3 gap-[2px] bg-slate-200 p-[2px] rounded-[3px] border border-slate-300';
                     for (let r = 0; r < 3; r++) {
                         for (let c = 0; c < 3; c++) {
                             const dot = document.createElement('div');
-                            dot.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] ${v.grid[r][c] ? v.color : 'bg-white'}`;
+                            dot.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 aspect-square rounded-[1.5px] ${grid[r][c] ? color : 'bg-white'}`;
                             gEl.appendChild(dot);
                         }
                     }
-                    wrap.appendChild(gEl);
-                    miniRow.appendChild(wrap);
-                });
+                    return gEl;
+                };
 
-                card.appendChild(miniRow);
+                const qPv = document.createElement('div');
+                qPv.className = 'flex flex-col items-start gap-[2px] pr-1 pb-1 border-r border-b border-slate-400 justify-self-end self-end';
+                const lblPv = document.createElement('span');
+                lblPv.className = 'font-mono-tech text-[8px] font-bold text-red-700 leading-none';
+                lblPv.textContent = 'PV';
+                qPv.appendChild(lblPv);
+                qPv.appendChild(makeMiniGrid(choice.grids.pv, 'bg-red-600'));
+                orthoBox.appendChild(qPv);
+
+                const qPl = document.createElement('div');
+                qPl.className = 'flex flex-col items-end gap-[2px] pl-1 pb-1 border-b border-slate-400 justify-self-start self-end';
+                const lblPl = document.createElement('span');
+                lblPl.className = 'font-mono-tech text-[8px] font-bold text-emerald-700 leading-none';
+                lblPl.textContent = 'PL';
+                qPl.appendChild(lblPl);
+                qPl.appendChild(makeMiniGrid(choice.grids.pl, 'bg-emerald-600'));
+                orthoBox.appendChild(qPl);
+
+                const qPo = document.createElement('div');
+                qPo.className = 'flex flex-col items-start gap-[2px] pr-1 pt-1 border-r border-slate-400 justify-self-end self-start';
+                qPo.appendChild(makeMiniGrid(choice.grids.po, 'bg-blue-600'));
+                const lblPo = document.createElement('span');
+                lblPo.className = 'font-mono-tech text-[8px] font-bold text-blue-700 leading-none';
+                lblPo.textContent = 'PO';
+                qPo.appendChild(lblPo);
+                orthoBox.appendChild(qPo);
+
+                const qArc = document.createElement('div');
+                qArc.className = 'justify-self-start self-start flex items-start justify-start';
+                qArc.innerHTML = `<svg viewBox="0 0 36 36" class="w-[36px] h-[36px] sm:w-[42px] sm:h-[42px]" fill="none">
+                    <path d="M 0 5 A 5 5 0 0 0 5 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 17 A 17 17 0 0 0 17 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 29 A 29 29 0 0 0 29 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                </svg>`;
+                orthoBox.appendChild(qArc);
+
+                card.appendChild(orthoBox);
                 container.appendChild(card);
             });
         }
 
-        function showExerciseSolution() {
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
-            const feedback = document.getElementById('ex-feedback');
+        function selectPaintBrush(brush) {
+            activePaintBrush = brush;
+            const styles = {
+                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'],
+                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'],
+                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100']
+            };
+            ['pv', 'po', 'pl'].forEach(b => {
+                const btn = document.getElementById(`btn-brush-${b}`);
+                if (!btn) return;
+                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${b === brush ? styles[b][0] : styles[b][1]}`;
+            });
+        }
 
-            if (exMode === 'build3d') {
-                userVoxels = puzzle.voxels.map(v => [...v]);
-                renderVoxelList3D(userVoxels, 0x3b82f6);
-            } else if (exMode === 'draw2d') {
-                userDrawnPL = targetGrids.pl.map(row => [...row]);
-                renderEditablePLGrid();
-            } else if (exMode === 'quiz') {
-                const correctIdx = currentQuizChoices.findIndex(c => c.isCorrect);
-                if (correctIdx !== -1) {
-                    selectedQuizOption = correctIdx;
-                    currentQuizChoices.forEach((_, j) => {
-                        const cEl = document.getElementById(`quiz-opt-${j}`);
-                        if (!cEl) return;
-                        cEl.className = j === correctIdx
-                            ? 'p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 shadow-sm transition flex flex-col gap-2 text-left'
-                            : 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition flex flex-col gap-2 text-left';
-                    });
+        function buildPaintableSolid3D(voxelList) {
+            while (exVoxelsGroup.children.length > 0) {
+                exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+            }
+
+            const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+            const brushHex = {
+                none: 0xe2e8f0,
+                pv: 0xef4444,
+                po: 0x2563eb,
+                pl: 0x10b981
+            };
+
+            voxelList.forEach(([x, y, z]) => {
+                const mats = [];
+                for (let f = 0; f < 6; f++) {
+                    const key = `${x},${y},${z},${f}`;
+                    const assigned = paintedFacesMap.get(key) || 'none';
+                    mats.push(new THREE.MeshLambertMaterial({ color: brushHex[assigned] }));
+                }
+
+                const mesh = new THREE.Mesh(boxGeo, mats);
+                mesh.position.set(x - 1, y + 0.5, z - 1);
+                mesh.userData.voxelCoord = [x, y, z];
+
+                const edges = new THREE.EdgesGeometry(boxGeo);
+                mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                exVoxelsGroup.add(mesh);
+            });
+        }
+
+        function handlePaintFaceClick(x, y, z, faceIdx) {
+            const key = `${x},${y},${z},${faceIdx}`;
+            const current = paintedFacesMap.get(key);
+            if (current === activePaintBrush) {
+                paintedFacesMap.delete(key);
+            } else {
+                paintedFacesMap.set(key, activePaintBrush);
+            }
+            buildPaintableSolid3D(EXERCISE_PUZZLES[exIndex].voxels);
+        }
+
+        function isFaceExposed(voxelList, x, y, z, faceIdx) {
+            const offsets = [
+                [1, 0, 0],
+                [-1, 0, 0],
+                [0, 1, 0],
+                [0, -1, 0],
+                [0, 0, 1],
+                [0, 0, -1]
+            ];
+            const [dx, dy, dz] = offsets[faceIdx];
+            const nx = x + dx;
+            const ny = y + dy;
+            const nz = z + dz;
+            return !voxelList.some(([vx, vy, vz]) => vx === nx && vy === ny && vz === nz);
+        }
+
+        function getRequiredFaceView(faceIdx) {
+            if (faceIdx === 4) return 'pv';
+            if (faceIdx === 2) return 'po';
+            if (faceIdx === 1) return 'pl';
+            return 'none';
+        }
+
+        function renderInteractiveShadowGrid(elementId, grid, activeColorClass, emptyBorderClass, viewKey) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass} hover:bg-slate-100`
+                    }`;
+                    btn.onclick = () => toggleShadowCell(viewKey, r, c);
+                    el.appendChild(btn);
+                }
+            }
+        }
+
+        function renderAllShadowGrids() {
+            renderInteractiveShadowGrid('ex-grid-pv', userShadowGrids.pv, 'bg-red-600 border-red-800', 'border-red-300', 'pv');
+            renderInteractiveShadowGrid('ex-grid-po', userShadowGrids.po, 'bg-blue-600 border-blue-800', 'border-blue-300', 'po');
+            renderInteractiveShadowGrid('ex-grid-pl', userShadowGrids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300', 'pl');
+            renderShadowTiles3D();
+        }
+
+        function toggleShadowCell(view, r, c) {
+            userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
+            renderAllShadowGrids();
+        }
+
+        function renderShadowTiles3D() {
+            if (!exShadowTilesGroup) return;
+            while (exShadowTilesGroup.children.length > 0) {
+                exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+            }
+            if (exMode !== 'shadow') return;
+
+            const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
+            const activeColors = { pv: 0xdc2626, po: 0x2563eb, pl: 0x059669 };
+            const idleColors = { pv: 0xfecaca, po: 0xbfdbfe, pl: 0xa7f3d0 };
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pv[r][c];
+                    const isFocused = activeShadowTorch === 'pv';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pv : idleColors.pv,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.position.set(c - 1, (2 - r) + 0.5, -1.505);
+                    mesh.userData = { wallView: 'pv', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
                 }
             }
 
-            feedback.className = 'text-xs sm:text-sm font-bold text-amber-800';
-            feedback.textContent = '👁️ Soluzione mostrata';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.po[r][c];
+                    const isFocused = activeShadowTorch === 'po';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.po : idleColors.po,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.x = -Math.PI / 2;
+                    mesh.position.set(c - 1, 0.012, r - 1);
+                    mesh.userData = { wallView: 'po', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pl[r][c];
+                    const isFocused = activeShadowTorch === 'pl';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pl : idleColors.pl,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.y = -Math.PI / 2;
+                    mesh.position.set(1.505, (2 - r) + 0.5, c - 1);
+                    mesh.userData = { wallView: 'pl', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+        }
+
+        function castShadowBeam(view) {
+            activeShadowTorch = view;
+
+            const styles = {
+                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-300 hover:bg-red-100'],
+                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'],
+                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100']
+            };
+            ['pv', 'po', 'pl'].forEach(v => {
+                const btn = document.getElementById(`btn-torch-${v}`);
+                if (!btn) return;
+                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${v === view ? styles[v][0] : styles[v][1]}`;
+            });
+
+            while (exBeamsGroup.children.length > 0) {
+                exBeamsGroup.remove(exBeamsGroup.children[0]);
+            }
+
+            const puzzle = EXERCISE_PUZZLES[exIndex];
+            const rayColor = view === 'pv' ? 0xef4444 : (view === 'po' ? 0x2563eb : 0x10b981);
+            const rayMat = new THREE.LineDashedMaterial({
+                color: rayColor,
+                dashSize: 0.16,
+                gapSize: 0.10,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            puzzle.voxels.forEach(([x, y, z]) => {
+                const wx = x - 1;
+                const wy = y + 0.5;
+                const wz = z - 1;
+                let pStart, pEnd;
+
+                if (view === 'pv') {
+                    pStart = new THREE.Vector3(wx, wy, 2.3);
+                    pEnd = new THREE.Vector3(wx, wy, -1.5);
+                } else if (view === 'po') {
+                    pStart = new THREE.Vector3(wx, 3.8, wz);
+                    pEnd = new THREE.Vector3(wx, 0.02, wz);
+                } else {
+                    pStart = new THREE.Vector3(-2.3, wy, wz);
+                    pEnd = new THREE.Vector3(1.5, wy, wz);
+                }
+
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
+                const line = new THREE.Line(lineGeo, rayMat);
+                line.computeLineDistances();
+                exBeamsGroup.add(line);
+
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.06, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                dot.position.copy(pStart);
+                exBeamsGroup.add(dot);
+            });
+
+            renderShadowTiles3D();
+        }
+
+        function loadExercise(idx) {
+            exIndex = (idx + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
+            const puzzle = EXERCISE_PUZZLES[exIndex];
+            const grids = computeOrthogonalGrids(puzzle.voxels);
+
+            document.getElementById('ex-header-title').textContent = puzzle.name;
+            document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${EXERCISE_PUZZLES.length}`;
+            const exCartiglio = document.getElementById('ex-cartiglio-code');
+            if (exCartiglio) exCartiglio.textContent = `TAV. E-${String(exIndex + 1).padStart(2, '0')}`;
+
+            const fb = document.getElementById('ex-feedback');
+            fb.textContent = '';
+
+            const buildTools = document.getElementById('ex-build-tools');
+            const viewsPanel = document.getElementById('ex-views-panel');
+            const quizPanel = document.getElementById('ex-quiz-panel');
+            const paintPanel = document.getElementById('ex-paint-panel');
+            const shadowPanel = document.getElementById('ex-shadow-panel');
+            const plBadge = document.getElementById('ex-pl-badge');
+
+            clearShadowBeams();
+
+            buildTools.classList.add('hidden');
+            buildTools.classList.remove('flex');
+            paintPanel.classList.add('hidden');
+            paintPanel.classList.remove('flex');
+            shadowPanel.classList.add('hidden');
+            shadowPanel.classList.remove('flex');
+            quizPanel.classList.add('hidden');
+            quizPanel.classList.remove('flex');
+            viewsPanel.classList.remove('hidden');
+            plBadge.textContent = 'PL';
+
+            if (exMode === 'paint') {
+                paintPanel.classList.remove('hidden');
+                paintPanel.classList.add('flex');
+                paintedFacesMap.clear();
+                selectPaintBrush('pv');
+
+                buildPaintableSolid3D(puzzle.voxels);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+            } else if (exMode === 'build3d') {
+                buildTools.classList.remove('hidden');
+                buildTools.classList.add('flex');
+
+                userVoxels = [];
+                renderVoxelList3D([], 0x3b82f6);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+            } else if (exMode === 'draw2d') {
+                plBadge.textContent = 'PL';
+
+                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+
+                userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+                renderEditablePLGrid();
+            } else if (exMode === 'quiz') {
+                viewsPanel.classList.add('hidden');
+                quizPanel.classList.remove('hidden');
+                quizPanel.classList.add('flex');
+
+                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                buildQuizOptions(exIndex);
+            } else if (exMode === 'shadow') {
+                shadowPanel.classList.remove('hidden');
+                shadowPanel.classList.add('flex');
+
+                userShadowGrids = {
+                    pv: Array.from({ length: 3 }, () => [false, false, false]),
+                    po: Array.from({ length: 3 }, () => [false, false, false]),
+                    pl: Array.from({ length: 3 }, () => [false, false, false])
+                };
+
+                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
+                renderAllShadowGrids();
+                castShadowBeam('pv');
+            }
+        }
+
+        function renderStaticGrid(elementId, grid, activeColorClass, emptyBorderClass) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass}`
+                    }`;
+                    el.appendChild(cell);
+                }
+            }
+        }
+
+        function awardExercisePoints(points) {
+            const key = `${exMode}-${exIndex}`;
+            const prevBest = exBestScoreMap.get(key) || 0;
+            if (points <= prevBest) return;
+
+            const delta = points - prevBest;
+            exBestScoreMap.set(key, points);
+            exScore += delta;
+
+            const scoreEl = document.getElementById('ex-score');
+            const scoreBox = document.getElementById('ex-score-box');
+            const popupEl = document.getElementById('ex-score-popup');
+
+            scoreEl.textContent = exScore;
+
+            if (scoreBox) {
+                scoreBox.classList.remove('score-glow-active');
+                void scoreBox.offsetWidth;
+                scoreBox.classList.add('score-glow-active');
+            }
+
+            if (popupEl) {
+                popupEl.textContent = `+${delta}`;
+                popupEl.classList.remove('hidden', 'score-plus-popup');
+                void popupEl.offsetWidth;
+                popupEl.classList.add('score-plus-popup');
+            }
         }
 
         function checkExerciseAnswer() {
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
-            const feedback = document.getElementById('ex-feedback');
-            const solveKey = `${exMode}-${exIndex}`;
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
 
-            let isCorrect = false;
-            let earnedPoints = 10;
-            let extraNote = '';
+            if (exMode === 'paint') {
+                let wrong = 0;
+                let missing = 0;
 
-            if (exMode === 'build3d') {
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const expected = getRequiredFaceView(f);
+                        const actual = paintedFacesMap.get(`${x},${y},${z},${f}`) || 'none';
+
+                        if (expected === 'none' && actual !== 'none') {
+                            wrong++;
+                        } else if (expected !== 'none' && actual === 'none') {
+                            missing++;
+                        } else if (expected !== 'none' && actual !== expected) {
+                            wrong++;
+                        }
+                    }
+                });
+
+                if (wrong === 0 && missing === 0) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'build3d') {
                 if (userVoxels.length === 0) {
-                    feedback.className = 'text-xs sm:text-sm font-bold text-amber-700';
-                    feedback.textContent = '⚠️ Aggiungi prima qualche cubetto sulla pedana 3×3!';
+                    fb.textContent = 'Inserisci i cubi';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                     return;
                 }
                 const userGrids = computeOrthogonalGrids(userVoxels);
-                isCorrect =
-                    gridsEqual(userGrids.pv, targetGrids.pv) &&
-                    gridsEqual(userGrids.po, targetGrids.po) &&
-                    gridsEqual(userGrids.pl, targetGrids.pl);
+                const okPV = gridsEqual(userGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userGrids.pl, targetGrids.pl);
 
-                if (!isCorrect) {
-                    const wrong = [];
-                    if (!gridsEqual(userGrids.pv, targetGrids.pv)) wrong.push('PV');
-                    if (!gridsEqual(userGrids.po, targetGrids.po)) wrong.push('PO');
-                    if (!gridsEqual(userGrids.pl, targetGrids.pl)) wrong.push('PL');
-                    feedback.className = 'text-xs sm:text-sm font-bold text-red-600';
-                    feedback.textContent = `❌ Non ancora: controlla la vista ${wrong.join(', ')} e riprova!`;
-                    return;
-                }
+                if (okPV && okPO && okPL) {
+                    const minNeeded = getMinVoxelsForGrids(targetGrids);
+                    const userCount = userVoxels.length;
+                    const isOptimal = userCount <= minNeeded;
+                    const pointsEarned = isOptimal ? 10 : 5;
 
-                const minNeeded = getMinVoxelsForGrids(targetGrids);
-                const usedCount = userVoxels.length;
-                if (usedCount > minNeeded) {
-                    const excess = usedCount - minNeeded;
-                    earnedPoints = Math.max(4, 10 - excess * 2);
-                    extraNote = ` (+${earnedPoints} pt • Puoi farcela con soli ${minNeeded} cubi anziché ${usedCount}!)`;
+                    awardExercisePoints(pointsEarned);
+
+                    if (isOptimal) {
+                        fb.textContent = `Esatto! (+${pointsEarned} pt)`;
+                        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                    } else {
+                        fb.textContent = `Ok (+${pointsEarned} pt, min ${minNeeded} cubi)`;
+                        fb.className = 'text-xs sm:text-sm font-bold text-amber-700';
+                    }
                 } else {
-                    earnedPoints = 10;
-                    extraNote = ` (+10 pt • Minimo perfetto: ${minNeeded} cubi!)`;
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                 }
             } else if (exMode === 'draw2d') {
-                isCorrect = gridsEqual(userDrawnPL, targetGrids.pl);
-                if (!isCorrect) {
-                    feedback.className = 'text-xs sm:text-sm font-bold text-red-600';
-                    feedback.textContent = '❌ La vista laterale PL non corrisponde ancora al solido 3D. Ruotalo da sinistra per controllarlo!';
-                    return;
+                if (gridsEqual(userDrawnPL, targetGrids.pl)) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    fb.textContent = 'PL errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                 }
-                extraNote = ' (+10 pt)';
             } else if (exMode === 'quiz') {
                 if (selectedQuizOption === null) {
-                    feedback.className = 'text-xs sm:text-sm font-bold text-amber-700';
-                    feedback.textContent = '⚠️ Seleziona prima una delle 4 opzioni (A, B, C o D)!';
+                    fb.textContent = 'Scegli un’opzione';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                     return;
                 }
-                isCorrect = currentQuizChoices[selectedQuizOption].isCorrect;
-                if (!isCorrect) {
-                    feedback.className = 'text-xs sm:text-sm font-bold text-red-600';
-                    feedback.textContent = '❌ Risposta errata: confronta bene la vista frontale PV e quella dall’alto PO!';
-                    return;
-                }
-                extraNote = ' (+10 pt)';
-            }
-
-            if (isCorrect) {
-                const prevBest = exBestScoreMap.get(solveKey) || 0;
-                if (earnedPoints > prevBest) {
-                    exScore += (earnedPoints - prevBest);
-                    exBestScoreMap.set(solveKey, earnedPoints);
-                    document.getElementById('ex-score').textContent = exScore;
-                }
-                if (earnedPoints < 10) {
-                    feedback.className = 'text-xs sm:text-sm font-extrabold text-amber-700';
-                    feedback.innerHTML = `👍 <strong>Viste corrette!</strong>${extraNote}`;
+                if (currentQuizChoices[selectedQuizOption].isCorrect) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                 } else {
-                    feedback.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
-                    feedback.innerHTML = `🎉 <strong>Perfetto!</strong>${extraNote}`;
+                    fb.textContent = 'Errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                 }
+            } else if (exMode === 'shadow') {
+                const okPV = gridsEqual(userShadowGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userShadowGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userShadowGrids.pl, targetGrids.pl);
+
+                if (okPV && okPO && okPL) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            }
+        }
+
+        function showExerciseSolution() {
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+            if (exMode === 'paint') {
+                paintedFacesMap.clear();
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const req = getRequiredFaceView(f);
+                        if (req !== 'none') {
+                            paintedFacesMap.set(`${x},${y},${z},${f}`, req);
+                        }
+                    }
+                });
+                buildPaintableSolid3D(targetPuzzle.voxels);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'build3d') {
+                userVoxels = targetPuzzle.voxels.map(v => [...v]);
+                renderVoxelList3D(userVoxels, 0x10b981);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'draw2d') {
+                userDrawnPL = targetGrids.pl.map(row => [...row]);
+                renderEditablePLGrid();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'quiz') {
+                const rightIdx = currentQuizChoices.findIndex(c => c.isCorrect);
+                selectedQuizOption = rightIdx;
+                currentQuizChoices.forEach((_, j) => {
+                    const cEl = document.getElementById(`quiz-opt-${j}`);
+                    cEl.className = j === rightIdx
+                        ? 'p-2.5 rounded-sm border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
+                        : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] opacity-60 transition flex flex-col items-center gap-1.5 text-left';
+                });
+                fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'shadow') {
+                userShadowGrids = {
+                    pv: targetGrids.pv.map(r => [...r]),
+                    po: targetGrids.po.map(r => [...r]),
+                    pl: targetGrids.pl.map(r => [...r])
+                };
+                renderAllShadowGrids();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
             }
         }
 
@@ -3916,10 +4442,10 @@
             loadExercise(exIndex - 1);
         }
 
-        window.onload = function () {
+        window.addEventListener('DOMContentLoaded', () => {
             initScene();
             animate();
-        };
+        });
     </script>
 </body>
 </html>
