@@ -174,6 +174,25 @@
             min-height: 100%;
             height: 100%;
             padding: 20px 14px;
+            overflow: hidden;
+        }
+        body.mobile-preview-mode #home-grid {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #home-hero-svg-wrap {
+            position: absolute !important;
+            right: -60px !important;
+            bottom: -40px !important;
+            width: 280px !important;
+            opacity: 0.32 !important;
+            transform: rotate(-12deg) !important;
+            pointer-events: none !important;
+            z-index: 0 !important;
+        }
+        body.mobile-preview-mode #home-hero-svg-wrap svg {
+            max-width: none !important;
+            width: 100% !important;
         }
         body.mobile-preview-mode #app-header > div,
         body.mobile-preview-mode #main-explorer,
@@ -222,11 +241,11 @@
 
 <div id="mobile-viewport-shell" class="paper-grid w-full min-h-screen flex flex-col">
     <!-- Schermata Home -->
-    <section id="home-screen" class="paper-grid relative flex-1 min-h-screen w-full flex flex-col items-center justify-center px-5 sm:px-10 py-10 text-[#1a1a1a]">
+    <section id="home-screen" class="paper-grid relative overflow-hidden flex-1 min-h-screen w-full flex flex-col items-center justify-center px-5 sm:px-10 py-10 text-[#1a1a1a]">
 
-        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div id="home-grid" class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
-            <div>
+            <div class="lg:col-span-5">
                 <p class="font-serif-title italic text-base sm:text-lg text-slate-600 mb-2">Disegno tecnico</p>
                 <h1 class="font-serif-title text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight">
                     Proiezioni<br>ortogonali
@@ -266,8 +285,8 @@
             </div>
 
             <!-- Illustrazione SVG: proiezioni ortogonali di una scala a gradini -->
-            <div class="flex justify-center">
-                <svg viewBox="40 10 300 280" class="w-full max-w-[420px] h-auto" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+            <div id="home-hero-svg-wrap" class="lg:col-span-7 flex justify-center items-center pointer-events-none lg:pointer-events-auto fixed lg:static right-[-65px] bottom-[-45px] w-[300px] sm:w-[340px] lg:w-full opacity-35 lg:opacity-100 -rotate-12 lg:rotate-0 z-0">
+                <svg viewBox="40 10 300 280" class="w-full lg:max-w-[560px] xl:max-w-[620px] h-auto" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
                     <defs>
                         <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
                             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
@@ -339,7 +358,7 @@
         </div>
 
         <button onclick="toggleMobilePreview()" id="btn-mobile-preview-home"
-            class="absolute bottom-3 right-4 text-[11px] text-slate-500 underline underline-offset-2 hover:text-slate-900 cursor-pointer">
+            class="absolute bottom-3 right-4 z-20 text-[11px] text-slate-500 underline underline-offset-2 hover:text-slate-900 cursor-pointer">
             Vista Telefono
         </button>
     </section>
@@ -1811,7 +1830,10 @@
         let forcedColor = null;
 
         function addMeshWithEdges(parent, geometry, colorHex, x = 0, y = 0, z = 0) {
-            const mat = new THREE.MeshLambertMaterial({ color: forcedColor !== null ? forcedColor : colorHex });
+            const mat = new THREE.MeshLambertMaterial({
+                color: forcedColor !== null ? forcedColor : colorHex,
+                side: THREE.DoubleSide
+            });
             const mesh = new THREE.Mesh(geometry, mat);
             mesh.position.set(x, y, z);
 
@@ -1895,10 +1917,10 @@
             const v3 = [0, yTop, 0];
 
             const positions = new Float32Array([
-                ...v0, ...v2, ...v1,
-                ...v0, ...v3, ...v2,
-                ...v2, ...v3, ...v1,
-                ...v1, ...v3, ...v0
+                ...v0, ...v1, ...v2,
+                ...v0, ...v2, ...v3,
+                ...v2, ...v1, ...v3,
+                ...v1, ...v0, ...v3
             ]);
 
             const geo = new THREE.BufferGeometry();
