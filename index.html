@@ -8,11 +8,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: #f6f5f0;
             color: #0f172a;
         }
         .font-mono-tech {
@@ -72,7 +72,7 @@
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
             overflow-y: auto;
             overflow-x: hidden;
-            background-color: #f8fafc;
+            background-color: #f6f5f0;
             position: relative;
         }
         body.mobile-preview-mode #home-screen {
@@ -161,7 +161,7 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- Contenitore adattivo per Anteprima Telefono / Desktop -->
-    <div id="mobile-viewport-shell" class="w-full min-h-screen flex flex-col">
+    <div id="mobile-viewport-shell" class="w-full min-h-screen flex flex-col bg-[#f6f5f0]">
 
     <!-- Schermata Iniziale Full-Screen con Grafica a Pieno Schermo + Titolo e Pulsanti in Bianco -->
     <section id="home-screen" class="relative flex-1 min-h-screen w-full overflow-hidden bg-[#020617] flex flex-col items-center justify-between px-4 sm:px-8 py-7 sm:py-12 text-center">
@@ -700,37 +700,37 @@
     </section>
 
     <!-- Intestazione Sezioni Interne (nascosta nella Home) -->
-    <header id="app-header" class="hidden bg-white border-b border-slate-200 sticky top-0 z-40">
+    <header id="app-header" class="hidden bg-[#fbfaf7] border-b border-slate-300 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <div id="header-top-row" class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div>
-                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
                             Proiezioni Ortogonali
                         </h1>
                     </div>
                 </div>
 
                 <!-- Selettore Pagina segmentato -->
-                <div id="header-nav-tabs" class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 gap-0.5 shrink-0">
+                <div id="header-nav-tabs" class="inline-flex p-0.5 rounded-sm bg-[#efede6] border border-slate-300 gap-0.5 shrink-0">
                     <button onclick="showHomeScreen()"
-                        class="px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition">
                         Home
                     </button>
                     <button onclick="switchSection('objects')" id="tab-section-objects"
-                        class="px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition">
                         Oggetti
                     </button>
                     <button onclick="switchSection('solids')" id="tab-section-solids"
-                        class="px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                         Solidi
                     </button>
                     <button onclick="switchSection('exercises')" id="tab-section-exercises"
-                        class="px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                        class="px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                         Esercizi
                     </button>
                     <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" title="Simula schermo smartphone"
-                        class="px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-mono-tech font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 transition">
+                        class="hidden px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-mono-tech font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition">
                         Telefono
                     </button>
                 </div>
@@ -741,32 +741,32 @@
                 <!-- Barra Pulsanti Oggetti Reali -->
                 <div id="selector-objects" class="flex flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('house')" id="btn-obj-house"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
                         Casetta
                     </button>
 
                     <button onclick="selectObject('chair')" id="btn-obj-chair"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Sedia
                     </button>
 
                     <button onclick="selectObject('car')" id="btn-obj-car"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Auto
                     </button>
 
                     <button onclick="selectObject('handle')" id="btn-obj-handle"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Maniglia
                     </button>
 
                     <button onclick="selectObject('bolt')" id="btn-obj-bolt"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Bullone
                     </button>
 
                     <button onclick="selectObject('bracket')" id="btn-obj-bracket"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Staffa
                     </button>
                 </div>
@@ -774,42 +774,42 @@
                 <!-- Barra Pulsanti Figure Geometriche Fondamentali -->
                 <div id="selector-solids" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="selectObject('cube')" id="btn-obj-cube"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Cubo
                     </button>
 
                     <button onclick="selectObject('cuboid')" id="btn-obj-cuboid"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Parallelepipedo
                     </button>
 
                     <button onclick="selectObject('tetrahedron')" id="btn-obj-tetrahedron"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Tetraedro
                     </button>
 
                     <button onclick="selectObject('pyramid')" id="btn-obj-pyramid"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Piramide
                     </button>
 
                     <button onclick="selectObject('cylinder')" id="btn-obj-cylinder"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Cilindro
                     </button>
 
                     <button onclick="selectObject('cone')" id="btn-obj-cone"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Cono
                     </button>
 
                     <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Prisma Pentagonale
                     </button>
 
                     <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
                         Prisma Esagonale
                     </button>
                 </div>
@@ -817,28 +817,28 @@
                 <!-- Barra Pulsanti Modalità Esercizi -->
                 <div id="selector-exercises" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
-                        1. Colora
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
+                        Colora
                     </button>
 
                     <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
-                        2. Costruisci
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Costruisci
                     </button>
 
                     <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
-                        3. Disegna
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Disegna
                     </button>
 
                     <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
-                        4. Quiz
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Quiz
                     </button>
 
                     <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0">
-                        5. Ombra
+                        class="px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0">
+                        Ombra
                     </button>
                 </div>
             </div>
@@ -850,63 +850,63 @@
 
         <!-- Colonna Sinistra: Spazio 3D Interattivo + Controlli Apertura -->
         <section class="lg:col-span-8 flex flex-col gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-[#fbfaf7] rounded-sm border border-slate-300 overflow-hidden flex flex-col">
 
                 <!-- Barra Pulsanti Vista Rapida -->
-                <div class="bg-slate-50 border-b border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
                     <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-slate-500">Vista:</span>
                     <div class="flex flex-wrap gap-1.5">
                         <button onclick="setCameraView('3d')" id="cam-3d"
-                            class="px-2.5 py-1 rounded-md font-mono-tech text-xs font-bold bg-slate-900 text-white transition">
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-slate-900 text-white transition">
                             3D
                         </button>
                         <button onclick="setCameraView('iso')" id="cam-iso"
-                            class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition">
+                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition">
                             Assonometria
                         </button>
                         <button onclick="setCameraView('pv')" id="cam-pv"
-                            class="px-2.5 py-1 rounded-md font-mono-tech text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
                             PV
                         </button>
                         <button onclick="setCameraView('po')" id="cam-po"
-                            class="px-2.5 py-1 rounded-md font-mono-tech text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
                             PO
                         </button>
                         <button onclick="setCameraView('pl')" id="cam-pl"
-                            class="px-2.5 py-1 rounded-md font-mono-tech text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                            class="px-2.5 py-1 rounded-sm font-mono-tech text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
                             PL
                         </button>
                         <button onclick="setCameraView('sheet')" id="cam-sheet"
-                            class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition">
+                            class="px-2.5 py-1 rounded-sm text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 transition">
                             Foglio 2D
                         </button>
                     </div>
                 </div>
 
                 <!-- Area Canvas 3D -->
-                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-gradient-to-b from-slate-100 to-slate-200">
+                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]">
                     <!-- Badge Stato Chiuso / Aperto -->
-                    <div id="state-badge" class="absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-md font-mono-tech text-xs font-semibold pointer-events-none">
+                    <div id="state-badge" class="absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none">
                         3D (0%)
                     </div>
                 </div>
 
                 <!-- Pannello Comandi Apertura Piani & Linee -->
-                <div class="p-4 bg-white border-t border-slate-200 flex flex-col gap-3.5">
+                <div class="p-4 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-3.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">
                                 Ribaltamento dei piani
                             </h2>
                         </div>
 
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="animateUnfold(0)"
-                                class="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-xs sm:text-sm transition">
+                                class="px-3 py-1.5 rounded-sm bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
                                 Chiudi 3D
                             </button>
                             <button onclick="animateUnfold(1)"
-                                class="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
+                                class="px-3 py-1.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
                                 Apri Foglio
                             </button>
                         </div>
@@ -922,8 +922,8 @@
                     </div>
 
                     <!-- Interruttori Visibilità -->
-                    <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
-                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition select-none">
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-200">
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
                             <input type="checkbox" id="toggle-rays" checked onchange="toggleRays(this.checked)"
                                 class="w-4 h-4 accent-slate-900 rounded">
                             <span class="text-xs sm:text-sm font-bold text-slate-700">
@@ -931,7 +931,7 @@
                             </span>
                         </label>
 
-                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition select-none">
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white border border-slate-300 cursor-pointer hover:bg-slate-50 transition select-none">
                             <input type="checkbox" id="toggle-object" checked onchange="toggleObjectVisibility(this.checked)"
                                 class="w-4 h-4 accent-slate-900 rounded">
                             <span class="text-xs sm:text-sm font-bold text-slate-700">
@@ -947,9 +947,9 @@
         <aside id="explorer-aside" class="lg:col-span-4 flex flex-col gap-3.5">
 
             <!-- Scheda Oggetto / Solido Corrente -->
-            <div id="info-main-card" class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200">
+            <div id="info-main-card" class="bg-[#fbfaf7] rounded-sm p-4 sm:p-5 border border-slate-300">
                 <div id="info-title-wrap" class="mb-2.5">
-                    <h3 id="info-title" class="text-lg font-extrabold text-slate-900">La Casetta</h3>
+                    <h3 id="info-title" class="text-lg font-bold text-slate-900">La Casetta</h3>
                 </div>
                 <p id="info-intro" class="text-sm text-slate-600 leading-relaxed mb-4">
                     Una semplice casa con tetto a due falde, porta, finestre e un comignolo spostato su un lato.
@@ -957,7 +957,7 @@
 
                 <!-- Le 3 Viste -->
                 <div id="info-views-container" class="space-y-2">
-                    <div class="p-3 rounded-lg bg-red-50/80 border border-red-200">
+                    <div class="p-3 rounded-sm bg-red-50/80 border border-red-300">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-mono-tech text-xs font-bold text-red-700 uppercase">PV • Fronte</span>
                             <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-700 underline">Vedi →</button>
@@ -965,7 +965,7 @@
                         <p id="info-pv" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-lg bg-blue-50/80 border border-blue-200">
+                    <div class="p-3 rounded-sm bg-blue-50/80 border border-blue-300">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-mono-tech text-xs font-bold text-blue-700 uppercase">PO • Alto</span>
                             <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-700 underline">Vedi →</button>
@@ -973,7 +973,7 @@
                         <p id="info-po" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
 
-                    <div class="p-3 rounded-lg bg-emerald-50/80 border border-emerald-200">
+                    <div class="p-3 rounded-sm bg-emerald-50/80 border border-emerald-300">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-mono-tech text-xs font-bold text-emerald-700 uppercase">PL • Fianco</span>
                             <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-700 underline">Vedi →</button>
@@ -981,10 +981,16 @@
                         <p id="info-pl" class="text-xs sm:text-sm text-slate-700"></p>
                     </div>
                 </div>
+
+                <!-- Cartiglio Tecnico Discreto -->
+                <div class="mt-4 pt-2 border-t border-slate-300 flex items-center justify-between font-mono-tech text-[10px] text-slate-500">
+                    <span>METODO EUROPEO • SCALA 1:1</span>
+                    <span id="explorer-cartiglio-code" class="font-bold text-slate-700">TAV. S-01</span>
+                </div>
             </div>
 
             <!-- Applicazione pratica -->
-            <div id="info-work-card" class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <div id="info-work-card" class="bg-amber-50 rounded-sm p-4 border border-amber-300">
                 <h4 class="font-mono-tech text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
                     Applicazione
                 </h4>
@@ -999,28 +1005,28 @@
         <!-- Area Lavoro Esercizio -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-4">
             <!-- Colonna Sinistra: Spazio 3D Interattivo -->
-            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 flex flex-col">
-                <div class="bg-slate-50 border-b border-slate-200 rounded-t-xl px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
+            <div class="lg:col-span-7 bg-[#fbfaf7] rounded-sm border border-slate-300 flex flex-col">
+                <div class="bg-[#f1efe9] border-b border-slate-300 rounded-t-sm px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
                     <div class="flex items-center gap-1.5">
-                        <span id="ex-header-title" class="text-xs sm:text-sm font-extrabold text-slate-900">Es. 1</span>
-                        <span id="ex-level-badge" class="px-1.5 py-0.5 rounded font-mono-tech text-[10px] font-bold bg-emerald-100 text-emerald-800">1/10</span>
-                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 rounded bg-amber-50 border border-amber-200 font-mono-tech text-[11px] font-bold text-amber-900 transition">
+                        <span id="ex-header-title" class="text-xs sm:text-sm font-bold text-slate-900">Es. 1</span>
+                        <span id="ex-level-badge" class="px-1.5 py-0.5 rounded-sm font-mono-tech text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">1/10</span>
+                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 rounded-sm bg-amber-50 border border-amber-300 font-mono-tech text-[11px] font-bold text-amber-900 transition">
                             Pt: <span id="ex-score" class="ml-0.5">0</span>
-                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono-tech text-[10px] font-bold shadow-lg"></span>
+                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 rounded-sm bg-emerald-600 text-white font-mono-tech text-[10px] font-bold shadow-lg"></span>
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
                         <button onclick="resetExercisePerspective()"
-                            class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
+                            class="px-2 py-0.5 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
                             3D
                         </button>
                         <button onclick="resetExerciseAxonometric()"
-                            class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                            class="px-2 py-0.5 rounded-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
                             Asson.
                         </button>
                         <div id="ex-build-tools" class="flex items-center">
                             <button onclick="clearUserVoxels()"
-                                class="px-2 py-0.5 rounded text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                                class="px-2 py-0.5 rounded-sm text-[11px] font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
                                 Svuota
                             </button>
                         </div>
@@ -1028,60 +1034,60 @@
                 </div>
 
                 <!-- Canvas 3D Esercizi -->
-                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-gradient-to-b from-slate-100 to-slate-200"></div>
+                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da]"></div>
 
                 <!-- Barra Navigazione + Verifica Risposta -->
-                <div class="px-2.5 py-1 bg-white border-t border-slate-200 rounded-b-xl flex flex-col gap-1">
+                <div class="px-2.5 py-1 bg-[#fbfaf7] border-t border-slate-300 rounded-b-sm flex flex-col gap-1">
                     <div class="flex items-center justify-between gap-1.5">
                         <div id="ex-feedback" class="text-[11px] sm:text-xs font-bold text-slate-600 truncate"></div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button onclick="prevExercise()" title="Precedente"
-                                class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-mono-tech font-bold text-xs transition">
+                                class="px-2 py-1 rounded-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-mono-tech font-bold text-xs transition">
                                 ←
                             </button>
                             <button onclick="nextExercise()" title="Successivo"
-                                class="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
+                                class="px-2 py-1 rounded-sm bg-slate-900 hover:bg-slate-700 text-white font-mono-tech font-bold text-xs transition">
                                 →
                             </button>
                             <button onclick="showExerciseSolution()"
-                                class="px-2 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 font-bold text-xs transition">
+                                class="px-2 py-1 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-xs transition">
                                 Soluzione
                             </button>
                             <button onclick="checkExerciseAnswer()"
-                                class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+                                class="px-3 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
                                 Verifica
                             </button>
                         </div>
                     </div>
 
-                    <!-- Pannello Pennelli (per Modalità 1: Colora le Facce) integrato senza fessure -->
-                    <div id="ex-paint-panel" class="hidden pt-1 border-t border-slate-100 items-center justify-center gap-1.5">
+                    <!-- Pannello Pennelli (per Modalità Colora le Facce) integrato senza fessure -->
+                    <div id="ex-paint-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
                         <button onclick="selectPaintBrush('pv')" id="btn-brush-pv"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-red-600 text-white transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-600 text-white transition">
                             PV
                         </button>
                         <button onclick="selectPaintBrush('po')" id="btn-brush-po"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
                             PO
                         </button>
                         <button onclick="selectPaintBrush('pl')" id="btn-brush-pl"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
                             PL
                         </button>
                     </div>
 
-                    <!-- Pannello Torce (per Modalità 5: Proietta l'Ombra) integrato senza fessure -->
-                    <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-100 items-center justify-center gap-1.5">
+                    <!-- Pannello Torce (per Modalità Proietta l'Ombra) integrato senza fessure -->
+                    <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
                         <button onclick="castShadowBeam('pv')" id="btn-torch-pv"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-red-50 text-red-700 border border-red-300 hover:bg-red-100 transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-red-50 text-red-700 border border-red-300 hover:bg-red-100 transition">
                             Luce PV
                         </button>
                         <button onclick="castShadowBeam('po')" id="btn-torch-po"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100 transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100 transition">
                             Luce PO
                         </button>
                         <button onclick="castShadowBeam('pl')" id="btn-torch-pl"
-                            class="flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition">
+                            class="flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition">
                             Luce PL
                         </button>
                     </div>
@@ -1091,34 +1097,34 @@
             <!-- Colonna Destra: Foglio Ortogonale PV / PO / PL o Scelta Multipla -->
             <div class="lg:col-span-5 flex flex-col gap-1">
                 <!-- Pannello Viste Ortogonali Canoniche (PV sopra-sx, PL sopra-dx, PO sotto-sx) -->
-                <div id="ex-views-panel" class="bg-white rounded-xl p-1.5 sm:p-3.5 border border-slate-200 flex flex-col items-center justify-center">
-                    <div class="grid grid-cols-2 bg-slate-50 p-2 sm:p-4 rounded-lg border border-slate-200">
+                <div id="ex-views-panel" class="bg-[#fbfaf7] rounded-sm p-1.5 sm:p-3.5 border border-slate-300 flex flex-col items-center justify-center">
+                    <div class="grid grid-cols-2 bg-[#f6f5f0] p-2 sm:p-4 rounded-sm border border-slate-300">
                         <!-- PV (1° quadrante: allineato all'incrocio centrale, etichetta a sinistra) -->
                         <div class="flex flex-col items-start gap-0.5 pr-1.5 pb-1.5 border-r-2 border-b-2 border-slate-400 justify-self-end self-end">
-                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded">
+                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded-sm">
                                 PV
                             </span>
-                            <div id="ex-grid-pv" class="grid grid-cols-3 gap-0.5 bg-red-200 p-0.5 sm:p-1 rounded-md border-2 border-red-400 shrink-0"></div>
+                            <div id="ex-grid-pv" class="grid grid-cols-3 gap-0.5 bg-red-200 p-0.5 sm:p-1 rounded-sm border-2 border-red-400 shrink-0"></div>
                         </div>
 
                         <!-- PL (2° quadrante: allineato all'incrocio centrale, etichetta a destra) -->
                         <div class="flex flex-col items-end gap-0.5 pl-1.5 pb-1.5 border-b-2 border-slate-400 justify-self-start self-end">
-                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-sm">
                                 PL
                             </span>
-                            <div id="ex-grid-pl" class="grid grid-cols-3 gap-0.5 bg-emerald-200 p-0.5 sm:p-1 rounded-md border-2 border-emerald-400 shrink-0"></div>
+                            <div id="ex-grid-pl" class="grid grid-cols-3 gap-0.5 bg-emerald-200 p-0.5 sm:p-1 rounded-sm border-2 border-emerald-400 shrink-0"></div>
                         </div>
 
                         <!-- PO (3° quadrante: allineato all'incrocio centrale, etichetta in basso a sinistra) -->
                         <div class="flex flex-col items-start gap-0.5 pr-1.5 pt-1.5 border-r-2 border-slate-400 justify-self-end self-start">
-                            <div id="ex-grid-po" class="grid grid-cols-3 gap-0.5 bg-blue-200 p-0.5 sm:p-1 rounded-md border-2 border-blue-400 shrink-0"></div>
-                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded">
+                            <div id="ex-grid-po" class="grid grid-cols-3 gap-0.5 bg-blue-200 p-0.5 sm:p-1 rounded-sm border-2 border-blue-400 shrink-0"></div>
+                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-sm">
                                 PO
                             </span>
                         </div>
 
                         <!-- Quadrante Ribaltamento (4° quadrante: centro compasso esattamente sull'incrocio centrale (0,0)) -->
-                        <div class="justify-self-start self-start flex items-start justify-start">
+                        <div class="justify-self-start self-start flex flex-col items-start justify-between">
                             <svg viewBox="0 0 96 96" class="w-[96px] h-[96px] sm:w-[126px] sm:h-[126px]" fill="none">
                                 <!-- 4 Archi di ribaltamento centrati in (0, 0) allineati esattamente ai 4 bordi dei cubetti del PO e del PL -->
                                 <path d="M 0 11 A 11 11 0 0 0 11 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
@@ -1126,12 +1132,17 @@
                                 <path d="M 0 63 A 63 63 0 0 0 63 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                                 <path d="M 0 89 A 89 89 0 0 0 89 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
                             </svg>
+                            <!-- Cartiglio tecnico discreto nel 4° quadrante -->
+                            <div class="mt-1 pl-1.5 pt-0.5 border-t border-slate-300 font-mono-tech text-[8px] leading-tight text-slate-500 select-none">
+                                <div>METODO EUROPEO • SCALA 1:1</div>
+                                <div id="ex-cartiglio-code" class="font-bold text-slate-700">TAV. E-01</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Pannello Scelta Multipla (per Modalità 3: Quiz Viste) -->
-                <div id="ex-quiz-panel" class="hidden bg-white rounded-xl p-2.5 sm:p-4 border border-slate-200 flex-col gap-2">
+                <!-- Pannello Scelta Multipla (per Modalità Quiz Viste) -->
+                <div id="ex-quiz-panel" class="hidden bg-[#fbfaf7] rounded-sm p-2.5 sm:p-4 border border-slate-300 flex-col gap-2">
                     <div id="ex-quiz-options" class="grid grid-cols-2 gap-2"></div>
                 </div>
             </div>
@@ -1332,8 +1343,8 @@
             const mainExplorer = document.getElementById('main-explorer');
             const mainExercises = document.getElementById('main-exercises');
 
-            const inactiveTabClass = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-            const activeTabClass = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
+            const inactiveTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            const activeTabClass = 'px-2 sm:px-3 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
 
             tabObj.className = inactiveTabClass;
             tabSol.className = inactiveTabClass;
@@ -1621,18 +1632,18 @@
             if (view === 'PL') {
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'top';
-                ctx.font = '800 84px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
                 ctx.fillText(th.title, 982, 34);
-                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
                 ctx.fillText(th.sub, 978, 122);
             } else {
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
-                ctx.font = '800 84px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
                 const labelY = view === 'PO' ? 865 : 34;
                 ctx.fillText(th.title, 42, labelY);
 
-                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
                 ctx.fillText(th.sub, 46, labelY + 88);
             }
             ctx.restore();
@@ -1643,7 +1654,7 @@
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(0, 992, 1024, 32);
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 20px "IBM Plex Sans", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('LINEA DI TERRA (LT)', 512, 1008);
@@ -3017,13 +3028,13 @@
             const badge = document.getElementById('state-badge');
             if (pct === 0) {
                 badge.textContent = 'Angolo 3D (0%)';
-                badge.className = 'absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-md font-mono-tech text-xs font-semibold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-slate-900 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             } else if (pct === 100) {
                 badge.textContent = 'Foglio Aperto 2D (100%)';
-                badge.className = 'absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-md font-mono-tech text-xs font-semibold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             } else {
                 badge.textContent = `Apertura piani: ${pct}%`;
-                badge.className = 'absolute top-3 right-3 bg-amber-700 text-white px-2.5 py-1 rounded-md font-mono-tech text-xs font-semibold pointer-events-none';
+                badge.className = 'absolute top-3 right-3 bg-amber-700 text-white px-2.5 py-1 rounded-sm font-mono-tech text-xs font-semibold pointer-events-none';
             }
         }
 
@@ -3059,9 +3070,9 @@
                 const btn = document.getElementById(`btn-obj-${k}`);
                 if (!btn) return;
                 if (k === key) {
-                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
                 } else {
-                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
                 }
             });
 
@@ -3081,8 +3092,11 @@
             const introEl = document.getElementById('info-intro');
             const viewsContainer = document.getElementById('info-views-container');
             const workCard = document.getElementById('info-work-card');
+            const cartiglioCode = document.getElementById('explorer-cartiglio-code');
 
             if (isSolid) {
+                const solidIdx = SOLID_KEYS.indexOf(key) + 1;
+                if (cartiglioCode) cartiglioCode.textContent = `TAV. S-${String(solidIdx).padStart(2, '0')}`;
                 explorerAside.classList.remove('hidden');
                 titleWrap.className = 'mb-2.5';
                 introEl.className = 'text-sm text-slate-600 leading-relaxed';
@@ -3105,7 +3119,7 @@
 
             // Aggiorna evidenziazione pulsanti camera
             const styles = {
-                '3d': ['bg-slate-900 text-white font-mono-tech', 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 font-mono-tech'],
+                '3d': ['bg-slate-900 text-white font-mono-tech', 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 font-mono-tech'],
                 'iso': ['bg-indigo-700 text-white', 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200'],
                 'pv': ['bg-red-700 text-white font-mono-tech', 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 font-mono-tech'],
                 'po': ['bg-blue-700 text-white font-mono-tech', 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 font-mono-tech'],
@@ -3116,7 +3130,7 @@
             Object.keys(styles).forEach(k => {
                 const btn = document.getElementById(`cam-${k}`);
                 if (!btn) return;
-                btn.className = `px-2.5 py-1 rounded-md text-xs font-bold transition ${k === mode ? styles[k][0] : styles[k][1]}`;
+                btn.className = `px-2.5 py-1 rounded-sm text-xs font-bold transition ${k === mode ? styles[k][0] : styles[k][1]}`;
             });
 
             if (mode === '3d') {
@@ -3740,9 +3754,9 @@
                 const btn = document.getElementById(`btn-ex-mode-${m}`);
                 if (!btn) return;
                 if (m === mode) {
-                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
                 } else {
-                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0';
+                    btn.className = 'px-3 py-1.5 rounded-sm text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition shrink-0';
                 }
             });
 
@@ -3812,14 +3826,14 @@
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.id = `quiz-opt-${idx}`;
-                card.className = 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
+                card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
                 card.onclick = () => {
                     selectedQuizOption = idx;
                     currentQuizChoices.forEach((_, j) => {
                         const cEl = document.getElementById(`quiz-opt-${j}`);
                         cEl.className = j === idx
-                            ? 'p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 transition flex flex-col items-center gap-1.5 text-left'
-                            : 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
+                            ? 'p-2.5 rounded-sm border-2 border-blue-600 bg-blue-50 transition flex flex-col items-center gap-1.5 text-left'
+                            : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-blue-400 transition flex flex-col items-center gap-1.5 text-left';
                     });
                 };
 
@@ -3829,7 +3843,7 @@
                 card.appendChild(title);
 
                 const orthoBox = document.createElement('div');
-                orthoBox.className = 'grid grid-cols-2 bg-white p-1.5 rounded-lg border border-slate-200';
+                orthoBox.className = 'grid grid-cols-2 bg-white p-1.5 rounded-sm border border-slate-300';
 
                 const makeMiniGrid = (grid, color) => {
                     const gEl = document.createElement('div');
@@ -3895,7 +3909,7 @@
             ['pv', 'po', 'pl'].forEach(b => {
                 const btn = document.getElementById(`btn-brush-${b}`);
                 if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm transition ${b === brush ? styles[b][0] : styles[b][1]}`;
+                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${b === brush ? styles[b][0] : styles[b][1]}`;
             });
         }
 
@@ -4079,7 +4093,7 @@
             ['pv', 'po', 'pl'].forEach(v => {
                 const btn = document.getElementById(`btn-torch-${v}`);
                 if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm transition ${v === view ? styles[v][0] : styles[v][1]}`;
+                btn.className = `flex-1 py-1.5 px-3 rounded-sm font-mono-tech font-bold text-xs sm:text-sm transition ${v === view ? styles[v][0] : styles[v][1]}`;
             });
 
             while (exBeamsGroup.children.length > 0) {
@@ -4136,6 +4150,8 @@
 
             document.getElementById('ex-header-title').textContent = puzzle.name;
             document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${EXERCISE_PUZZLES.length}`;
+            const exCartiglio = document.getElementById('ex-cartiglio-code');
+            if (exCartiglio) exCartiglio.textContent = `TAV. E-${String(exIndex + 1).padStart(2, '0')}`;
 
             const fb = document.getElementById('ex-feedback');
             fb.textContent = '';
@@ -4284,7 +4300,7 @@
                 if (wrong === 0 && missing === 0) {
                     awardExercisePoints(10);
                     fb.textContent = 'Esatto! (+10 pt)';
-                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                 } else {
                     fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
                     fb.className = 'text-xs sm:text-sm font-bold text-red-700';
@@ -4310,10 +4326,10 @@
 
                     if (isOptimal) {
                         fb.textContent = `Esatto! (+${pointsEarned} pt)`;
-                        fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                     } else {
                         fb.textContent = `Ok (+${pointsEarned} pt, min ${minNeeded} cubi)`;
-                        fb.className = 'text-xs sm:text-sm font-extrabold text-amber-700';
+                        fb.className = 'text-xs sm:text-sm font-bold text-amber-700';
                     }
                 } else {
                     const errs = [];
@@ -4327,7 +4343,7 @@
                 if (gridsEqual(userDrawnPL, targetGrids.pl)) {
                     awardExercisePoints(10);
                     fb.textContent = 'Esatto! (+10 pt)';
-                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                 } else {
                     fb.textContent = 'PL errato';
                     fb.className = 'text-xs sm:text-sm font-bold text-red-700';
@@ -4341,7 +4357,7 @@
                 if (currentQuizChoices[selectedQuizOption].isCorrect) {
                     awardExercisePoints(10);
                     fb.textContent = 'Esatto! (+10 pt)';
-                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                 } else {
                     fb.textContent = 'Errato';
                     fb.className = 'text-xs sm:text-sm font-bold text-red-700';
@@ -4354,7 +4370,7 @@
                 if (okPV && okPO && okPL) {
                     awardExercisePoints(10);
                     fb.textContent = 'Esatto! (+10 pt)';
-                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
                 } else {
                     const errs = [];
                     if (!okPV) errs.push('PV');
@@ -4401,8 +4417,8 @@
                 currentQuizChoices.forEach((_, j) => {
                     const cEl = document.getElementById(`quiz-opt-${j}`);
                     cEl.className = j === rightIdx
-                        ? 'p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
-                        : 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-60 transition flex flex-col items-center gap-1.5 text-left';
+                        ? 'p-2.5 rounded-sm border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
+                        : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] opacity-60 transition flex flex-col items-center gap-1.5 text-left';
                 });
                 fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
                 fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
