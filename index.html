@@ -704,10 +704,6 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <div id="header-top-row" class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <button onclick="showHomeScreen()" title="Torna alla pagina iniziale"
-                        class="hidden sm:flex w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-slate-900 hover:bg-slate-700 text-white items-center justify-center font-mono-tech font-bold text-xs sm:text-sm tracking-tight transition cursor-pointer shrink-0">
-                        3D
-                    </button>
                     <div>
                         <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
                             Proiezioni Ortogonali
@@ -821,7 +817,7 @@
                 <!-- Barra Pulsanti Modalità Esercizi -->
                 <div id="selector-exercises" class="hidden flex-wrap sm:flex-nowrap items-center lg:justify-end gap-1.5 sm:min-w-max">
                     <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint"
-                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-700 text-white transition shrink-0">
+                        class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0">
                         1. Colora
                     </button>
 
@@ -1337,6 +1333,7 @@
             const mainExercises = document.getElementById('main-exercises');
 
             const inactiveTabClass = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            const activeTabClass = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
 
             tabObj.className = inactiveTabClass;
             tabSol.className = inactiveTabClass;
@@ -1348,7 +1345,7 @@
             });
 
             if (section === 'exercises') {
-                tabEx.className = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-emerald-700 text-white transition';
+                tabEx.className = activeTabClass;
                 selEx.classList.remove('hidden');
                 selEx.classList.add('flex');
 
@@ -1368,12 +1365,12 @@
             mainExplorer.classList.add('grid');
 
             if (section === 'objects') {
-                tabObj.className = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-slate-900 text-white transition';
+                tabObj.className = activeTabClass;
                 selObj.classList.remove('hidden');
                 selObj.classList.add('flex');
                 selectObject(lastObjectKey);
             } else {
-                tabSol.className = 'px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold bg-blue-700 text-white transition';
+                tabSol.className = activeTabClass;
                 selSol.classList.remove('hidden');
                 selSol.classList.add('flex');
                 selectObject(lastSolidKey);
@@ -3743,7 +3740,7 @@
                 const btn = document.getElementById(`btn-ex-mode-${m}`);
                 if (!btn) return;
                 if (m === mode) {
-                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-700 text-white transition shrink-0';
+                    btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-900 text-white transition shrink-0';
                 } else {
                     btn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80 transition shrink-0';
                 }
@@ -3876,14 +3873,11 @@
 
                 const qArc = document.createElement('div');
                 qArc.className = 'justify-self-start self-start flex items-start justify-start';
-                qArc.innerHTML = `
-                    <svg viewBox="0 0 42 42" class="w-[38px] h-[38px] sm:w-[44px] sm:h-[44px]" fill="none">
-                        <path d="M 0 6 A 6 6 0 0 0 6 0" stroke="#10b981" stroke-width="1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 17 A 17 17 0 0 0 17 0" stroke="#10b981" stroke-width="1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 28 A 28 28 0 0 0 28 0" stroke="#10b981" stroke-width="1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 39 A 39 39 0 0 0 39 0" stroke="#10b981" stroke-width="1" stroke-dasharray="2 1.5"/>
-                    </svg>
-                `;
+                qArc.innerHTML = `<svg viewBox="0 0 36 36" class="w-[36px] h-[36px] sm:w-[42px] sm:h-[42px]" fill="none">
+                    <path d="M 0 5 A 5 5 0 0 0 5 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 17 A 17 17 0 0 0 17 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 29 A 29 29 0 0 0 29 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                </svg>`;
                 orthoBox.appendChild(qArc);
 
                 card.appendChild(orthoBox);
@@ -3891,222 +3885,41 @@
             });
         }
 
-        function showExerciseSolution() {
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
-            const feedback = document.getElementById('ex-feedback');
-
-            if (exMode === 'build3d') {
-                userVoxels = puzzle.voxels.map(v => [...v]);
-                renderVoxelList3D(userVoxels, 0x3b82f6);
-            } else if (exMode === 'draw2d') {
-                userDrawnPL = targetGrids.pl.map(row => [...row]);
-                renderEditablePLGrid();
-            } else if (exMode === 'quiz') {
-                const correctIdx = currentQuizChoices.findIndex(c => c.isCorrect);
-                if (correctIdx !== -1) {
-                    selectedQuizOption = correctIdx;
-                    currentQuizChoices.forEach((_, j) => {
-                        const cEl = document.getElementById(`quiz-opt-${j}`);
-                        if (!cEl) return;
-                        cEl.className = j === correctIdx
-                            ? 'p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
-                            : 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-60 transition flex flex-col items-center gap-1.5 text-left';
-                    });
-                }
-            } else if (exMode === 'paint') {
-                paintedFacesMap.clear();
-                const occ = new Set(puzzle.voxels.map(([x, y, z]) => `${x},${y},${z}`));
-                puzzle.voxels.forEach(([x, y, z]) => {
-                    if (!occ.has(`${x},${y},${z + 1}`)) paintedFacesMap.set(`${x},${y},${z}:4`, 'pv');
-                    if (!occ.has(`${x},${y + 1},${z}`)) paintedFacesMap.set(`${x},${y},${z}:2`, 'po');
-                    if (!occ.has(`${x - 1},${y},${z}`)) paintedFacesMap.set(`${x},${y},${z}:1`, 'pl');
-                });
-                renderPaintableVoxels3D(puzzle.voxels);
-                updatePaintedGridsFromFaces();
-            } else if (exMode === 'shadow') {
-                userShadowGrids = {
-                    pv: targetGrids.pv.map(r => [...r]),
-                    po: targetGrids.po.map(r => [...r]),
-                    pl: targetGrids.pl.map(r => [...r])
-                };
-                updateShadowWallTilesVisuals();
-                refreshShadowGridsUI();
-            }
-
-            feedback.className = 'text-[11px] sm:text-xs font-bold text-amber-800';
-            feedback.textContent = 'Soluzione mostrata';
-        }
-
-        function checkExerciseAnswer() {
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
-            const feedback = document.getElementById('ex-feedback');
-            const solveKey = `${exMode}-${exIndex}`;
-
-            let isCorrect = false;
-            let earnedPoints = 10;
-            let extraNote = '';
-
-            if (exMode === 'build3d') {
-                if (userVoxels.length === 0) {
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-amber-700';
-                    feedback.textContent = 'Aggiungi prima un cubetto.';
-                    return;
-                }
-                const userGrids = computeOrthogonalGrids(userVoxels);
-                isCorrect =
-                    gridsEqual(userGrids.pv, targetGrids.pv) &&
-                    gridsEqual(userGrids.po, targetGrids.po) &&
-                    gridsEqual(userGrids.pl, targetGrids.pl);
-
-                if (!isCorrect) {
-                    const wrong = [];
-                    if (!gridsEqual(userGrids.pv, targetGrids.pv)) wrong.push('PV');
-                    if (!gridsEqual(userGrids.po, targetGrids.po)) wrong.push('PO');
-                    if (!gridsEqual(userGrids.pl, targetGrids.pl)) wrong.push('PL');
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-red-600';
-                    feedback.textContent = `Errato: controlla ${wrong.join(', ')}.`;
-                    return;
-                }
-
-                const minNeeded = getMinVoxelsForGrids(targetGrids);
-                const usedCount = userVoxels.length;
-                if (usedCount > minNeeded) {
-                    const excess = usedCount - minNeeded;
-                    earnedPoints = Math.max(4, 10 - excess * 2);
-                    extraNote = ` (minimo ${minNeeded} cubi)`;
-                } else {
-                    earnedPoints = 10;
-                }
-            } else if (exMode === 'draw2d') {
-                isCorrect = gridsEqual(userDrawnPL, targetGrids.pl);
-                if (!isCorrect) {
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-red-600';
-                    feedback.textContent = 'Errato: controlla PL.';
-                    return;
-                }
-            } else if (exMode === 'quiz') {
-                if (selectedQuizOption === null) {
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-amber-700';
-                    feedback.textContent = 'Seleziona una risposta.';
-                    return;
-                }
-                isCorrect = currentQuizChoices[selectedQuizOption].isCorrect;
-                if (!isCorrect) {
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-red-600';
-                    feedback.textContent = 'Risposta errata.';
-                    return;
-                }
-            } else if (exMode === 'paint') {
-                const pv = Array.from({ length: 3 }, () => [false, false, false]);
-                const po = Array.from({ length: 3 }, () => [false, false, false]);
-                const pl = Array.from({ length: 3 }, () => [false, false, false]);
-                paintedFacesMap.forEach((view, key) => {
-                    const [coordStr] = key.split(':');
-                    const [x, y, z] = coordStr.split(',').map(Number);
-                    if (view === 'pv') pv[2 - y][x] = true;
-                    if (view === 'po') po[z][x] = true;
-                    if (view === 'pl') pl[2 - y][z] = true;
-                });
-                isCorrect =
-                    gridsEqual(pv, targetGrids.pv) &&
-                    gridsEqual(po, targetGrids.po) &&
-                    gridsEqual(pl, targetGrids.pl);
-                if (!isCorrect) {
-                    const missing = [];
-                    if (!gridsEqual(pv, targetGrids.pv)) missing.push('PV');
-                    if (!gridsEqual(po, targetGrids.po)) missing.push('PO');
-                    if (!gridsEqual(pl, targetGrids.pl)) missing.push('PL');
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-red-600';
-                    feedback.textContent = `Mancano facce: ${missing.join(', ')}.`;
-                    return;
-                }
-            } else if (exMode === 'shadow') {
-                isCorrect =
-                    gridsEqual(userShadowGrids.pv, targetGrids.pv) &&
-                    gridsEqual(userShadowGrids.po, targetGrids.po) &&
-                    gridsEqual(userShadowGrids.pl, targetGrids.pl);
-                if (!isCorrect) {
-                    const wrong = [];
-                    if (!gridsEqual(userShadowGrids.pv, targetGrids.pv)) wrong.push('PV');
-                    if (!gridsEqual(userShadowGrids.po, targetGrids.po)) wrong.push('PO');
-                    if (!gridsEqual(userShadowGrids.pl, targetGrids.pl)) wrong.push('PL');
-                    feedback.className = 'text-[11px] sm:text-xs font-bold text-red-600';
-                    feedback.textContent = `Controlla: ${wrong.join(', ')}.`;
-                    return;
-                }
-            }
-
-            if (isCorrect) {
-                const prevBest = exBestScoreMap.get(solveKey) || 0;
-                const deltaPoints = Math.max(0, earnedPoints - prevBest);
-                if (deltaPoints > 0) {
-                    exScore += deltaPoints;
-                    exBestScoreMap.set(solveKey, earnedPoints);
-                    document.getElementById('ex-score').textContent = exScore;
-                    triggerScoreGlow(deltaPoints);
-                }
-                if (earnedPoints < 10) {
-                    feedback.className = 'text-[11px] sm:text-xs font-extrabold text-amber-700';
-                    feedback.textContent = `Corretto${extraNote}`;
-                } else {
-                    feedback.className = 'text-[11px] sm:text-xs font-extrabold text-emerald-700';
-                    feedback.textContent = 'Corretto';
-                }
-            }
-        }
-
-        function triggerScoreGlow(pointsAdded) {
-            const box = document.getElementById('ex-score-box');
-            const popup = document.getElementById('ex-score-popup');
-            if (!box || !popup) return;
-
-            box.classList.remove('score-glow-active');
-            popup.classList.remove('score-plus-popup');
-            void box.offsetWidth;
-
-            popup.textContent = `+${pointsAdded}`;
-            popup.classList.remove('hidden');
-            box.classList.add('score-glow-active');
-            popup.classList.add('score-plus-popup');
-
-            setTimeout(() => {
-                popup.classList.add('hidden');
-            }, 1150);
-        }
-
         function selectPaintBrush(brush) {
             activePaintBrush = brush;
-            const cfg = {
-                pv: { active: 'bg-red-600 text-white', idle: 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100' },
-                po: { active: 'bg-blue-600 text-white', idle: 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100' },
-                pl: { active: 'bg-emerald-600 text-white', idle: 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' }
+            const styles = {
+                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'],
+                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'],
+                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100']
             };
             ['pv', 'po', 'pl'].forEach(b => {
                 const btn = document.getElementById(`btn-brush-${b}`);
                 if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm transition ${
-                    activePaintBrush === b ? cfg[b].active : cfg[b].idle
-                }`;
+                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm transition ${b === brush ? styles[b][0] : styles[b][1]}`;
             });
         }
 
-        function renderPaintableVoxels3D(list) {
+        function buildPaintableSolid3D(voxelList) {
             while (exVoxelsGroup.children.length > 0) {
                 exVoxelsGroup.remove(exVoxelsGroup.children[0]);
             }
-            const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-            const brushHex = { pv: 0xef4444, po: 0x2563eb, pl: 0x10b981 };
 
-            list.forEach(([x, y, z]) => {
+            const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+            const brushHex = {
+                none: 0xe2e8f0,
+                pv: 0xef4444,
+                po: 0x2563eb,
+                pl: 0x10b981
+            };
+
+            voxelList.forEach(([x, y, z]) => {
                 const mats = [];
                 for (let f = 0; f < 6; f++) {
-                    const painted = paintedFacesMap.get(`${x},${y},${z}:${f}`);
-                    mats.push(new THREE.MeshLambertMaterial({
-                        color: painted ? brushHex[painted] : 0xe2e8f0
-                    }));
+                    const key = `${x},${y},${z},${f}`;
+                    const assigned = paintedFacesMap.get(key) || 'none';
+                    mats.push(new THREE.MeshLambertMaterial({ color: brushHex[assigned] }));
                 }
+
                 const mesh = new THREE.Mesh(boxGeo, mats);
                 mesh.position.set(x - 1, y + 0.5, z - 1);
                 mesh.userData.voxelCoord = [x, y, z];
@@ -4118,61 +3931,214 @@
         }
 
         function handlePaintFaceClick(x, y, z, faceIdx) {
-            const key = `${x},${y},${z}:${faceIdx}`;
-            if (paintedFacesMap.get(key) === activePaintBrush) {
+            const key = `${x},${y},${z},${faceIdx}`;
+            const current = paintedFacesMap.get(key);
+            if (current === activePaintBrush) {
                 paintedFacesMap.delete(key);
             } else {
                 paintedFacesMap.set(key, activePaintBrush);
             }
-            renderPaintableVoxels3D(EXERCISE_PUZZLES[exIndex].voxels);
-            updatePaintedGridsFromFaces();
+            buildPaintableSolid3D(EXERCISE_PUZZLES[exIndex].voxels);
         }
 
-        function updatePaintedGridsFromFaces() {
-            const pv = Array.from({ length: 3 }, () => [false, false, false]);
-            const po = Array.from({ length: 3 }, () => [false, false, false]);
-            const pl = Array.from({ length: 3 }, () => [false, false, false]);
-
-            paintedFacesMap.forEach((view, key) => {
-                const [coordStr] = key.split(':');
-                const [x, y, z] = coordStr.split(',').map(Number);
-                if (view === 'pv') pv[2 - y][x] = true;
-                if (view === 'po') po[z][x] = true;
-                if (view === 'pl') pl[2 - y][z] = true;
-            });
-
-            renderReadOnlyGrid('ex-grid-pv', pv, 'bg-red-600');
-            renderReadOnlyGrid('ex-grid-po', po, 'bg-blue-600');
-            renderReadOnlyGrid('ex-grid-pl', pl, 'bg-emerald-600');
+        function isFaceExposed(voxelList, x, y, z, faceIdx) {
+            const offsets = [
+                [1, 0, 0],
+                [-1, 0, 0],
+                [0, 1, 0],
+                [0, -1, 0],
+                [0, 0, 1],
+                [0, 0, -1]
+            ];
+            const [dx, dy, dz] = offsets[faceIdx];
+            const nx = x + dx;
+            const ny = y + dy;
+            const nz = z + dz;
+            return !voxelList.some(([vx, vy, vz]) => vx === nx && vy === ny && vz === nz);
         }
 
-        function renderReadOnlyGrid(containerId, grid, activeColorClass) {
-            const el = document.getElementById(containerId);
-            if (!el) return;
+        function getRequiredFaceView(faceIdx) {
+            if (faceIdx === 4) return 'pv';
+            if (faceIdx === 2) return 'po';
+            if (faceIdx === 1) return 'pl';
+            return 'none';
+        }
+
+        function renderInteractiveShadowGrid(elementId, grid, activeColorClass, emptyBorderClass, viewKey) {
+            const el = document.getElementById(elementId);
             el.innerHTML = '';
             for (let r = 0; r < 3; r++) {
                 for (let c = 0; c < 3; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border border-slate-300 ${
-                        grid[r][c] ? activeColorClass : 'bg-white'
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass} hover:bg-slate-100`
                     }`;
-                    el.appendChild(cell);
+                    btn.onclick = () => toggleShadowCell(viewKey, r, c);
+                    el.appendChild(btn);
                 }
             }
         }
 
-        function loadExercise(idx) {
-            exIndex = ((idx % EXERCISE_PUZZLES.length) + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
+        function renderAllShadowGrids() {
+            renderInteractiveShadowGrid('ex-grid-pv', userShadowGrids.pv, 'bg-red-600 border-red-800', 'border-red-300', 'pv');
+            renderInteractiveShadowGrid('ex-grid-po', userShadowGrids.po, 'bg-blue-600 border-blue-800', 'border-blue-300', 'po');
+            renderInteractiveShadowGrid('ex-grid-pl', userShadowGrids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300', 'pl');
+            renderShadowTiles3D();
+        }
+
+        function toggleShadowCell(view, r, c) {
+            userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
+            renderAllShadowGrids();
+        }
+
+        function renderShadowTiles3D() {
+            if (!exShadowTilesGroup) return;
+            while (exShadowTilesGroup.children.length > 0) {
+                exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+            }
+            if (exMode !== 'shadow') return;
+
+            const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
+            const activeColors = { pv: 0xdc2626, po: 0x2563eb, pl: 0x059669 };
+            const idleColors = { pv: 0xfecaca, po: 0xbfdbfe, pl: 0xa7f3d0 };
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pv[r][c];
+                    const isFocused = activeShadowTorch === 'pv';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pv : idleColors.pv,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.position.set(c - 1, (2 - r) + 0.5, -1.505);
+                    mesh.userData = { wallView: 'pv', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.po[r][c];
+                    const isFocused = activeShadowTorch === 'po';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.po : idleColors.po,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.x = -Math.PI / 2;
+                    mesh.position.set(c - 1, 0.012, r - 1);
+                    mesh.userData = { wallView: 'po', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pl[r][c];
+                    const isFocused = activeShadowTorch === 'pl';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pl : idleColors.pl,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.y = -Math.PI / 2;
+                    mesh.position.set(1.505, (2 - r) + 0.5, c - 1);
+                    mesh.userData = { wallView: 'pl', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+        }
+
+        function castShadowBeam(view) {
+            activeShadowTorch = view;
+
+            const styles = {
+                pv: ['bg-red-600 text-white shadow-sm', 'bg-red-50 text-red-700 border border-red-300 hover:bg-red-100'],
+                po: ['bg-blue-600 text-white shadow-sm', 'bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'],
+                pl: ['bg-emerald-600 text-white shadow-sm', 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100']
+            };
+            ['pv', 'po', 'pl'].forEach(v => {
+                const btn = document.getElementById(`btn-torch-${v}`);
+                if (!btn) return;
+                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm transition ${v === view ? styles[v][0] : styles[v][1]}`;
+            });
+
+            while (exBeamsGroup.children.length > 0) {
+                exBeamsGroup.remove(exBeamsGroup.children[0]);
+            }
+
             const puzzle = EXERCISE_PUZZLES[exIndex];
-            const targetGrids = computeOrthogonalGrids(puzzle.voxels);
+            const rayColor = view === 'pv' ? 0xef4444 : (view === 'po' ? 0x2563eb : 0x10b981);
+            const rayMat = new THREE.LineDashedMaterial({
+                color: rayColor,
+                dashSize: 0.16,
+                gapSize: 0.10,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            puzzle.voxels.forEach(([x, y, z]) => {
+                const wx = x - 1;
+                const wy = y + 0.5;
+                const wz = z - 1;
+                let pStart, pEnd;
+
+                if (view === 'pv') {
+                    pStart = new THREE.Vector3(wx, wy, 2.3);
+                    pEnd = new THREE.Vector3(wx, wy, -1.5);
+                } else if (view === 'po') {
+                    pStart = new THREE.Vector3(wx, 3.8, wz);
+                    pEnd = new THREE.Vector3(wx, 0.02, wz);
+                } else {
+                    pStart = new THREE.Vector3(-2.3, wy, wz);
+                    pEnd = new THREE.Vector3(1.5, wy, wz);
+                }
+
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
+                const line = new THREE.Line(lineGeo, rayMat);
+                line.computeLineDistances();
+                exBeamsGroup.add(line);
+
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.06, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                dot.position.copy(pStart);
+                exBeamsGroup.add(dot);
+            });
+
+            renderShadowTiles3D();
+        }
+
+        function loadExercise(idx) {
+            exIndex = (idx + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
+            const puzzle = EXERCISE_PUZZLES[exIndex];
+            const grids = computeOrthogonalGrids(puzzle.voxels);
 
             document.getElementById('ex-header-title').textContent = puzzle.name;
             document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${EXERCISE_PUZZLES.length}`;
-            const feedback = document.getElementById('ex-feedback');
-            feedback.className = 'text-[11px] sm:text-xs font-bold text-slate-600 truncate';
-            feedback.textContent = '';
 
-            clearShadowBeams();
+            const fb = document.getElementById('ex-feedback');
+            fb.textContent = '';
 
             const buildTools = document.getElementById('ex-build-tools');
             const viewsPanel = document.getElementById('ex-views-panel');
@@ -4181,230 +4147,275 @@
             const shadowPanel = document.getElementById('ex-shadow-panel');
             const plBadge = document.getElementById('ex-pl-badge');
 
-            [paintPanel, shadowPanel].forEach(el => {
-                el.classList.add('hidden');
-                el.classList.remove('flex');
-            });
+            clearShadowBeams();
 
-            if (exMode === 'build3d') {
+            buildTools.classList.add('hidden');
+            buildTools.classList.remove('flex');
+            paintPanel.classList.add('hidden');
+            paintPanel.classList.remove('flex');
+            shadowPanel.classList.add('hidden');
+            shadowPanel.classList.remove('flex');
+            quizPanel.classList.add('hidden');
+            quizPanel.classList.remove('flex');
+            viewsPanel.classList.remove('hidden');
+            plBadge.textContent = 'PL';
+
+            if (exMode === 'paint') {
+                paintPanel.classList.remove('hidden');
+                paintPanel.classList.add('flex');
+                paintedFacesMap.clear();
+                selectPaintBrush('pv');
+
+                buildPaintableSolid3D(puzzle.voxels);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+            } else if (exMode === 'build3d') {
                 buildTools.classList.remove('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
-                plBadge.textContent = 'PL';
+                buildTools.classList.add('flex');
 
                 userVoxels = [];
                 renderVoxelList3D([], 0x3b82f6);
-                renderReadOnlyGrid('ex-grid-pv', targetGrids.pv, 'bg-red-600');
-                renderReadOnlyGrid('ex-grid-po', targetGrids.po, 'bg-blue-600');
-                renderReadOnlyGrid('ex-grid-pl', targetGrids.pl, 'bg-emerald-600');
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
             } else if (exMode === 'draw2d') {
-                buildTools.classList.add('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
-                plBadge.textContent = 'PL ✏️';
+                plBadge.textContent = 'PL';
 
-                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
-                renderReadOnlyGrid('ex-grid-pv', targetGrids.pv, 'bg-red-600');
-                renderReadOnlyGrid('ex-grid-po', targetGrids.po, 'bg-blue-600');
+                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+
                 userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
                 renderEditablePLGrid();
             } else if (exMode === 'quiz') {
-                buildTools.classList.add('hidden');
                 viewsPanel.classList.add('hidden');
                 quizPanel.classList.remove('hidden');
                 quizPanel.classList.add('flex');
 
-                renderVoxelList3D(puzzle.voxels, 0x8b5cf6);
+                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
                 buildQuizOptions(exIndex);
-            } else if (exMode === 'paint') {
-                buildTools.classList.add('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
-                paintPanel.classList.remove('hidden');
-                paintPanel.classList.add('flex');
-                plBadge.textContent = 'PL';
-
-                paintedFacesMap.clear();
-                selectPaintBrush('pv');
-                renderPaintableVoxels3D(puzzle.voxels);
-                updatePaintedGridsFromFaces();
             } else if (exMode === 'shadow') {
-                buildTools.classList.add('hidden');
-                viewsPanel.classList.remove('hidden');
-                quizPanel.classList.add('hidden');
-                quizPanel.classList.remove('flex');
                 shadowPanel.classList.remove('hidden');
                 shadowPanel.classList.add('flex');
-                plBadge.textContent = 'PL';
 
                 userShadowGrids = {
                     pv: Array.from({ length: 3 }, () => [false, false, false]),
                     po: Array.from({ length: 3 }, () => [false, false, false]),
                     pl: Array.from({ length: 3 }, () => [false, false, false])
                 };
-                renderTranslucentVoxels3D(puzzle.voxels);
-                buildInteractiveShadowWalls();
+
+                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
+                renderAllShadowGrids();
                 castShadowBeam('pv');
-                refreshShadowGridsUI();
             }
         }
 
-        function renderTranslucentVoxels3D(list) {
-            while (exVoxelsGroup.children.length > 0) {
-                exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+        function renderStaticGrid(elementId, grid, activeColorClass, emptyBorderClass) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass}`
+                    }`;
+                    el.appendChild(cell);
+                }
             }
-            const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-            const glassMat = new THREE.MeshLambertMaterial({
-                color: 0x6366f1,
-                transparent: true,
-                opacity: 0.28,
-                depthWrite: false
-            });
-            list.forEach(([x, y, z]) => {
-                const mesh = new THREE.Mesh(boxGeo, glassMat);
-                mesh.position.set(x - 1, y + 0.5, z - 1);
-                mesh.userData.voxelCoord = [x, y, z];
-
-                const edges = new THREE.EdgesGeometry(boxGeo);
-                mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x312e81 })));
-                exVoxelsGroup.add(mesh);
-            });
         }
 
-        function buildInteractiveShadowWalls() {
-            while (exShadowTilesGroup.children.length > 0) {
-                exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
-            }
-            const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
-            ['pv', 'po', 'pl'].forEach(view => {
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        const mat = new THREE.MeshBasicMaterial({
-                            color: 0xffffff,
-                            transparent: true,
-                            opacity: 0.08,
-                            side: THREE.DoubleSide,
-                            depthWrite: false
-                        });
-                        const tile = new THREE.Mesh(tileGeo, mat);
-                        tile.renderOrder = 2;
-                        tile.userData = { wallView: view, row: r, col: c };
+        function awardExercisePoints(points) {
+            const key = `${exMode}-${exIndex}`;
+            const prevBest = exBestScoreMap.get(key) || 0;
+            if (points <= prevBest) return;
 
-                        if (view === 'pv') {
-                            tile.position.set(c - 1, (2 - r) + 0.5, -1.495);
-                        } else if (view === 'po') {
-                            tile.rotation.x = -Math.PI / 2;
-                            tile.position.set(c - 1, 0.02, r - 1);
-                        } else if (view === 'pl') {
-                            tile.rotation.y = -Math.PI / 2;
-                            tile.position.set(1.495, (2 - r) + 0.5, c - 1);
+            const delta = points - prevBest;
+            exBestScoreMap.set(key, points);
+            exScore += delta;
+
+            const scoreEl = document.getElementById('ex-score');
+            const scoreBox = document.getElementById('ex-score-box');
+            const popupEl = document.getElementById('ex-score-popup');
+
+            scoreEl.textContent = exScore;
+
+            if (scoreBox) {
+                scoreBox.classList.remove('score-glow-active');
+                void scoreBox.offsetWidth;
+                scoreBox.classList.add('score-glow-active');
+            }
+
+            if (popupEl) {
+                popupEl.textContent = `+${delta}`;
+                popupEl.classList.remove('hidden', 'score-plus-popup');
+                void popupEl.offsetWidth;
+                popupEl.classList.add('score-plus-popup');
+            }
+        }
+
+        function checkExerciseAnswer() {
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+            if (exMode === 'paint') {
+                let wrong = 0;
+                let missing = 0;
+
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const expected = getRequiredFaceView(f);
+                        const actual = paintedFacesMap.get(`${x},${y},${z},${f}`) || 'none';
+
+                        if (expected === 'none' && actual !== 'none') {
+                            wrong++;
+                        } else if (expected !== 'none' && actual === 'none') {
+                            missing++;
+                        } else if (expected !== 'none' && actual !== expected) {
+                            wrong++;
                         }
-                        exShadowTilesGroup.add(tile);
                     }
-                }
-            });
-            updateShadowWallTilesVisuals();
-        }
+                });
 
-        function updateShadowWallTilesVisuals() {
-            const viewColors = { pv: 0xef4444, po: 0x2563eb, pl: 0x10b981 };
-            exShadowTilesGroup.children.forEach(tile => {
-                const { wallView, row, col } = tile.userData;
-                const isStamped = userShadowGrids[wallView][row][col];
-                const isActiveWall = wallView === activeShadowTorch;
-                if (isStamped) {
-                    tile.material.color.setHex(viewColors[wallView]);
-                    tile.material.opacity = isActiveWall ? 0.78 : 0.45;
+                if (wrong === 0 && missing === 0) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
                 } else {
-                    tile.material.color.setHex(isActiveWall ? viewColors[wallView] : 0xffffff);
-                    tile.material.opacity = isActiveWall ? 0.14 : 0.02;
+                    fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                 }
-            });
-        }
+            } else if (exMode === 'build3d') {
+                if (userVoxels.length === 0) {
+                    fb.textContent = 'Inserisci i cubi';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                    return;
+                }
+                const userGrids = computeOrthogonalGrids(userVoxels);
+                const okPV = gridsEqual(userGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userGrids.pl, targetGrids.pl);
 
-        function toggleShadowCell(view, r, c) {
-            userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
-            updateShadowWallTilesVisuals();
-            refreshShadowGridsUI();
-        }
+                if (okPV && okPO && okPL) {
+                    const minNeeded = getMinVoxelsForGrids(targetGrids);
+                    const userCount = userVoxels.length;
+                    const isOptimal = userCount <= minNeeded;
+                    const pointsEarned = isOptimal ? 10 : 5;
 
-        function refreshShadowGridsUI() {
-            const colorMap = { pv: 'bg-red-600', po: 'bg-blue-600', pl: 'bg-emerald-600' };
-            ['pv', 'po', 'pl'].forEach(v => {
-                const el = document.getElementById(`ex-grid-${v}`);
-                el.innerHTML = '';
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border border-slate-300 transition cursor-pointer ${
-                            userShadowGrids[v][r][c] ? colorMap[v] : 'bg-white hover:bg-slate-100'
-                        }`;
-                        btn.onclick = () => {
-                            castShadowBeam(v);
-                            toggleShadowCell(v, r, c);
-                        };
-                        el.appendChild(btn);
+                    awardExercisePoints(pointsEarned);
+
+                    if (isOptimal) {
+                        fb.textContent = `Esatto! (+${pointsEarned} pt)`;
+                        fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                    } else {
+                        fb.textContent = `Ok (+${pointsEarned} pt, min ${minNeeded} cubi)`;
+                        fb.className = 'text-xs sm:text-sm font-extrabold text-amber-700';
                     }
+                } else {
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
                 }
-            });
-        }
+            } else if (exMode === 'draw2d') {
+                if (gridsEqual(userDrawnPL, targetGrids.pl)) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                } else {
+                    fb.textContent = 'PL errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'quiz') {
+                if (selectedQuizOption === null) {
+                    fb.textContent = 'Scegli un’opzione';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                    return;
+                }
+                if (currentQuizChoices[selectedQuizOption].isCorrect) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                } else {
+                    fb.textContent = 'Errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'shadow') {
+                const okPV = gridsEqual(userShadowGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userShadowGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userShadowGrids.pl, targetGrids.pl);
 
-        function updateTorchButtonsUI() {
-            const cfg = {
-                pv: { lit: 'bg-red-600 text-white border-red-700', off: 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100' },
-                po: { lit: 'bg-blue-600 text-white border-blue-700', off: 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100' },
-                pl: { lit: 'bg-emerald-600 text-white border-emerald-700', off: 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' }
-            };
-            ['pv', 'po', 'pl'].forEach(v => {
-                const btn = document.getElementById(`btn-torch-${v}`);
-                if (!btn) return;
-                btn.className = `flex-1 py-1.5 px-3 rounded-md font-mono-tech font-bold text-xs sm:text-sm border transition ${
-                    activeShadowTorch === v ? cfg[v].lit : cfg[v].off
-                }`;
-            });
-        }
-
-        function castShadowBeam(view) {
-            activeShadowTorch = view;
-            updateTorchButtonsUI();
-            updateShadowWallTilesVisuals();
-
-            while (exBeamsGroup.children.length > 0) {
-                exBeamsGroup.remove(exBeamsGroup.children[0]);
+                if (okPV && okPO && okPL) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-extrabold text-emerald-700';
+                } else {
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
             }
+        }
 
-            const puzzle = EXERCISE_PUZZLES[exIndex];
-            const beamColors = { pv: 0xef4444, po: 0x2563eb, pl: 0x10b981 };
-            const colorHex = beamColors[view];
-            const lineMat = new THREE.LineDashedMaterial({
-                color: colorHex,
-                dashSize: 0.14,
-                gapSize: 0.08,
-                transparent: true,
-                opacity: 0.85
-            });
+        function showExerciseSolution() {
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
 
-            puzzle.voxels.forEach(([x, y, z]) => {
-                const start = view === 'pv'
-                    ? new THREE.Vector3(x - 1, y + 0.5, 2.2)
-                    : view === 'po'
-                        ? new THREE.Vector3(x - 1, 3.4, z - 1)
-                        : new THREE.Vector3(-2.2, y + 0.5, z - 1);
-                const end = view === 'pv'
-                    ? new THREE.Vector3(x - 1, y + 0.5, -1.49)
-                    : view === 'po'
-                        ? new THREE.Vector3(x - 1, 0.02, z - 1)
-                        : new THREE.Vector3(1.49, y + 0.5, z - 1);
-
-                const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
-                const line = new THREE.Line(geo, lineMat);
-                line.computeLineDistances();
-                exBeamsGroup.add(line);
-            });
+            if (exMode === 'paint') {
+                paintedFacesMap.clear();
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const req = getRequiredFaceView(f);
+                        if (req !== 'none') {
+                            paintedFacesMap.set(`${x},${y},${z},${f}`, req);
+                        }
+                    }
+                });
+                buildPaintableSolid3D(targetPuzzle.voxels);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'build3d') {
+                userVoxels = targetPuzzle.voxels.map(v => [...v]);
+                renderVoxelList3D(userVoxels, 0x10b981);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'draw2d') {
+                userDrawnPL = targetGrids.pl.map(row => [...row]);
+                renderEditablePLGrid();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'quiz') {
+                const rightIdx = currentQuizChoices.findIndex(c => c.isCorrect);
+                selectedQuizOption = rightIdx;
+                currentQuizChoices.forEach((_, j) => {
+                    const cEl = document.getElementById(`quiz-opt-${j}`);
+                    cEl.className = j === rightIdx
+                        ? 'p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
+                        : 'p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 opacity-60 transition flex flex-col items-center gap-1.5 text-left';
+                });
+                fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'shadow') {
+                userShadowGrids = {
+                    pv: targetGrids.pv.map(r => [...r]),
+                    po: targetGrids.po.map(r => [...r]),
+                    pl: targetGrids.pl.map(r => [...r])
+                };
+                renderAllShadowGrids();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            }
         }
 
         function nextExercise() {
@@ -4415,10 +4426,10 @@
             loadExercise(exIndex - 1);
         }
 
-        window.onload = function () {
+        window.addEventListener('DOMContentLoaded', () => {
             initScene();
             animate();
-        };
+        });
     </script>
 </body>
 </html>
