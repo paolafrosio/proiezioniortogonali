@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charse="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proiezioni Ortogonali: Dal 3D al Foglio</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpolygon points='32,34 10,42 10,16 32,8' fill='%23ef4444' opacity='0.88'/%3E%3Cpolygon points='32,34 54,42 54,16 32,8' fill='%2310b981' opacity='0.88'/%3E%3Cpolygon points='32,34 10,42 32,50 54,42' fill='%233b82f6' opacity='0.92'/%3E%3Cpolyline points='10,42 32,34 54,42' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='8' x2='32' y2='34' stroke='%23fde047' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -2642,7 +2642,7 @@
             exScene.add(new THREE.AmbientLight(0xffffff, 0.78));
             const exDir1 = new THREE.DirectionalLight(0xffffff, 0.65);
             exDir1.position.set(5, 10, 7);
-            scene.add(exDir1);
+            exScene.add(exDir1);
 
             const exDir2 = new THREE.DirectionalLight(0xe0f2fe, 0.3);
             exDir2.position.set(-5, 4, -5);
@@ -3054,22 +3054,19 @@
             return best;
         }
 
-        function renderVoxelList3D(list, colorHex = 0x3b82f6) {
+        function renderVoxelList3D(list, colorHex = 0xcbd5e1) {
             while (exVoxelsGroup.children.length > 0) {
                 exVoxelsGroup.remove(exVoxelsGroup.children[0]);
             }
 
             const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-            // Nel primo esercizio (Es. 1, singolo cubo), colora di rosso la faccia frontale (PV),
-            // di blu la faccia superiore (PO) e di verde la faccia laterale sinistra (PL)
-            const faceMaterials = exIndex === 0 ? [
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }), // +X (destra)
-                new THREE.MeshLambertMaterial({ color: 0x10b981 }), // -X (sinistra -> PL verde)
-                new THREE.MeshLambertMaterial({ color: 0x2563eb }), // +Y (alto -> PO blu)
-                new THREE.MeshLambertMaterial({ color: 0xcbd5e1 }), // -Y (basso)
-                new THREE.MeshLambertMaterial({ color: 0xef4444 }), // +Z (fronte -> PV rosso)
-                new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })  // -Z (retro)
-            ] : new THREE.MeshLambertMaterial({ color: colorHex });
+            const isShadowMode = exMode === 'shadow';
+            const faceMaterials = new THREE.MeshLambertMaterial({
+                color: colorHex,
+                transparent: isShadowMode,
+                opacity: isShadowMode ? 0.42 : 1.0,
+                depthWrite: !isShadowMode
+            });
 
             list.forEach(([x, y, z]) => {
                 const mesh = new THREE.Mesh(boxGeo, faceMaterials);
@@ -3087,18 +3084,18 @@
             const exists = userVoxels.some(([vx, vy, vz]) => vx === x && vy === y && vz === z);
             if (!exists) {
                 userVoxels.push([x, y, z]);
-                renderVoxelList3D(userVoxels, 0x3b82f6);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
             }
         }
 
         function removeUserVoxel(x, y, z) {
             userVoxels = userVoxels.filter(([vx, vy, vz]) => !(vx === x && vy === y && vz === z));
-            renderVoxelList3D(userVoxels, 0x3b82f6);
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
         }
 
         function clearUserVoxels() {
             userVoxels = [];
-            renderVoxelList3D(userVoxels, 0x3b82f6);
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
         }
 
         function setExerciseMode(mode) {
@@ -3264,7 +3261,7 @@
 
             const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
             const brushHex = {
-                none: 0xe2e8f0,
+                none: 0xcbd5e1,
                 pv: 0xef4444,
                 po: 0x2563eb,
                 pl: 0x10b981
@@ -3528,14 +3525,14 @@
                 buildTools.classList.add('flex');
 
                 userVoxels = [];
-                renderVoxelList3D([], 0x3b82f6);
+                renderVoxelList3D([], 0xcbd5e1);
                 renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
                 renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
                 renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
             } else if (exMode === 'draw2d') {
                 plBadge.textContent = 'PL';
 
-                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
                 renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
 
@@ -3546,7 +3543,7 @@
                 quizPanel.classList.remove('hidden');
                 quizPanel.classList.add('flex');
 
-                renderVoxelList3D(puzzle.voxels, 0x3b82f6);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 buildQuizOptions(exIndex);
             } else if (exMode === 'shadow') {
                 shadowPanel.classList.remove('hidden');
@@ -3558,7 +3555,7 @@
                     pl: Array.from({ length: 3 }, () => [false, false, false])
                 };
 
-                renderVoxelList3D(puzzle.voxels, 0xf59e0b);
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
                 renderAllShadowGrids();
                 castShadowBeam('pv');
             }
@@ -3740,7 +3737,7 @@
                 fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
             } else if (exMode === 'build3d') {
                 userVoxels = targetPuzzle.voxels.map(v => [...v]);
-                renderVoxelList3D(userVoxels, 0x10b981);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
                 fb.textContent = 'Soluzione mostrata';
                 fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
             } else if (exMode === 'draw2d') {
