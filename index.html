@@ -215,36 +215,7 @@
                         <button onclick="setCameraView('po')" id="cam-po" class="cam-btn cam-po">PO</button>
                         <button onclick="setCameraView('pl')" id="cam-pl" class="cam-btn cam-pl">PL</button>
                         <button onclick="setCameraView('sheet')" id="cam-sheet" class="cam-btn cam-sheet">Foglio 2D</button>
-                        <button onclick="toggleHowToDraw()" id="btn-how-to-draw"
-                            class="hidden ml-1 px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-600 font-semibold text-xs transition cursor-pointer">
-                            Come si disegna
-                        </button>
                     </div>
-                </div>
-
-                <!-- BARRA COSTRUZIONE PASSO PASSO (SOLO SOLIDI) -->
-                <div id="how-to-draw-bar" class="hidden bg-amber-50 border-b border-amber-300 px-3.5 py-2.5 flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span id="htd-step-badge" class="px-2 py-0.5 bg-amber-900 text-white font-mono-tech text-[11px] font-bold">Passo 1/6</span>
-                            <span id="htd-step-title" class="font-serif-title font-bold text-sm text-amber-950">Squadratura e assi</span>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="prevDrawStep()" id="btn-htd-prev"
-                                class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-950 border border-amber-500 font-mono-tech text-xs font-bold transition disabled:opacity-40 cursor-pointer">
-                                ← Indietro
-                            </button>
-                            <button onclick="nextDrawStep()" id="btn-htd-next"
-                                class="px-2.5 py-1 bg-amber-900 hover:bg-amber-800 text-white border border-amber-900 font-mono-tech text-xs font-bold transition disabled:opacity-40 cursor-pointer">
-                                Avanti →
-                            </button>
-                            <button onclick="closeHowToDraw()" title="Chiudi guida"
-                                class="ml-1 px-2 py-1 bg-transparent hover:bg-amber-200/70 text-amber-900 font-mono-tech text-xs font-bold transition cursor-pointer">
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                    <p id="htd-step-desc" class="text-xs sm:text-sm text-amber-950/90 leading-snug"></p>
                 </div>
 
                 <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-[#efede6]">
