@@ -48,8 +48,17 @@
                         <span class="menu-arrow text-lg">→</span>
                     </button>
 
-                    <button onclick="openAppSection('exercises')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                    <button onclick="openAppSection('groups')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
                         <span class="font-serif-title italic text-slate-500 w-7">03</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Gruppi di solidi</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Composizioni, sovrapposizioni e spigoli nascosti</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
+                    </button>
+
+                    <button onclick="openAppSection('exercises')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">04</span>
                         <span class="flex-1">
                             <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Esercizi</span>
                             <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Colora, costruisci, disegna, quiz, ombra</span>
@@ -147,6 +156,7 @@
                     <button onclick="showHomeScreen()" class="nav-tab nav-tab-home">Home</button>
                     <button onclick="switchSection('objects')" id="tab-section-objects" class="nav-tab is-active">Oggetti</button>
                     <button onclick="switchSection('solids')" id="tab-section-solids" class="nav-tab">Solidi</button>
+                    <button onclick="switchSection('groups')" id="tab-section-groups" class="nav-tab">Gruppi</button>
                     <button onclick="switchSection('exercises')" id="tab-section-exercises" class="nav-tab">Esercizi</button>
                     <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" class="hidden md:inline-block nav-tab">Telefono</button>
                 </div>
@@ -172,6 +182,13 @@
                 <button onclick="selectObject('cone')" id="btn-obj-cone" class="sel-tab">Cono</button>
                 <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism" class="sel-tab">Prisma pentagonale</button>
                 <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism" class="sel-tab">Prisma esagonale</button>
+            </div>
+
+            <div id="selector-groups" class="hidden items-center gap-0.5">
+                <button onclick="selectObject('grp_prism_pyramid')" id="btn-obj-grp_prism_pyramid" class="sel-tab">Prisma + Piramide</button>
+                <button onclick="selectObject('grp_box_cylinder')" id="btn-obj-grp_box_cylinder" class="sel-tab">Parallelepipedo + Cilindro</button>
+                <button onclick="selectObject('grp_cube_cone')" id="btn-obj-grp_cube_cone" class="sel-tab">Cubo + Cono</button>
+                <button onclick="selectObject('grp_two_prisms')" id="btn-obj-grp_two_prisms" class="sel-tab">Prismi sovrapposti</button>
             </div>
 
             <div id="selector-exercises" class="hidden items-center gap-0.5">
