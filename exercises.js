@@ -16,7 +16,7 @@ const EXERCISE_PUZZLES = [
 
 let exInitialized = false;
 let exScene, exCamera, exPerspCamera, exOrthoCamera, exRenderer, exControls;
-let exVoxelsGroup, exBaseGroup, exGuidesGroup, exBeamsGroup;
+let exVoxelsGroup, exBaseGroup, exGuidesGroup;
 let exRaycaster, exMouse;
 
 let exMode = 'paint';
@@ -32,14 +32,6 @@ let currentQuizChoices = [];
 
 let activePaintBrush = 'pv';
 let paintedFacesMap = new Map();
-
-let activeShadowTorch = 'pv';
-let userShadowGrids = {
-    pv: Array.from({ length: 3 }, () => [false, false, false]),
-    po: Array.from({ length: 3 }, () => [false, false, false]),
-    pl: Array.from({ length: 3 }, () => [false, false, false])
-};
-let exShadowTilesGroup;
 
 function initExerciseEngine() {
     if (exInitialized) {
@@ -99,12 +91,6 @@ function initExerciseEngine() {
 
     exVoxelsGroup = new THREE.Group();
     exScene.add(exVoxelsGroup);
-
-    exBeamsGroup = new THREE.Group();
-    exScene.add(exBeamsGroup);
-
-    exShadowTilesGroup = new THREE.Group();
-    exScene.add(exShadowTilesGroup);
 
     const poWall = new THREE.Mesh(
         new THREE.PlaneGeometry(3, 3),
@@ -229,16 +215,6 @@ function initExerciseEngine() {
                 const [vx, vy, vz] = hit.object.userData.voxelCoord;
                 const faceIdx = hit.face.materialIndex;
                 handlePaintFaceClick(vx, vy, vz, faceIdx);
-            }
-            return;
-        }
-
-        if (exMode === 'shadow' && e.button === 0) {
-            const wallHits = exRaycaster.intersectObjects(exShadowTilesGroup.children, false);
-            const matchingHit = wallHits.find(h => h.object.userData.wallView === activeShadowTorch);
-            if (matchingHit) {
-                const { wallView, row, col } = matchingHit.object.userData;
-                toggleShadowCell(wallView, row, col);
             }
             return;
         }
@@ -503,13 +479,7 @@ function renderVoxelList3D(list, colorHex = 0xcbd5e1) {
     }
 
     const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-    const isShadowMode = exMode === 'shadow';
-    const faceMaterials = new THREE.MeshLambertMaterial({
-        color: colorHex,
-        transparent: isShadowMode,
-        opacity: isShadowMode ? 0.42 : 1.0,
-        depthWrite: !isShadowMode
-    });
+    const faceMaterials = new THREE.MeshLambertMaterial({ color: colorHex });
 
     list.forEach(([x, y, z]) => {
         const mesh = new THREE.Mesh(boxGeo, faceMaterials);
@@ -543,26 +513,13 @@ function clearUserVoxels() {
 
 function setExerciseMode(mode) {
     exMode = mode;
-    ['paint', 'build3d', 'draw2d', 'quiz', 'shadow'].forEach(m => {
+    ['paint', 'build3d', 'draw2d', 'quiz'].forEach(m => {
         const btn = document.getElementById(`btn-ex-mode-${m}`);
         if (!btn) return;
         btn.className = (m === mode) ? 'sel-tab is-active' : 'sel-tab';
     });
 
     loadExercise(exIndex);
-}
-
-function clearShadowBeams() {
-    if (exBeamsGroup) {
-        while (exBeamsGroup.children.length > 0) {
-            exBeamsGroup.remove(exBeamsGroup.children[0]);
-        }
-    }
-    if (exShadowTilesGroup) {
-        while (exShadowTilesGroup.children.length > 0) {
-            exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
-        }
-    }
 }
 
 function renderEditablePLGrid() {
@@ -762,166 +719,6 @@ function getRequiredFaceView(faceIdx) {
     return 'none';
 }
 
-function renderInteractiveShadowGrid(elementId, grid, activeColorClass, emptyBorderClass, viewKey) {
-    const el = document.getElementById(elementId);
-    el.innerHTML = '';
-    for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
-                grid[r][c]
-                    ? `${activeColorClass} shadow-inner`
-                    : `bg-white ${emptyBorderClass} hover:bg-slate-100`
-            }`;
-            btn.onclick = () => toggleShadowCell(viewKey, r, c);
-            el.appendChild(btn);
-        }
-    }
-}
-
-function renderAllShadowGrids() {
-    renderInteractiveShadowGrid('ex-grid-pv', userShadowGrids.pv, 'bg-red-600 border-red-800', 'border-red-300', 'pv');
-    renderInteractiveShadowGrid('ex-grid-po', userShadowGrids.po, 'bg-blue-600 border-blue-800', 'border-blue-300', 'po');
-    renderInteractiveShadowGrid('ex-grid-pl', userShadowGrids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300', 'pl');
-    renderShadowTiles3D();
-}
-
-function toggleShadowCell(view, r, c) {
-    userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
-    renderAllShadowGrids();
-}
-
-function renderShadowTiles3D() {
-    if (!exShadowTilesGroup) return;
-    while (exShadowTilesGroup.children.length > 0) {
-        exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
-    }
-    if (exMode !== 'shadow') return;
-
-    const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
-    const activeColors = { pv: 0xdc2626, po: 0x2563eb, pl: 0x059669 };
-    const idleColors = { pv: 0xfecaca, po: 0xbfdbfe, pl: 0xa7f3d0 };
-
-    for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-            const isActive = userShadowGrids.pv[r][c];
-            const isFocused = activeShadowTorch === 'pv';
-            const mesh = new THREE.Mesh(
-                tileGeo,
-                new THREE.MeshBasicMaterial({
-                    color: isActive ? activeColors.pv : idleColors.pv,
-                    transparent: true,
-                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                })
-            );
-            mesh.position.set(c - 1, (2 - r) + 0.5, -1.505);
-            mesh.userData = { wallView: 'pv', row: r, col: c };
-            exShadowTilesGroup.add(mesh);
-        }
-    }
-
-    for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-            const isActive = userShadowGrids.po[r][c];
-            const isFocused = activeShadowTorch === 'po';
-            const mesh = new THREE.Mesh(
-                tileGeo,
-                new THREE.MeshBasicMaterial({
-                    color: isActive ? activeColors.po : idleColors.po,
-                    transparent: true,
-                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                })
-            );
-            mesh.rotation.x = -Math.PI / 2;
-            mesh.position.set(c - 1, 0.012, r - 1);
-            mesh.userData = { wallView: 'po', row: r, col: c };
-            exShadowTilesGroup.add(mesh);
-        }
-    }
-
-    for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-            const isActive = userShadowGrids.pl[r][c];
-            const isFocused = activeShadowTorch === 'pl';
-            const mesh = new THREE.Mesh(
-                tileGeo,
-                new THREE.MeshBasicMaterial({
-                    color: isActive ? activeColors.pl : idleColors.pl,
-                    transparent: true,
-                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                })
-            );
-            mesh.rotation.y = -Math.PI / 2;
-            mesh.position.set(1.505, (2 - r) + 0.5, c - 1);
-            mesh.userData = { wallView: 'pl', row: r, col: c };
-            exShadowTilesGroup.add(mesh);
-        }
-    }
-}
-
-function castShadowBeam(view) {
-    activeShadowTorch = view;
-
-    ['pv', 'po', 'pl'].forEach(v => {
-        const btn = document.getElementById(`btn-torch-${v}`);
-        if (!btn) return;
-        btn.className = `brush-btn brush-${v} font-mono-tech${v === view ? ' is-active' : ''}`;
-    });
-
-    while (exBeamsGroup.children.length > 0) {
-        exBeamsGroup.remove(exBeamsGroup.children[0]);
-    }
-
-    const puzzle = EXERCISE_PUZZLES[exIndex];
-    const rayColor = view === 'pv' ? 0xef4444 : (view === 'po' ? 0x2563eb : 0x10b981);
-    const rayMat = new THREE.LineDashedMaterial({
-        color: rayColor,
-        dashSize: 0.16,
-        gapSize: 0.10,
-        transparent: true,
-        opacity: 0.85
-    });
-
-    puzzle.voxels.forEach(([x, y, z]) => {
-        const wx = x - 1;
-        const wy = y + 0.5;
-        const wz = z - 1;
-        let pStart, pEnd;
-
-        if (view === 'pv') {
-            pStart = new THREE.Vector3(wx, wy, 2.3);
-            pEnd = new THREE.Vector3(wx, wy, -1.5);
-        } else if (view === 'po') {
-            pStart = new THREE.Vector3(wx, 3.8, wz);
-            pEnd = new THREE.Vector3(wx, 0.02, wz);
-        } else {
-            pStart = new THREE.Vector3(-2.3, wy, wz);
-            pEnd = new THREE.Vector3(1.5, wy, wz);
-        }
-
-        const lineGeo = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
-        const line = new THREE.Line(lineGeo, rayMat);
-        line.computeLineDistances();
-        exBeamsGroup.add(line);
-
-        const dot = new THREE.Mesh(
-            new THREE.SphereGeometry(0.06, 10, 10),
-            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        dot.position.copy(pStart);
-        exBeamsGroup.add(dot);
-    });
-
-    renderShadowTiles3D();
-}
-
 function loadExercise(idx) {
     exIndex = (idx + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
     const puzzle = EXERCISE_PUZZLES[exIndex];
@@ -937,17 +734,12 @@ function loadExercise(idx) {
     const viewsPanel = document.getElementById('ex-views-panel');
     const quizPanel = document.getElementById('ex-quiz-panel');
     const paintPanel = document.getElementById('ex-paint-panel');
-    const shadowPanel = document.getElementById('ex-shadow-panel');
     const plBadge = document.getElementById('ex-pl-badge');
-
-    clearShadowBeams();
 
     buildTools.classList.add('hidden');
     buildTools.classList.remove('flex');
     paintPanel.classList.add('hidden');
     paintPanel.classList.remove('flex');
-    shadowPanel.classList.add('hidden');
-    shadowPanel.classList.remove('flex');
     quizPanel.classList.add('hidden');
     quizPanel.classList.remove('flex');
     viewsPanel.classList.remove('hidden');
@@ -988,19 +780,6 @@ function loadExercise(idx) {
 
         renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
         buildQuizOptions(exIndex);
-    } else if (exMode === 'shadow') {
-        shadowPanel.classList.remove('hidden');
-        shadowPanel.classList.add('flex');
-
-        userShadowGrids = {
-            pv: Array.from({ length: 3 }, () => [false, false, false]),
-            po: Array.from({ length: 3 }, () => [false, false, false]),
-            pl: Array.from({ length: 3 }, () => [false, false, false])
-        };
-
-        renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
-        renderAllShadowGrids();
-        castShadowBeam('pv');
     }
 }
 
@@ -1139,23 +918,6 @@ function checkExerciseAnswer() {
             fb.textContent = 'Errato';
             fb.className = 'text-xs sm:text-sm font-bold text-red-700';
         }
-    } else if (exMode === 'shadow') {
-        const okPV = gridsEqual(userShadowGrids.pv, targetGrids.pv);
-        const okPO = gridsEqual(userShadowGrids.po, targetGrids.po);
-        const okPL = gridsEqual(userShadowGrids.pl, targetGrids.pl);
-
-        if (okPV && okPO && okPL) {
-            awardExercisePoints(10);
-            fb.textContent = 'Esatto! (+10 pt)';
-            fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
-        } else {
-            const errs = [];
-            if (!okPV) errs.push('PV');
-            if (!okPO) errs.push('PO');
-            if (!okPL) errs.push('PL');
-            fb.textContent = `Errato: ${errs.join(', ')}`;
-            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
-        }
     }
 }
 
@@ -1198,15 +960,6 @@ function showExerciseSolution() {
                 : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] opacity-60 transition flex flex-col items-center gap-1.5 text-left';
         });
         fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
-        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
-    } else if (exMode === 'shadow') {
-        userShadowGrids = {
-            pv: targetGrids.pv.map(r => [...r]),
-            po: targetGrids.po.map(r => [...r]),
-            pl: targetGrids.pl.map(r => [...r])
-        };
-        renderAllShadowGrids();
-        fb.textContent = 'Soluzione mostrata';
         fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
     }
 }
