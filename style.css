@@ -1,0 +1,232 @@
+body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background-color: #f6f5f0;
+    color: #1a1a1a;
+}
+.font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+}
+.font-serif-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+}
+
+/* ---------- Home: carta millimetrata e menu ---------- */
+.paper-grid {
+    background-color: #f6f5f0;
+    background-image:
+        linear-gradient(rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+        linear-gradient(rgba(70, 90, 120, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(70, 90, 120, 0.06) 1px, transparent 1px);
+    background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+}
+.menu-row {
+    border-bottom: 1px solid rgba(26, 26, 26, 0.35);
+    transition: background-color 0.15s ease, padding-left 0.15s ease;
+}
+.menu-row:hover {
+    background-color: rgba(26, 26, 26, 0.045);
+    padding-left: 10px;
+}
+.menu-row .menu-arrow {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.menu-row:hover .menu-arrow {
+    opacity: 1;
+}
+
+/* ---------- Tab di navigazione e selettori ---------- */
+.nav-tab {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease;
+}
+.nav-tab:hover { color: #1a1a1a; }
+.nav-tab.is-active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+.nav-tab-home {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    border-bottom-color: #1a1a1a;
+}
+.nav-tab-home:hover {
+    background-color: #334155;
+    color: #ffffff;
+}
+.sel-tab {
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    border-bottom: 1.5px solid transparent;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.sel-tab:hover { color: #1a1a1a; }
+.sel-tab.is-active { color: #1a1a1a; font-weight: 700; border-bottom-color: #1a1a1a; }
+
+/* ---------- Pulsanti vista (3D, PV, PO, PL...) ---------- */
+.cam-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 2px solid transparent;
+}
+.cam-btn.is-active { border-bottom-color: currentColor; }
+.cam-pv { color: #b3261e; }
+.cam-po { color: #1f4e8c; }
+.cam-pl { color: #2e7d4f; }
+.cam-sheet { color: #92600a; }
+
+/* ---------- Pennelli e torce ---------- */
+.brush-btn {
+    --c: #475569;
+    flex: 1;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--c);
+    border: 1px solid var(--c);
+    background: transparent;
+}
+.brush-btn.is-active { background: var(--c); color: #ffffff; }
+.brush-pv { --c: #b3261e; }
+.brush-po { --c: #1f4e8c; }
+.brush-pl { --c: #2e7d4f; }
+
+/* ---------- Scheda laterale ---------- */
+.view-note { border-left: 2px solid; padding: 2px 0 2px 10px; }
+.view-note.pv { border-color: #b3261e; }
+.view-note.po { border-color: #1f4e8c; }
+.view-note.pl { border-color: #2e7d4f; }
+
+.state-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f6f5f0;
+    border: 1px solid #1a1a1a;
+    color: #1a1a1a;
+    pointer-events: none;
+}
+
+/* Slider apertura piani */
+input[type="range"].monge-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: #cbd0d6;
+    border-radius: 999px;
+    outline: none;
+}
+input[type="range"].monge-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 3px solid #f6f5f0;
+    cursor: pointer;
+}
+#canvas-3d-wrapper canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Modalità Anteprima Telefono (390px) */
+body.mobile-preview-mode {
+    background-color: #1e293b;
+    padding: 16px 8px;
+    align-items: center;
+}
+body.mobile-preview-mode #mobile-viewport-shell {
+    width: 390px;
+    max-width: 100%;
+    height: 820px;
+    max-height: calc(100vh - 32px);
+    border: 10px solid #0f172a;
+    border-radius: 38px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #f6f5f0;
+    position: relative;
+}
+body.mobile-preview-mode #home-screen {
+    min-height: 100%;
+    height: 100%;
+    padding: 20px 14px;
+    overflow: hidden;
+}
+body.mobile-preview-mode #home-grid {
+    display: flex !important;
+    flex-direction: column !important;
+}
+body.mobile-preview-mode #home-hero-svg-wrap {
+    position: absolute !important;
+    right: -60px !important;
+    bottom: -40px !important;
+    width: 280px !important;
+    opacity: 0.32 !important;
+    transform: rotate(-12deg) !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+body.mobile-preview-mode #home-hero-svg-wrap svg {
+    max-width: none !important;
+    width: 100% !important;
+}
+body.mobile-preview-mode #app-header > div,
+body.mobile-preview-mode #main-explorer,
+body.mobile-preview-mode #main-exercises {
+    display: flex !important;
+    flex-direction: column !important;
+}
+body.mobile-preview-mode #main-explorer.hidden,
+body.mobile-preview-mode #main-exercises.hidden,
+body.mobile-preview-mode #app-header.hidden {
+    display: none !important;
+}
+body.mobile-preview-mode #main-exercises > .grid {
+    display: flex !important;
+    flex-direction: column !important;
+}
+body.mobile-preview-mode #canvas-3d-wrapper { height: 310px !important; }
+body.mobile-preview-mode #ex-canvas-wrapper { height: 190px !important; }
+body.mobile-preview-mode #app-header h1 { display: none !important; }
+body.mobile-preview-mode #header-top-row {
+    width: 100%;
+    justify-content: center;
+}
+body.mobile-preview-mode #header-nav-tabs button {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+}
+
+/* Animazione punteggio */
+@keyframes scoreBadgeGlow {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.12); background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+    100% { transform: scale(1); }
+}
+@keyframes floatPlusBlink {
+    0% { opacity: 0; transform: translate(0px, 0px) scale(0.75); }
+    20% { opacity: 1; transform: translate(4px, -2px) scale(1.15); }
+    60% { opacity: 1; transform: translate(8px, -4px) scale(1.1); }
+    100% { opacity: 0; transform: translate(12px, -5px) scale(0.9); }
+}
+.score-glow-active { animation: scoreBadgeGlow 0.95s ease-out; }
+.score-plus-popup { animation: floatPlusBlink 1.15s ease-out forwards; }
