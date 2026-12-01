@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proiezioni Ortogonali: Dal 3D al Foglio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpolygon points='32,34 10,42 10,16 32,8' fill='%23ef4444' opacity='0.88'/%3E%3Cpolygon points='32,34 54,42 54,16 32,8' fill='%2310b981' opacity='0.88'/%3E%3Cpolygon points='32,34 10,42 32,50 54,42' fill='%233b82f6' opacity='0.92'/%3E%3Cpolyline points='10,42 32,34 54,42' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='8' x2='32' y2='34' stroke='%23fde047' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: #f6f5f0;
+            color: #1a1a1a;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .font-serif-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+        }
+
+        /* ---------- Home: carta millimetrata e menu ---------- */
+        .paper-grid {
+            background-color: #f6f5f0;
+            background-image:
+                linear-gradient(rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(70, 90, 120, 0.13) 1px, transparent 1px),
+                linear-gradient(rgba(70, 90, 120, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(70, 90, 120, 0.06) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+        }
+        .menu-row {
+            border-bottom: 1px solid rgba(26, 26, 26, 0.35);
+            transition: background-color 0.15s ease, padding-left 0.15s ease;
+        }
+        .menu-row:hover {
+            background-color: rgba(26, 26, 26, 0.045);
+            padding-left: 10px;
+        }
+        .menu-row .menu-arrow {
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .menu-row:hover .menu-arrow {
+            opacity: 1;
+        }
+
+        /* ---------- Tab di navigazione e selettori ---------- */
+        .nav-tab {
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease;
+        }
+        .nav-tab:hover { color: #1a1a1a; }
+        .nav-tab.is-active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+        .nav-tab-home {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border-bottom-color: #1a1a1a;
+        }
+        .nav-tab-home:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+        .sel-tab {
+            padding: 6px 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            border-bottom: 1.5px solid transparent;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .sel-tab:hover { color: #1a1a1a; }
+        .sel-tab.is-active { color: #1a1a1a; font-weight: 700; border-bottom-color: #1a1a1a; }
+
+        /* ---------- Pulsanti vista (3D, PV, PO, PL...) ---------- */
+        .cam-btn {
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            border-bottom: 2px solid transparent;
+        }
+        .cam-btn.is-active { border-bottom-color: currentColor; }
+        .cam-pv { color: #b3261e; }
+        .cam-po { color: #1f4e8c; }
+        .cam-pl { color: #2e7d4f; }
+        .cam-sheet { color: #92600a; }
+
+        /* ---------- Pennelli e torce ---------- */
+        .brush-btn {
+            --c: #475569;
+            flex: 1;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--c);
+            border: 1px solid var(--c);
+            background: transparent;
+        }
+        .brush-btn.is-active { background: var(--c); color: #ffffff; }
+        .brush-pv { --c: #b3261e; }
+        .brush-po { --c: #1f4e8c; }
+        .brush-pl { --c: #2e7d4f; }
+
+        /* ---------- Scheda laterale ---------- */
+        .view-note { border-left: 2px solid; padding: 2px 0 2px 10px; }
+        .view-note.pv { border-color: #b3261e; }
+        .view-note.po { border-color: #1f4e8c; }
+        .view-note.pl { border-color: #2e7d4f; }
+
+        .state-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f6f5f0;
+            border: 1px solid #1a1a1a;
+            color: #1a1a1a;
+            pointer-events: none;
+        }
+
+        /* Slider apertura piani */
+        input[type="range"].monge-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: #cbd0d6;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].monge-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            border: 3px solid #f6f5f0;
+            cursor: pointer;
+        }
+        #canvas-3d-wrapper canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Modalità Anteprima Telefono (390px) */
+        body.mobile-preview-mode {
+            background-color: #1e293b;
+            padding: 16px 8px;
+            align-items: center;
+        }
+        body.mobile-preview-mode #mobile-viewport-shell {
+            width: 390px;
+            max-width: 100%;
+            height: 820px;
+            max-height: calc(100vh - 32px);
+            border: 10px solid #0f172a;
+            border-radius: 38px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: #f6f5f0;
+            position: relative;
+        }
+        body.mobile-preview-mode #home-screen {
+            min-height: 100%;
+            height: 100%;
+            padding: 20px 14px;
+            overflow: hidden;
+        }
+        body.mobile-preview-mode #home-grid {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #home-hero-svg-wrap {
+            position: absolute !important;
+            right: -60px !important;
+            bottom: -40px !important;
+            width: 280px !important;
+            opacity: 0.32 !important;
+            transform: rotate(-12deg) !important;
+            pointer-events: none !important;
+            z-index: 0 !important;
+        }
+        body.mobile-preview-mode #home-hero-svg-wrap svg {
+            max-width: none !important;
+            width: 100% !important;
+        }
+        body.mobile-preview-mode #app-header > div,
+        body.mobile-preview-mode #main-explorer,
+        body.mobile-preview-mode #main-exercises {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #main-explorer.hidden,
+        body.mobile-preview-mode #main-exercises.hidden,
+        body.mobile-preview-mode #app-header.hidden {
+            display: none !important;
+        }
+        body.mobile-preview-mode #main-exercises > .grid {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.mobile-preview-mode #canvas-3d-wrapper { height: 310px !important; }
+        body.mobile-preview-mode #ex-canvas-wrapper { height: 190px !important; }
+        body.mobile-preview-mode #app-header h1 { display: none !important; }
+        body.mobile-preview-mode #header-top-row {
+            width: 100%;
+            justify-content: center;
+        }
+        body.mobile-preview-mode #header-nav-tabs button {
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+        }
+
+        /* Animazione punteggio */
+        @keyframes scoreBadgeGlow {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.12); background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+            100% { transform: scale(1); }
+        }
+        @keyframes floatPlusBlink {
+            0% { opacity: 0; transform: translate(0px, 0px) scale(0.75); }
+            20% { opacity: 1; transform: translate(4px, -2px) scale(1.15); }
+            60% { opacity: 1; transform: translate(8px, -4px) scale(1.1); }
+            100% { opacity: 0; transform: translate(12px, -5px) scale(0.9); }
+        }
+        .score-glow-active { animation: scoreBadgeGlow 0.95s ease-out; }
+        .score-plus-popup { animation: floatPlusBlink 1.15s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div id="mobile-viewport-shell" class="paper-grid w-full min-h-screen flex flex-col">
+    <!-- Schermata Home -->
+    <section id="home-screen" class="paper-grid relative overflow-hidden flex-1 min-h-screen w-full flex flex-col items-center justify-center px-5 sm:px-10 py-10 text-[#1a1a1a]">
+
+        <div id="home-grid" class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+            <div class="lg:col-span-5">
+                <p class="font-serif-title italic text-base sm:text-lg text-slate-600 mb-2">Disegno tecnico</p>
+                <h1 class="font-serif-title text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight">
+                    Proiezioni<br>ortogonali
+                </h1>
+                <p class="mt-4 text-sm sm:text-base text-slate-700 max-w-md leading-relaxed">
+                    Dall'oggetto reale al disegno sul foglio: vista di fronte, dall'alto e di fianco.
+                </p>
+
+                <nav class="mt-8 border-t border-[#1a1a1a]/35 max-w-md">
+                    <button onclick="openAppSection('objects')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">01</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Oggetti</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Casetta, sedia, auto, maniglia, bullone, staffa</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
+                    </button>
+
+                    <button onclick="openAppSection('solids')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">02</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Solidi</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Cubo, piramide, cilindro, cono, prismi</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
+                    </button>
+
+                    <button onclick="openAppSection('exercises')" class="menu-row w-full flex items-baseline gap-4 py-3.5 text-left cursor-pointer">
+                        <span class="font-serif-title italic text-slate-500 w-7">03</span>
+                        <span class="flex-1">
+                            <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Esercizi</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Colora, costruisci, disegna, quiz, ombra</span>
+                        </span>
+                        <span class="menu-arrow text-lg">→</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Illustrazione SVG: proiezioni ortogonali di una scala a gradini -->
+            <div id="home-hero-svg-wrap" class="lg:col-span-7 flex justify-center items-center pointer-events-none lg:pointer-events-auto fixed lg:static right-[-65px] bottom-[-45px] w-[300px] sm:w-[340px] lg:w-full opacity-35 lg:opacity-100 -rotate-12 lg:rotate-0 z-0">
+                <svg viewBox="40 10 300 280" class="w-full lg:max-w-[560px] xl:max-w-[620px] h-auto" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+                    <defs>
+                        <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+                            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+                        </filter>
+                        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <line x1="0" y1="0" x2="0" y2="5" stroke="#1a1a1a" stroke-opacity="0.22" stroke-width="0.7"/>
+                        </pattern>
+                    </defs>
+
+                    <g filter="url(#pencil)" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Quadranti PV, PL, PO -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.55" stroke-width="1">
+                            <rect x="90" y="40" width="110" height="110"/>
+                            <rect x="200" y="40" width="110" height="110"/>
+                            <rect x="90" y="150" width="110" height="110"/>
+                        </g>
+
+                        <!-- Linea di terra LT e asse verticale -->
+                        <line x1="78" y1="150" x2="322" y2="150" stroke="#1a1a1a" stroke-width="1.6"/>
+                        <line x1="200" y1="28" x2="200" y2="272" stroke="#1a1a1a" stroke-opacity="0.6" stroke-width="1"/>
+
+                        <!-- Linee di proiezione tratteggiate -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.5" stroke-width="0.8" stroke-dasharray="4 3">
+                            <line x1="110" y1="140" x2="110" y2="160"/>
+                            <line x1="150" y1="140" x2="150" y2="160"/>
+                            <line x1="190" y1="140" x2="190" y2="160"/>
+                            <line x1="150" y1="80" x2="210" y2="80"/>
+                            <line x1="190" y1="110" x2="210" y2="110"/>
+                            <line x1="190" y1="140" x2="210" y2="140"/>
+                            <line x1="110" y1="160" x2="200" y2="160"/>
+                            <line x1="110" y1="190" x2="200" y2="190"/>
+                            <line x1="110" y1="220" x2="200" y2="220"/>
+                            <line x1="210" y1="150" x2="210" y2="80"/>
+                            <line x1="240" y1="150" x2="240" y2="80"/>
+                            <line x1="270" y1="150" x2="270" y2="110"/>
+                        </g>
+
+                        <!-- Archi di ribaltamento -->
+                        <g stroke="#1a1a1a" stroke-opacity="0.7" stroke-width="0.9">
+                            <path d="M200 160 A10 10 0 0 0 210 150"/>
+                            <path d="M200 190 A40 40 0 0 0 240 150"/>
+                            <path d="M200 220 A70 70 0 0 0 270 150"/>
+                        </g>
+
+                        <!-- Vista frontale PV (profilo a gradini) -->
+                        <polygon points="110,80 150,80 150,110 190,110 190,140 110,140"
+                                 fill="url(#hatch)" stroke="#b3261e" stroke-width="2"/>
+                        <!-- Vista laterale PL -->
+                        <polygon points="210,80 240,80 240,110 270,110 270,140 210,140"
+                                 fill="url(#hatch)" stroke="#2e7d4f" stroke-width="2"/>
+                        <!-- Vista dall'alto PO -->
+                        <g stroke="#1f4e8c" stroke-width="2">
+                            <rect x="110" y="160" width="80" height="60" fill="url(#hatch)"/>
+                            <line x1="150" y1="160" x2="150" y2="190"/>
+                            <line x1="110" y1="190" x2="150" y2="190"/>
+                        </g>
+                    </g>
+
+                    <!-- Etichette PV, PL, PO, LT -->
+                    <g font-family="'Source Serif 4', Georgia, serif" font-style="italic" font-size="13">
+                        <text x="96" y="55" fill="#b3261e">PV</text>
+                        <text x="304" y="55" text-anchor="end" fill="#2e7d4f">PL</text>
+                        <text x="96" y="252" fill="#1f4e8c">PO</text>
+                        <text x="318" y="145" text-anchor="end" fill="#1a1a1a" fill-opacity="0.7" font-size="10">LT</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <button onclick="toggleMobilePreview()" id="btn-mobile-preview-home"
+            class="absolute bottom-3 right-4 z-20 text-[11px] text-slate-500 underline underline-offset-2 hover:text-slate-900 cursor-pointer">
+            Vista Telefono
+        </button>
+    </section>
+
+    <!-- INTESTAZIONE SEZIONI INTERNE -->
+    <header id="app-header" class="hidden paper-grid border-b border-[#1a1a1a]/35 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-1">
+            <div id="header-top-row" class="flex items-end justify-between gap-3 overflow-x-auto no-scrollbar w-full">
+                <h1 class="font-serif-title text-base sm:text-lg font-bold pb-1.5 shrink-0">Proiezioni ortogonali</h1>
+                <div id="header-nav-tabs" class="flex shrink-0">
+                    <button onclick="showHomeScreen()" class="nav-tab nav-tab-home">Home</button>                    <button onclick="switchSection('objects')" id="tab-section-objects" class="nav-tab is-active">Oggetti</button>
+                    <button onclick="switchSection('solids')" id="tab-section-solids" class="nav-tab">Solidi</button>
+                    <button onclick="switchSection('exercises')" id="tab-section-exercises" class="nav-tab">Esercizi</button>
+                    <button onclick="toggleMobilePreview()" id="btn-mobile-preview-header" class="hidden md:inline-block nav-tab">Telefono</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="header-selectors-scroll" class="max-w-7xl mx-auto px-2 sm:px-3 overflow-x-auto no-scrollbar border-t border-[#1a1a1a]/15">
+            <div id="selector-objects" class="flex items-center gap-0.5">
+                <button onclick="selectObject('house')" id="btn-obj-house" class="sel-tab is-active">Casetta</button>
+                <button onclick="selectObject('chair')" id="btn-obj-chair" class="sel-tab">Sedia</button>
+                <button onclick="selectObject('car')" id="btn-obj-car" class="sel-tab">Auto</button>
+                <button onclick="selectObject('handle')" id="btn-obj-handle" class="sel-tab">Maniglia</button>
+                <button onclick="selectObject('bolt')" id="btn-obj-bolt" class="sel-tab">Bullone</button>
+                <button onclick="selectObject('bracket')" id="btn-obj-bracket" class="sel-tab">Staffa</button>
+            </div>
+
+            <div id="selector-solids" class="hidden items-center gap-0.5">
+                <button onclick="selectObject('cube')" id="btn-obj-cube" class="sel-tab">Cubo</button>
+                <button onclick="selectObject('cuboid')" id="btn-obj-cuboid" class="sel-tab">Parallelepipedo</button>
+                <button onclick="selectObject('tetrahedron')" id="btn-obj-tetrahedron" class="sel-tab">Tetraedro</button>
+                <button onclick="selectObject('pyramid')" id="btn-obj-pyramid" class="sel-tab">Piramide</button>
+                <button onclick="selectObject('cylinder')" id="btn-obj-cylinder" class="sel-tab">Cilindro</button>
+                <button onclick="selectObject('cone')" id="btn-obj-cone" class="sel-tab">Cono</button>
+                <button onclick="selectObject('pentagonal_prism')" id="btn-obj-pentagonal_prism" class="sel-tab">Prisma pentagonale</button>
+                <button onclick="selectObject('hexagonal_prism')" id="btn-obj-hexagonal_prism" class="sel-tab">Prisma esagonale</button>
+            </div>
+
+            <div id="selector-exercises" class="hidden items-center gap-0.5">
+                <button onclick="setExerciseMode('paint')" id="btn-ex-mode-paint" class="sel-tab is-active">Colora</button>
+                <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d" class="sel-tab">Costruisci</button>
+                <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d" class="sel-tab">Disegna</button>
+                <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz" class="sel-tab">Quiz</button>
+                <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow" class="sel-tab">Ombra</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ESPLORATORE 3D -> FOGLIO -->
+    <main id="main-explorer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <section id="explorer-viewer-col" class="lg:col-span-8 flex flex-col gap-4">
+            <div class="bg-[#fbfaf7] border border-slate-300 overflow-hidden flex flex-col">
+
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500">Vista</span>
+                    <div class="flex flex-wrap gap-1">
+                        <button onclick="setCameraView('3d')" id="cam-3d" class="cam-btn is-active" style="color:#1a1a1a">3D</button>
+                        <button onclick="setCameraView('iso')" id="cam-iso" class="cam-btn">Assonometria</button>
+                        <button onclick="setCameraView('pv')" id="cam-pv" class="cam-btn cam-pv">PV</button>
+                        <button onclick="setCameraView('po')" id="cam-po" class="cam-btn cam-po">PO</button>
+                        <button onclick="setCameraView('pl')" id="cam-pl" class="cam-btn cam-pl">PL</button>
+                        <button onclick="setCameraView('sheet')" id="cam-sheet" class="cam-btn cam-sheet">Foglio 2D</button>
+                    </div>
+                </div>
+
+                <div id="canvas-3d-wrapper" class="relative w-full h-[390px] sm:h-[470px] bg-[#efede6]">
+                    <div id="state-badge" class="state-badge">3D (0%)</div>
+                </div>
+
+                <div class="p-4 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <h2 class="font-serif-title text-base sm:text-lg font-bold">Ribaltamento dei piani</h2>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="animateUnfold(0)"
+                                class="px-3 py-1.5 bg-transparent hover:bg-slate-100 text-[#1a1a1a] border border-[#1a1a1a] font-semibold text-xs sm:text-sm transition">
+                                Chiudi 3D
+                            </button>
+                            <button onclick="animateUnfold(1)"
+                                class="px-3 py-1.5 bg-[#1a1a1a] hover:bg-slate-700 text-white border border-[#1a1a1a] font-semibold text-xs sm:text-sm transition">
+                                Apri foglio
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5">
+                        <span class="font-mono-tech text-xs font-bold text-slate-500 w-10">0%</span>
+                        <input type="range" id="unfold-slider" min="0" max="100" value="0"
+                            oninput="onSliderChange(this.value)"
+                            class="monge-slider flex-1">
+                        <span class="font-mono-tech text-xs font-bold text-slate-700 w-10 text-right">100%</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-200">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="toggle-rays" checked onchange="toggleRays(this.checked)"
+                                class="w-4 h-4 accent-slate-900">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Linee di proiezione</span>
+                        </label>
+
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="toggle-object" checked onchange="toggleObjectVisibility(this.checked)"
+                                class="w-4 h-4 accent-slate-900">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Modello 3D</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside id="explorer-aside" class="lg:col-span-4 flex flex-col gap-3.5">
+
+            <div id="info-main-card" class="bg-[#fbfaf7] p-4 sm:p-5 border border-slate-300">
+                <div id="info-title-wrap" class="mb-2.5">
+                    <h3 id="info-title" class="font-serif-title text-xl font-bold text-[#1a1a1a]">La Casetta</h3>
+                </div>
+                <p id="info-intro" class="text-sm text-slate-600 leading-relaxed mb-4">
+                    Una semplice casa con tetto a due falde, porta, finestre e un comignolo spostato su un lato.
+                </p>
+
+                <div id="info-views-container" class="space-y-3">
+                    <div class="view-note pv">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-red-800">PV, di fronte</span>
+                            <button onclick="setCameraView('pv')" class="text-[11px] font-bold text-red-800 underline">Vedi →</button>
+                        </div>
+                        <p id="info-pv" class="text-xs sm:text-sm text-slate-700"></p>
+                    </div>
+
+                    <div class="view-note po">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-blue-800">PO, dall'alto</span>
+                            <button onclick="setCameraView('po')" class="text-[11px] font-bold text-blue-800 underline">Vedi →</button>
+                        </div>
+                        <p id="info-po" class="text-xs sm:text-sm text-slate-700"></p>
+                    </div>
+
+                    <div class="view-note pl">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <span class="font-serif-title italic font-semibold text-sm text-emerald-800">PL, di fianco</span>
+                            <button onclick="setCameraView('pl')" class="text-[11px] font-bold text-emerald-800 underline">Vedi →</button>
+                        </div>
+                        <p id="info-pl" class="text-xs sm:text-sm text-slate-700"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="info-work-card" class="border-t border-[#1a1a1a]/35 pt-3">
+                <h4 class="font-serif-title italic font-semibold text-sm text-[#1a1a1a] mb-1">Applicazione</h4>
+                <p id="info-work" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- ESERCIZI -->
+    <section id="main-exercises" class="hidden flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-1 sm:py-3 flex-col gap-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-4">
+            <div class="lg:col-span-7 bg-[#fbfaf7] border border-slate-300 flex flex-col">
+                <div class="bg-[#f1efe9] border-b border-slate-300 px-2.5 py-1 flex items-center justify-between gap-1.5 relative z-20">
+                    <div class="flex items-center gap-1.5">
+                        <span id="ex-header-title" class="font-serif-title text-sm sm:text-base font-bold text-slate-900">Es. 1</span>
+                        <span id="ex-level-badge" class="px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-slate-700 border border-slate-400">1/10</span>
+                        <div id="ex-score-box" class="relative inline-flex items-center px-2 py-0.5 border border-slate-400 font-mono-tech text-[11px] font-bold text-slate-800 transition">
+                            Pt: <span id="ex-score" class="ml-0.5">0</span>
+                            <span id="ex-score-popup" class="hidden pointer-events-none z-50 absolute top-0 -right-10 px-1.5 py-0.5 bg-emerald-700 text-white font-mono-tech text-[10px] font-bold"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="resetExercisePerspective()"
+                            class="px-2 py-0.5 bg-[#1a1a1a] hover:bg-slate-700 text-white font-mono-tech text-[11px] font-bold transition">
+                            3D
+                        </button>
+                        <button onclick="resetExerciseAxonometric()"
+                            class="px-2 py-0.5 border border-[#1a1a1a] text-[#1a1a1a] hover:bg-slate-100 text-[11px] font-bold transition">
+                            Asson.
+                        </button>
+                        <div id="ex-build-tools" class="flex items-center">
+                            <button onclick="clearUserVoxels()"
+                                class="px-2 py-0.5 text-[11px] font-bold text-red-800 hover:bg-red-50 border border-red-800 transition">
+                                Svuota
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ex-canvas-wrapper" class="relative w-full h-[195px] sm:h-[360px] bg-[#efede6]"></div>
+
+                <div class="px-2.5 py-1 bg-[#fbfaf7] border-t border-slate-300 flex flex-col gap-1">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div id="ex-feedback" class="text-[11px] sm:text-xs font-bold text-slate-600 truncate"></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="prevExercise()" title="Precedente"
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-700 border border-slate-400 font-mono-tech font-bold text-xs transition">
+                                ←
+                            </button>
+                            <button onclick="nextExercise()" title="Successivo"
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-700 border border-slate-400 font-mono-tech font-bold text-xs transition">
+                                →
+                            </button>
+                            <button onclick="showExerciseSolution()"
+                                class="px-2 py-1 bg-transparent hover:bg-slate-100 text-slate-800 border border-slate-400 font-semibold text-xs transition">
+                                Soluzione
+                            </button>
+                            <button onclick="checkExerciseAnswer()"
+                                class="px-3 py-1 bg-[#1a1a1a] hover:bg-slate-700 text-white font-semibold text-xs transition">
+                                Verifica
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ex-paint-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
+                        <button onclick="selectPaintBrush('pv')" id="btn-brush-pv" class="brush-btn brush-pv is-active font-mono-tech">PV</button>
+                        <button onclick="selectPaintBrush('po')" id="btn-brush-po" class="brush-btn brush-po font-mono-tech">PO</button>
+                        <button onclick="selectPaintBrush('pl')" id="btn-brush-pl" class="brush-btn brush-pl font-mono-tech">PL</button>
+                    </div>
+
+                    <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
+                        <button onclick="castShadowBeam('pv')" id="btn-torch-pv" class="brush-btn brush-pv font-mono-tech">Luce PV</button>
+                        <button onclick="castShadowBeam('po')" id="btn-torch-po" class="brush-btn brush-po font-mono-tech">Luce PO</button>
+                        <button onclick="castShadowBeam('pl')" id="btn-torch-pl" class="brush-btn brush-pl font-mono-tech">Luce PL</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-1">
+                <div id="ex-views-panel" class="bg-[#fbfaf7] p-1.5 sm:p-3.5 border border-slate-300 flex flex-col items-center justify-center">
+                    <div class="grid grid-cols-2 bg-[#f6f5f0] p-2 sm:p-4 border border-slate-300">
+                        <div class="flex flex-col items-start gap-0.5 pr-1.5 pb-1.5 border-r-2 border-b-2 border-slate-400 justify-self-end self-end">
+                            <span class="font-mono-tech text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.2 rounded-sm">PV</span>
+                            <div id="ex-grid-pv" class="grid grid-cols-3 gap-0.5 bg-red-200 p-0.5 sm:p-1 rounded-sm border-2 border-red-400 shrink-0"></div>
+                        </div>
+
+                        <div class="flex flex-col items-end gap-0.5 pl-1.5 pb-1.5 border-b-2 border-slate-400 justify-self-start self-end">
+                            <span id="ex-pl-badge" class="font-mono-tech text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-sm">PL</span>
+                            <div id="ex-grid-pl" class="grid grid-cols-3 gap-0.5 bg-emerald-200 p-0.5 sm:p-1 rounded-sm border-2 border-emerald-400 shrink-0"></div>
+                        </div>
+
+                        <div class="flex flex-col items-start gap-0.5 pr-1.5 pt-1.5 border-r-2 border-slate-400 justify-self-end self-start">
+                            <div id="ex-grid-po" class="grid grid-cols-3 gap-0.5 bg-blue-200 p-0.5 sm:p-1 rounded-sm border-2 border-blue-400 shrink-0"></div>
+                            <span class="font-mono-tech text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.2 rounded-sm">PO</span>
+                        </div>
+
+                        <div class="justify-self-start self-start flex flex-col items-start justify-between">
+                            <svg viewBox="0 0 96 96" class="w-[96px] h-[96px] sm:w-[126px] sm:h-[126px]" fill="none">
+                                <path d="M 0 11 A 11 11 0 0 0 11 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 37 A 37 37 0 0 0 37 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 63 A 63 63 0 0 0 63 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                                <path d="M 0 89 A 89 89 0 0 0 89 0" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ex-quiz-panel" class="hidden bg-[#fbfaf7] p-2.5 sm:p-4 border border-slate-300 flex-col gap-2">
+                    <div id="ex-quiz-options" class="grid grid-cols-2 gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    </div>
+
+    <script>
+        let isMobilePreview = false;
+
+        function toggleMobilePreview() {
+            isMobilePreview = !isMobilePreview;
+            document.body.classList.toggle('mobile-preview-mode', isMobilePreview);
+
+            const homeBtn = document.getElementById('btn-mobile-preview-home');
+            const headerBtn = document.getElementById('btn-mobile-preview-header');
+
+            if (isMobilePreview) {
+                if (homeBtn) homeBtn.textContent = 'Vista Desktop';
+                if (headerBtn) headerBtn.textContent = 'Desktop';
+            } else {
+                if (homeBtn) homeBtn.textContent = 'Vista Telefono';
+                if (headerBtn) headerBtn.textContent = 'Telefono';
+            }
+
+            setTimeout(() => {
+                onWindowResize();
+                onExerciseResize();
+            }, 50);
+        }
+
+        // =========================================================================
+        // 1. CONTENUTI DIDATTICI
+        // =========================================================================
+        const OBJECT_DATA = {
+            house: {
+                emoji: '🏠',
+                title: 'La Casetta',
+                intro: 'Una semplice casa con tetto a due falde, porta, finestre e un comignolo spostato su un lato.',
+                pv: 'Vedi la facciata davanti: la porta al centro-sinistra, una finestra a destra e il comignolo sul tetto a destra.',
+                po: 'Guardi come un drone dall’alto: vedi il rettangolo del tetto diviso in due falde e il quadrato del comignolo.',
+                pl: 'Guardi dal lato sinistro: vedi la parete laterale con la finestra centrale e il triangolo del tetto.',
+                work: 'In edilizia queste 3 viste si chiamano Pianta (PO) e Prospetti (PV e PL). Servono ai muratori per costruire la casa.'
+            },
+            chair: {
+                emoji: '🪑',
+                title: 'La Sedia',
+                intro: 'Una sedia con 4 gambe, il sedile quadrato e lo schienale alto sul lato posteriore.',
+                pv: 'Vedi le 2 gambe davanti, lo spessore del sedile e lo schienale dietro che sale verso l’alto.',
+                po: 'Guardando da sopra vedi il quadrato del sedile e la striscia dello schienale sul bordo dietro. Le gambe sono nascoste sotto!',
+                pl: 'Guardando di fianco vedi la forma a "L" della sedia: le gambe davanti, le gambe dietro e lo schienale.',
+                work: 'Un falegname usa queste 3 viste per tagliare i pezzi di legno della lunghezza giusta prima di montarli.'
+            },
+            car: {
+                emoji: '🚗',
+                title: 'L’Automobile',
+                intro: 'Un’auto stilizzata con cofano davanti, abitacolo con parabrezza inclinato e 4 ruote.',
+                pv: 'Vedi il muso dell’auto davanti a te: paraurti, i 2 fari gialli, il parabrezza e le ruote a destra e sinistra.',
+                po: 'Guardi dall’alto: vedi il cofano, il tetto dell’auto e il lunotto posteriore.',
+                pl: 'Guardi di fianco: è la vista più riconoscibile! Vedi le 2 ruote tonde, il cofano basso davanti e l’abitacolo.',
+                work: 'I progettisti e i carrozzieri usano le 3 viste per controllare le proporzioni e le misure dell’auto.'
+            },
+            handle: {
+                emoji: '🚪',
+                title: 'La Maniglia',
+                intro: 'Una maniglia per porte composta da una rosetta tonda fissata al muro, un perno e una leva.',
+                pv: 'Vedi il cerchio della rosetta fissata alla porta e tutta la lunghezza della leva orizzontale verso destra.',
+                po: 'Vedi lo spessore della rosetta contro il muro, il perno che esce in avanti e la leva che piega a 90° verso destra.',
+                pl: 'Guardando da sinistra vedi la rosetta di taglio, il perno e in primo piano la sezione della leva orizzontale.',
+                work: 'Un fabbro o un serramentista legge questo disegno per sapere quanto sporge la maniglia dalla porta e dove fare i fori.'
+            },
+            bolt: {
+                emoji: '🔩',
+                title: 'Il Bullone Esagonale',
+                intro: 'Un bullone in acciaio composto da una testa esagonale a 6 facce e da un gambo cilindrico filettato.',
+                pv: 'Vedi la testa esagonale in alto con 3 facce visibili e il gambo verticale con le righe del filetto.',
+                po: 'Guardando da sopra vedi l’esagono regolare della testa; il cerchio del gambo è sotto, quindi si disegna tratteggiato!',
+                pl: 'Guardando di fianco l’esagono ruota di 90°: vedi 2 facce uguali della testa (leggermente più stretta) e il gambo.',
+                work: 'In officina meccanica il disegno serve per scegliere la chiave inglese giusta (misura tra le facce parallele) e la lunghezza della vite.'
+            },
+            bracket: {
+                emoji: '⚙️',
+                title: 'Pezzo Meccanico (Staffa a L)',
+                intro: 'Una staffa metallica ad angolo con una nervatura triangolare di rinforzo al centro.',
+                pv: 'Vedi la parete verticale dietro, la base orizzontale in basso e la nervatura centrale.',
+                po: 'Vedi la base rettangolare dall’alto, lo spessore della parete verticale in alto e la nervatura come una striscia centrale.',
+                pl: 'È la vista più chiara: mostra subito il profilo a "L" e la nervatura triangolare di rinforzo al centro.',
+                work: 'Un tornitore o un fresatore usa le 3 viste per capire le dimensioni della staffa e dove saldare la nervatura di rinforzo.'
+            },
+            cube: {
+                emoji: '🧊',
+                title: 'Il Cubo',
+                intro: 'Un solido con 6 facce quadrate tutte uguali, 8 vertici e 12 spigoli della stessa lunghezza.',
+                pv: 'Vedi un quadrato perfetto: corrisponde alla faccia frontale del cubo.',
+                po: 'Guardando dall’alto vedi un altro quadrato identico, perfettamente allineato sotto al PV.',
+                pl: 'Anche di fianco vedi lo stesso quadrato: nel cubo tutte e 3 le viste sono 3 quadrati uguali!',
+                work: 'È la figura di partenza del disegno tecnico: serve per imparare ad allineare perfettamente PV, PO e PL.'
+            },
+            cuboid: {
+                emoji: '🧱',
+                title: 'Il Parallelepipedo',
+                intro: 'Una scatola rettangolare con larghezza, profondità e altezza diverse tra loro.',
+                pv: 'Vedi un rettangolo largo e alto (la faccia frontale).',
+                po: 'Guardando dall’alto vedi un rettangolo largo quanto nel PV, ma con la profondità del solido.',
+                pl: 'Guardando di fianco vedi un rettangolo stretto e alto: ha l’altezza del PV e la profondità del PO.',
+                work: 'Ha la forma di un mattone, di un trave di legno o di una scatola: mostra subito come cambiano le 3 misure.'
+            },
+            tetrahedron: {
+                emoji: '🔺',
+                title: 'Il Tetraedro Regolare',
+                intro: 'Una piramide triangolare formata da 4 triangoli equilateri uguali: 3 facce laterali e 1 base triangolare.',
+                pv: 'Vedi un triangolo isoscele con lo spigolo anteriore che sale fino al vertice centrale in alto.',
+                po: 'Guardando dall’alto vedi il triangolo equilatero di base con i 3 spigoli che si uniscono al vertice al centro.',
+                pl: 'Guardando di fianco vedi un triangolo inclinato perché il vertice in alto si trova sopra il baricentro della base.',
+                work: 'Insegna a proiettare un vertice centrale (il baricentro del triangolo) sulle tre viste senza sbagliare l’allineamento.'
+            },
+            pyramid: {
+                emoji: '🏜️',
+                title: 'La Piramide a Base Quadrata',
+                intro: 'Ha una base quadrata appoggiata in basso e 4 facce triangolari che si incontrano in un unico vertice (apice) in alto.',
+                pv: 'Vedi un triangolo isoscele: la base è il lato del quadrato e la punta è il vertice centrale.',
+                po: 'Guardando dall’alto vedi il quadrato di base con le due diagonali che si incrociano nel vertice al centro.',
+                pl: 'Guardando di fianco vedi un triangolo isoscele identico a quello del PV.',
+                work: 'Si usa nei tetti a padiglione e nelle coperture: mostra la differenza tra l’altezza della piramide e lo spigolo inclinato.'
+            },
+            cylinder: {
+                emoji: '🥫',
+                title: 'Il Cilindro',
+                intro: 'Un solido rotondo con due basi circolari (una sopra e una sotto) e una superficie curva.',
+                pv: 'Guardando di fronte un cilindro non vedi la curva: vedi un semplice rettangolo!',
+                po: 'Guardando dall’alto vedi il cerchio della base superiore con i due assi di simmetria.',
+                pl: 'Guardando di fianco vedi un altro rettangolo identico a quello del PV.',
+                work: 'Tubi, perni, barattoli e colonne sono cilindri: è fondamentale capire che un cerchio nel PO diventa un rettangolo nel PV e nel PL.'
+            },
+            cone: {
+                emoji: '🎉',
+                title: 'Il Cono',
+                intro: 'Un solido di rotazione con una base circolare piatta e una superficie curva che sale fino a una punta (vertice).',
+                pv: 'Guardando di fronte vedi un triangolo isoscele con l’asse di simmetria verticale al centro.',
+                po: 'Guardando dall’alto vedi il cerchio della base con i due assi e il punto centrale che indica il vertice.',
+                pl: 'Guardando di fianco vedi un triangolo isoscele identico a quello del PV.',
+                work: 'Imbuti, punte da trapano, cappelli e coni stradali hanno questa forma: come per il cilindro, la curva vista di fronte diventa una linea dritta.'
+            },
+            pentagonal_prism: {
+                emoji: '⬠',
+                title: 'Prisma a Base Pentagonale',
+                intro: 'Un prisma verticale con due basi a forma di pentagono regolare (5 lati) e 5 facce laterali rettangolari.',
+                pv: 'Vedi 3 facce rettangolari affiancate (una larga al centro e due più strette ai lati) divise da 2 spigoli verticali.',
+                po: 'Guardando dall’alto vedi il pentagono regolare con 5 lati uguali.',
+                pl: 'Guardando di fianco vedi 2 facce rettangolari di diversa larghezza divise da uno spigolo verticale.',
+                work: 'Permette di esercitarsi con poligoni dispari (5 lati), dove la vista frontale e quella laterale sono asimmetriche.'
+            },
+            hexagonal_prism: {
+                emoji: '⬡',
+                title: 'Prisma a Base Esagonale',
+                intro: 'Un prisma verticale con due basi a forma di esagono regolare (6 lati) e 6 facce laterali rettangolari.',
+                pv: 'Vedi 3 facce rettangolari: una faccia centrale più larga e due facce inclinate ai lati.',
+                po: 'Guardando dall’alto vedi l’esagono regolare a 6 lati.',
+                pl: 'Guardando di fianco vedi 2 facce rettangolari uguali divise da uno spigolo verticale proprio al centro.',
+                work: 'È la forma dei dadi, dei bulloni e delle chiavi esagonali: nel PV mostra 3 facce, nel PL mostra 2 facce uguali.'
+            }
+        };
+
+        const OBJECT_KEYS = ['house', 'chair', 'car', 'handle', 'bolt', 'bracket'];
+        const SOLID_KEYS = ['cube', 'cuboid', 'tetrahedron', 'pyramid', 'cylinder', 'cone', 'pentagonal_prism', 'hexagonal_prism'];
+        let currentSection = 'objects';
+        let lastObjectKey = 'house';
+        let lastSolidKey = 'cube';
+
+        function showHomeScreen() {
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('app-header').classList.add('hidden');
+            document.getElementById('main-explorer').classList.add('hidden');
+            document.getElementById('main-explorer').classList.remove('grid');
+            document.getElementById('main-exercises').classList.add('hidden');
+            document.getElementById('main-exercises').classList.remove('flex');
+        }
+
+        function openAppSection(section) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('app-header').classList.remove('hidden');
+            switchSection(section);
+        }
+
+        function switchSection(section) {
+            currentSection = section;
+            const tabObj = document.getElementById('tab-section-objects');
+            const tabSol = document.getElementById('tab-section-solids');
+            const tabEx = document.getElementById('tab-section-exercises');
+
+            const selObj = document.getElementById('selector-objects');
+            const selSol = document.getElementById('selector-solids');
+            const selEx = document.getElementById('selector-exercises');
+
+            const mainExplorer = document.getElementById('main-explorer');
+            const mainExercises = document.getElementById('main-exercises');
+
+            const inactiveTabClass = 'nav-tab';
+            const activeTabClass = 'nav-tab is-active';
+
+            tabObj.className = inactiveTabClass;
+            tabSol.className = inactiveTabClass;
+            tabEx.className = inactiveTabClass;
+
+            [selObj, selSol, selEx].forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            if (section === 'exercises') {
+                tabEx.className = activeTabClass;
+                selEx.classList.remove('hidden');
+                selEx.classList.add('flex');
+
+                mainExplorer.classList.add('hidden');
+                mainExplorer.classList.remove('grid');
+                mainExercises.classList.remove('hidden');
+                mainExercises.classList.add('flex');
+
+                initExerciseEngine();
+                onExerciseResize();
+                return;
+            }
+
+            mainExercises.classList.add('hidden');
+            mainExercises.classList.remove('flex');
+            mainExplorer.classList.remove('hidden');
+            mainExplorer.classList.add('grid');
+
+            if (section === 'objects') {
+                tabObj.className = activeTabClass;
+                selObj.classList.remove('hidden');
+                selObj.classList.add('flex');
+                selectObject(lastObjectKey);
+            } else {
+                tabSol.className = activeTabClass;
+                selSol.classList.remove('hidden');
+                selSol.classList.add('flex');
+                selectObject(lastSolidKey);
+            }
+            onWindowResize();
+        }
+
+        // =========================================================================
+        // 2. MOTORE 3D PRINCIPALE
+        // =========================================================================
+        const PLANE_SIZE = 4.2;
+        const HALF = PLANE_SIZE / 2;
+
+        let scene, camera, perspCamera, orthoCamera, renderer, controls;
+        let pvGroup, poPivotGroup, plPivotGroup;
+        let pvPlaneMesh, poPlaneMesh, plPlaneMesh;
+        let objectGroup, rays3DGroup, sheetArcsGroup;
+
+        let currentObjectKey = 'house';
+        let activeCameraMode = '3d';
+        let unfoldProgress = 0;
+        let targetUnfold = null;
+        let showRays = true;
+        let showObject = true;
+
+        function initScene() {
+            const container = document.getElementById('canvas-3d-wrapper');
+            if (!container) return;
+
+            scene = new THREE.Scene();
+
+            const w = container.clientWidth || 720;
+            const h = container.clientHeight || 450;
+            const aspect = w / h;
+
+            perspCamera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
+            perspCamera.position.set(-5.2, 4.2, 6.8);
+
+            const frustum = 6.2;
+            orthoCamera = new THREE.OrthographicCamera(
+                -frustum * aspect / 2,
+                frustum * aspect / 2,
+                frustum / 2,
+                -frustum / 2,
+                0.1,
+                100
+            );
+            orthoCamera.position.copy(perspCamera.position);
+            camera = perspCamera;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.target.set(0.0, -0.1, 0.0);
+            controls.minDistance = 2.5;
+            controls.maxDistance = 24;
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.65);
+            dirLight1.position.set(6, 10, 8);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xe0f2fe, 0.35);
+            dirLight2.position.set(-6, 4, -5);
+            scene.add(dirLight2);
+
+            buildTriedro();
+
+            objectGroup = new THREE.Group();
+            scene.add(objectGroup);
+
+            rays3DGroup = new THREE.Group();
+            scene.add(rays3DGroup);
+
+            sheetArcsGroup = new THREE.Group();
+            sheetArcsGroup.position.z = -HALF + 0.015;
+            sheetArcsGroup.visible = false;
+            scene.add(sheetArcsGroup);
+
+            window.addEventListener('resize', onWindowResize);
+
+            selectObject(currentObjectKey);
+            applyUnfold(0);
+        }
+
+        function switchCamera(useOrtho) {
+            if (!perspCamera || !orthoCamera || !controls) return;
+            const prevPos = camera.position.clone();
+            const prevTarget = controls.target.clone();
+            camera = useOrtho ? orthoCamera : perspCamera;
+            camera.position.copy(prevPos);
+            controls.object = camera;
+            controls.target.copy(prevTarget);
+            onWindowResize();
+            controls.update();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-3d-wrapper');
+            if (!container || !renderer) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w === 0 || h === 0) return;
+
+            const aspect = w / h;
+            perspCamera.aspect = aspect;
+            perspCamera.updateProjectionMatrix();
+
+            const frustum = 6.2;
+            orthoCamera.left = -frustum * aspect / 2;
+            orthoCamera.right = frustum * aspect / 2;
+            orthoCamera.top = frustum / 2;
+            orthoCamera.bottom = -frustum / 2;
+            orthoCamera.updateProjectionMatrix();
+
+            renderer.setSize(w, h);
+        }
+
+        // =========================================================================
+        // 3. I 3 PIANI (PV, PO, PL) E LINEA DI TERRA
+        // =========================================================================
+        function buildTriedro() {
+            const planeGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE);
+
+            pvGroup = new THREE.Group();
+            pvGroup.position.set(0, 0, -HALF);
+            scene.add(pvGroup);
+
+            pvPlaneMesh = new THREE.Mesh(
+                planeGeo,
+                new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+            );
+            pvGroup.add(pvPlaneMesh);
+            addPlaneBorder(pvGroup, 0xdc2626);
+
+            poPivotGroup = new THREE.Group();
+            poPivotGroup.position.set(0, -HALF, -HALF);
+            scene.add(poPivotGroup);
+
+            poPlaneMesh = new THREE.Mesh(
+                planeGeo,
+                new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+            );
+            poPlaneMesh.rotation.x = -Math.PI / 2;
+            poPlaneMesh.position.set(0, 0, HALF);
+            poPivotGroup.add(poPlaneMesh);
+            addPlaneBorder(poPlaneMesh, 0x2563eb);
+
+            plPivotGroup = new THREE.Group();
+            plPivotGroup.position.set(HALF, 0, -HALF);
+            scene.add(plPivotGroup);
+
+            plPlaneMesh = new THREE.Mesh(
+                planeGeo,
+                new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+            );
+            plPlaneMesh.rotation.y = -Math.PI / 2;
+            plPlaneMesh.position.set(0, 0, HALF);
+            plPivotGroup.add(plPlaneMesh);
+            addPlaneBorder(plPlaneMesh, 0x059669);
+
+            const ltMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+            const ltPvGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
+            ltPvGeo.rotateZ(Math.PI / 2);
+            const ltPvMesh = new THREE.Mesh(ltPvGeo, ltMat);
+            ltPvMesh.position.set(0, -HALF, -HALF);
+            scene.add(ltPvMesh);
+
+            const ltPlGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
+            ltPlGeo.rotateX(Math.PI / 2);
+            const ltPlMesh = new THREE.Mesh(ltPlGeo, ltMat);
+            ltPlMesh.position.set(0, -HALF, HALF);
+            plPivotGroup.add(ltPlMesh);
+        }
+
+        function addPlaneBorder(parent, colorHex) {
+            const edges = new THREE.EdgesGeometry(new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE));
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: colorHex }));
+            line.position.z = 0.004;
+            parent.add(line);
+        }
+
+        // =========================================================================
+        // 4. TEXTURE 2D DEI PIANI
+        // =========================================================================
+        function updatePlaneTextures(key) {
+            if (pvPlaneMesh.material.map) pvPlaneMesh.material.map.dispose();
+            if (poPlaneMesh.material.map) poPlaneMesh.material.map.dispose();
+            if (plPlaneMesh.material.map) plPlaneMesh.material.map.dispose();
+
+            pvPlaneMesh.material.map = createViewTexture('PV', key);
+            poPlaneMesh.material.map = createViewTexture('PO', key);
+            plPlaneMesh.material.map = createViewTexture('PL', key);
+
+            pvPlaneMesh.material.needsUpdate = true;
+            poPlaneMesh.material.needsUpdate = true;
+            plPlaneMesh.material.needsUpdate = true;
+        }
+
+        function createViewTexture(view, key) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 1024;
+            const ctx = canvas.getContext('2d');
+
+            const themes = {
+                PV: { bg: '#fef2f2', grid: '#fecaca', accent: '#dc2626', title: 'PV', sub: 'VISTA DI FRONTE' },
+                PO: { bg: '#eff6ff', grid: '#bfdbfe', accent: '#2563eb', title: 'PO', sub: "VISTA DALL'ALTO" },
+                PL: { bg: '#ecfdf5', grid: '#a7f3d0', accent: '#059669', title: 'PL', sub: 'VISTA DI FIANCO' }
+            };
+            const th = themes[view];
+
+            ctx.fillStyle = th.bg;
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            ctx.strokeStyle = th.grid;
+            ctx.lineWidth = 2;
+            const step = 64;
+            for (let i = step; i < 1024; i += step) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 1024);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(1024, i);
+                ctx.stroke();
+            }
+
+            ctx.save();
+            ctx.fillStyle = th.accent;
+            if (view === 'PL') {
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.title, 982, 34);
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.sub, 978, 122);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = '700 84px "IBM Plex Sans", sans-serif';
+                const labelY = view === 'PO' ? 865 : 34;
+                ctx.fillText(th.title, 42, labelY);
+
+                ctx.font = '700 24px "IBM Plex Sans", sans-serif';
+                ctx.fillText(th.sub, 46, labelY + 88);
+            }
+            ctx.restore();
+
+            if (view === 'PV') {
+                ctx.save();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 992, 1024, 32);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 20px "IBM Plex Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('LINEA DI TERRA (LT)', 512, 1008);
+                ctx.restore();
+            } else if (view === 'PL') {
+                ctx.save();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 1006, 1024, 18);
+                ctx.restore();
+            }
+
+            drawObject2D(ctx, view, key);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        // =========================================================================
+        // 5. DISEGNO 2D DELLE PROIEZIONI
+        // =========================================================================
+        function drawObject2D(ctx, view, key) {
+            const s = 1024 / PLANE_SIZE;
+            const cx = 512;
+            const cy = 512;
+
+            ctx.save();
+
+            // Per i solidi: un solo colore di riempimento grigio-azzurro (#dfe5ec)
+            if (SOLID_KEYS.includes(key)) {
+                const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx), 'fillStyle');
+                Object.defineProperty(ctx, 'fillStyle', {
+                    configurable: true,
+                    get() { return desc.get.call(ctx); },
+                    set() { desc.set.call(ctx, '#dfe5ec'); }
+                });
+            }
+
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            const strokeSolid = (w = 5) => {
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = w;
+            };
+            const strokeHidden = () => {
+                ctx.setLineDash([12, 10]);
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 3.5;
+            };
+
+            if (key === 'house') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(cx - 0.95 * s, cy - 0.25 * s, 1.90 * s, 1.10 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.95 * s, cy - 0.25 * s, 1.90 * s, 1.10 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx + 0.47 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
+
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillRect(cx - 1.10 * s, cy - 0.95 * s, 2.20 * s, 0.70 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 1.10 * s, cy - 0.95 * s, 2.20 * s, 0.70 * s);
+
+                    ctx.fillStyle = '#92400e';
+                    ctx.fillRect(cx - 0.52 * s, cy + 0.20 * s, 0.44 * s, 0.65 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx - 0.52 * s, cy + 0.20 * s, 0.44 * s, 0.65 * s);
+
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.fillRect(cx + 0.25 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx + 0.25 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillRect(cx - 1.10 * s, cy - 0.85 * s, 2.20 * s, 1.70 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 1.10 * s, cy - 0.85 * s, 2.20 * s, 1.70 * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 1.10 * s, cy);
+                    ctx.lineTo(cx + 1.10 * s, cy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx + 0.47 * s, cy - 0.63 * s, 0.36 * s, 0.36 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx + 0.47 * s, cy - 0.63 * s, 0.36 * s, 0.36 * s);
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(cx - 0.70 * s, cy - 0.25 * s, 1.40 * s, 1.10 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.70 * s, cy - 0.25 * s, 1.40 * s, 1.10 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx - 0.63 * s, cy - 1.15 * s, 0.36 * s, 0.72 * s);
+
+                    ctx.fillStyle = '#4ade80';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 0.85 * s, cy - 0.25 * s);
+                    ctx.lineTo(cx + 0.85 * s, cy - 0.25 * s);
+                    ctx.lineTo(cx, cy - 0.95 * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.fillRect(cx - 0.20 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx - 0.20 * s, cy - 0.05 * s, 0.40 * s, 0.36 * s);
+                }
+            } else if (key === 'chair') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(cx - 0.60 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
+                    ctx.fillRect(cx + 0.44 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx - 0.60 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
+                    ctx.strokeRect(cx + 0.44 * s, cy - 1.05 * s, 0.16 * s, 2.10 * s);
+
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillRect(cx - 0.44 * s, cy - 1.045 * s, 0.88 * s, 0.65 * s);
+                    ctx.strokeRect(cx - 0.44 * s, cy - 1.045 * s, 0.88 * s, 0.65 * s);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
+                    ctx.strokeRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
+
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(cx - 0.60 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                    ctx.fillRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                    ctx.strokeRect(cx - 0.60 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                    ctx.strokeRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(cx - 0.65 * s, cy - 0.65 * s, 1.30 * s, 1.30 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.65 * s, cy - 0.65 * s, 1.30 * s, 1.30 * s);
+
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(cx - 0.60 * s, cy - 0.65 * s, 1.20 * s, 0.17 * s);
+                    ctx.strokeRect(cx - 0.60 * s, cy - 0.65 * s, 1.20 * s, 0.17 * s);
+
+                    strokeHidden();
+                    ctx.strokeRect(cx - 0.60 * s, cy + 0.44 * s, 0.16 * s, 0.16 * s);
+                    ctx.strokeRect(cx + 0.44 * s, cy + 0.44 * s, 0.16 * s, 0.16 * s);
+                    ctx.strokeRect(cx - 0.60 * s, cy - 0.65 * s, 0.16 * s, 0.17 * s);
+                    ctx.strokeRect(cx + 0.44 * s, cy - 0.65 * s, 0.16 * s, 0.17 * s);
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(cx - 0.65 * s, cy - 1.05 * s, 0.17 * s, 2.10 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.65 * s, cy - 1.05 * s, 0.17 * s, 2.10 * s);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
+                    ctx.strokeRect(cx - 0.65 * s, cy, 1.30 * s, 0.15 * s);
+
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                    ctx.strokeRect(cx + 0.44 * s, cy + 0.15 * s, 0.16 * s, 0.90 * s);
+                }
+            } else if (key === 'car') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(cx - 0.72 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
+                    ctx.fillRect(cx + 0.52 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
+                    strokeSolid(4);
+                    ctx.strokeRect(cx - 0.72 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
+                    ctx.strokeRect(cx + 0.52 * s, cy + 0.25 * s, 0.20 * s, 0.50 * s);
+
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.fillRect(cx - 0.52 * s, cy - 0.45 * s, 1.04 * s, 0.50 * s);
+                    ctx.strokeRect(cx - 0.52 * s, cy - 0.45 * s, 1.04 * s, 0.50 * s);
+
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(cx - 0.65 * s, cy + 0.05 * s, 1.30 * s, 0.45 * s);
+                    ctx.strokeRect(cx - 0.65 * s, cy + 0.05 * s, 1.30 * s, 0.45 * s);
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(cx - 0.42 * s, cy + 0.25 * s, 0.11 * s, 0, Math.PI * 2);
+                    ctx.arc(cx + 0.42 * s, cy + 0.25 * s, 0.11 * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#1e293b';
+                    [
+                        [-0.72, 0.31], [0.52, 0.31],
+                        [-0.72, -0.81], [0.52, -0.81]
+                    ].forEach(([rx, rz]) => {
+                        ctx.fillRect(cx + rx * s, cy + rz * s, 0.20 * s, 0.50 * s);
+                    });
+
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(cx - 0.65 * s, cy - 1.05 * s, 1.30 * s, 2.10 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.65 * s, cy - 1.05 * s, 1.30 * s, 2.10 * s);
+
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.fillRect(cx - 0.52 * s, cy - 0.90 * s, 1.04 * s, 1.45 * s);
+                    ctx.strokeRect(cx - 0.52 * s, cy - 0.90 * s, 1.04 * s, 1.45 * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 0.52 * s, cy + 0.25 * s);
+                    ctx.lineTo(cx + 0.52 * s, cy + 0.25 * s);
+                    ctx.moveTo(cx - 0.52 * s, cy - 0.75 * s);
+                    ctx.lineTo(cx + 0.52 * s, cy - 0.75 * s);
+                    ctx.stroke();
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 0.90 * s, cy + 0.05 * s);
+                    ctx.lineTo(cx - 0.75 * s, cy - 0.45 * s);
+                    ctx.lineTo(cx + 0.25 * s, cy - 0.45 * s);
+                    ctx.lineTo(cx + 0.55 * s, cy + 0.05 * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(cx - 1.05 * s, cy + 0.05 * s, 2.10 * s, 0.45 * s);
+                    ctx.strokeRect(cx - 1.05 * s, cy + 0.05 * s, 2.10 * s, 0.45 * s);
+
+                    ctx.fillStyle = '#1e293b';
+                    [cx - 0.56 * s, cx + 0.56 * s].forEach(wx => {
+                        ctx.beginPath();
+                        ctx.arc(wx, cy + 0.50 * s, 0.25 * s, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                }
+            } else if (key === 'handle') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.arc(cx - 0.65 * s, cy, 0.42 * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.beginPath();
+                    ctx.arc(cx - 0.65 * s, cy, 0.18 * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.roundRect(cx - 0.76 * s, cy - 0.11 * s, 1.72 * s, 0.22 * s, 0.08 * s);
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(cx - 1.07 * s, cy - 0.60 * s, 0.84 * s, 0.12 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 1.07 * s, cy - 0.60 * s, 0.84 * s, 0.12 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 0.83 * s, cy - 0.48 * s, 0.36 * s, 0.06 * s);
+                    ctx.strokeRect(cx - 0.83 * s, cy - 0.48 * s, 0.36 * s, 0.06 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 0.76 * s, cy - 0.42 * s, 0.22 * s, 0.40 * s);
+                    ctx.strokeRect(cx - 0.76 * s, cy - 0.42 * s, 0.22 * s, 0.40 * s);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(cx - 0.76 * s, cy - 0.02 * s, 1.72 * s, 0.16 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.76 * s, cy - 0.02 * s, 1.72 * s, 0.16 * s);
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(cx - 0.60 * s, cy - 0.42 * s, 0.12 * s, 0.84 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.60 * s, cy - 0.42 * s, 0.12 * s, 0.84 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 0.48 * s, cy - 0.18 * s, 0.06 * s, 0.36 * s);
+                    ctx.strokeRect(cx - 0.48 * s, cy - 0.18 * s, 0.06 * s, 0.36 * s);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - 0.42 * s, cy - 0.11 * s, 0.40 * s, 0.22 * s);
+                    ctx.strokeRect(cx - 0.42 * s, cy - 0.11 * s, 0.40 * s, 0.22 * s);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(cx - 0.02 * s, cy - 0.11 * s, 0.16 * s, 0.22 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.02 * s, cy - 0.11 * s, 0.16 * s, 0.22 * s);
+                }
+            } else if (key === 'bolt') {
+                const R = 0.68;
+                const a = R * Math.cos(Math.PI / 6);
+                const r = 0.34;
+
+                if (view === 'PV') {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
+
+                    ctx.lineWidth = 2.5;
+                    for (let fy = 0.25; fy <= 0.75; fy += 0.12) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - r * s, cy + fy * s);
+                        ctx.lineTo(cx + r * s, cy + fy * s);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(cx - R * s, cy - 0.85 * s, 2 * R * s, 0.50 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - R * s, cy - 0.85 * s, 2 * R * s, 0.50 * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - (R / 2) * s, cy - 0.85 * s);
+                    ctx.lineTo(cx - (R / 2) * s, cy - 0.35 * s);
+                    ctx.moveTo(cx + (R / 2) * s, cy - 0.85 * s);
+                    ctx.lineTo(cx + (R / 2) * s, cy - 0.35 * s);
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const ang = (i * Math.PI) / 3;
+                        const px = cx + R * Math.cos(ang) * s;
+                        const py = cy + R * Math.sin(ang) * s;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    strokeHidden();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r * s, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - r * s, cy - 0.35 * s, 2 * r * s, 1.20 * s);
+
+                    ctx.lineWidth = 2.5;
+                    for (let fy = 0.25; fy <= 0.75; fy += 0.12) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx - r * s, cy + fy * s);
+                        ctx.lineTo(cx + r * s, cy + fy * s);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(cx - a * s, cy - 0.85 * s, 2 * a * s, 0.50 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - a * s, cy - 0.85 * s, 2 * a * s, 0.50 * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - 0.85 * s);
+                    ctx.lineTo(cx, cy - 0.35 * s);
+                    ctx.stroke();
+                }
+            } else if (key === 'bracket') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.fillRect(cx - 0.75 * s, cy - 0.75 * s, 1.50 * s, 1.25 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.75 * s, cy - 0.75 * s, 1.50 * s, 1.25 * s);
+
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(cx - 0.75 * s, cy + 0.50 * s, 1.50 * s, 0.25 * s);
+                    ctx.strokeRect(cx - 0.75 * s, cy + 0.50 * s, 1.50 * s, 0.25 * s);
+
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.fillRect(cx - 0.10 * s, cy - 0.55 * s, 0.20 * s, 1.05 * s);
+                    ctx.strokeRect(cx - 0.10 * s, cy - 0.55 * s, 0.20 * s, 1.05 * s);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 1.30 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 1.30 * s);
+
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.fillRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 0.25 * s);
+                    ctx.strokeRect(cx - 0.75 * s, cy - 0.65 * s, 1.50 * s, 0.25 * s);
+
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.fillRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
+                    ctx.strokeRect(cx - 0.10 * s, cy - 0.40 * s, 0.20 * s, 0.85 * s);
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 0.65 * s, cy - 0.75 * s);
+                    ctx.lineTo(cx - 0.40 * s, cy - 0.75 * s);
+                    ctx.lineTo(cx - 0.40 * s, cy + 0.50 * s);
+                    ctx.lineTo(cx + 0.65 * s, cy + 0.50 * s);
+                    ctx.lineTo(cx + 0.65 * s, cy + 0.75 * s);
+                    ctx.lineTo(cx - 0.65 * s, cy + 0.75 * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#93c5fd';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 0.40 * s, cy - 0.55 * s);
+                    ctx.lineTo(cx - 0.40 * s, cy + 0.50 * s);
+                    ctx.lineTo(cx + 0.45 * s, cy + 0.50 * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(4);
+                    ctx.stroke();
+                }
+            } else if (key === 'cube') {
+                const h = 0.65;
+                ctx.fillStyle = '#60a5fa';
+                ctx.fillRect(cx - h * s, cy - h * s, 2 * h * s, 2 * h * s);
+                strokeSolid(5);
+                ctx.strokeRect(cx - h * s, cy - h * s, 2 * h * s, 2 * h * s);
+            } else if (key === 'cuboid') {
+                if (view === 'PV') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(cx - 0.85 * s, cy - 0.65 * s, 1.70 * s, 1.30 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.85 * s, cy - 0.65 * s, 1.70 * s, 1.30 * s);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.fillRect(cx - 0.85 * s, cy - 0.45 * s, 1.70 * s, 0.90 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.85 * s, cy - 0.45 * s, 1.70 * s, 0.90 * s);
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.fillRect(cx - 0.45 * s, cy - 0.65 * s, 0.90 * s, 1.30 * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - 0.45 * s, cy - 0.65 * s, 0.90 * s, 1.30 * s);
+                }
+            } else if (key === 'tetrahedron') {
+                const R = 0.82;
+                const vx = R * Math.cos(Math.PI / 6);
+                const vzBack = -R * Math.sin(Math.PI / 6);
+                const vzFront = R;
+                const yBot = -0.65;
+                const yTop = 0.75;
+
+                if (view === 'PV') {
+                    ctx.fillStyle = '#f87171';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - vx * s, cy - yBot * s);
+                    ctx.lineTo(cx + vx * s, cy - yBot * s);
+                    ctx.lineTo(cx, cy - yTop * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - yBot * s);
+                    ctx.lineTo(cx, cy - yTop * s);
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy + vzFront * s);
+                    ctx.lineTo(cx - vx * s, cy + vzBack * s);
+                    ctx.lineTo(cx + vx * s, cy + vzBack * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy + vzFront * s);
+                    ctx.lineTo(cx, cy);
+                    ctx.moveTo(cx - vx * s, cy + vzBack * s);
+                    ctx.lineTo(cx, cy);
+                    ctx.moveTo(cx + vx * s, cy + vzBack * s);
+                    ctx.lineTo(cx, cy);
+                    ctx.stroke();
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(cx + vzBack * s, cy - yBot * s);
+                    ctx.lineTo(cx + vzFront * s, cy - yBot * s);
+                    ctx.lineTo(cx, cy - yTop * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+                }
+            } else if (key === 'pyramid') {
+                const b = 0.70;
+                const yBot = -0.65;
+                const yTop = 0.75;
+
+                if (view === 'PV' || view === 'PL') {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - b * s, cy - yBot * s);
+                    ctx.lineTo(cx + b * s, cy - yBot * s);
+                    ctx.lineTo(cx, cy - yTop * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(cx - b * s, cy - b * s, 2 * b * s, 2 * b * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - b * s, cy - b * s, 2 * b * s, 2 * b * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - b * s, cy - b * s);
+                    ctx.lineTo(cx + b * s, cy + b * s);
+                    ctx.moveTo(cx + b * s, cy - b * s);
+                    ctx.lineTo(cx - b * s, cy + b * s);
+                    ctx.stroke();
+                }
+            } else if (key === 'cylinder') {
+                const R = 0.65;
+                const h = 0.70;
+
+                if (view === 'PV' || view === 'PL') {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
+
+                    ctx.strokeStyle = '#065f46';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([14, 6, 3, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - (h + 0.14) * s);
+                    ctx.lineTo(cx, cy + (h + 0.14) * s);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#065f46';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([14, 6, 3, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx - (R + 0.14) * s, cy);
+                    ctx.lineTo(cx + (R + 0.14) * s, cy);
+                    ctx.moveTo(cx, cy - (R + 0.14) * s);
+                    ctx.lineTo(cx, cy + (R + 0.14) * s);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            } else if (key === 'cone') {
+                const R = 0.68;
+                const yBot = -0.65;
+                const yTop = 0.75;
+
+                if (view === 'PV' || view === 'PL') {
+                    ctx.fillStyle = '#fb923c';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - R * s, cy - yBot * s);
+                    ctx.lineTo(cx + R * s, cy - yBot * s);
+                    ctx.lineTo(cx, cy - yTop * s);
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#9a3412';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([14, 6, 3, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - (yTop + 0.14) * s);
+                    ctx.lineTo(cx, cy - (yBot - 0.14) * s);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#fed7aa';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R * s, 0, Math.PI * 2);
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#9a3412';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([14, 6, 3, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx - (R + 0.14) * s, cy);
+                    ctx.lineTo(cx + (R + 0.14) * s, cy);
+                    ctx.moveTo(cx, cy - (R + 0.14) * s);
+                    ctx.lineTo(cx, cy + (R + 0.14) * s);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (key === 'pentagonal_prism') {
+                const R = 0.72;
+                const h = 0.70;
+                const verts = [];
+                for (let i = 0; i < 5; i++) {
+                    const ang = Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                    verts.push({ x: R * Math.cos(ang), z: R * Math.sin(ang) });
+                }
+                const xMin = Math.min(...verts.map(v => v.x));
+                const xMax = Math.max(...verts.map(v => v.x));
+                const zMin = Math.min(...verts.map(v => v.z));
+                const zMax = Math.max(...verts.map(v => v.z));
+
+                if (view === 'PV') {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillRect(cx + xMin * s, cy - h * s, (xMax - xMin) * s, 2 * h * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx + xMin * s, cy - h * s, (xMax - xMin) * s, 2 * h * s);
+
+                    [verts[1].x, verts[0].x, verts[4].x].forEach(vx => {
+                        ctx.beginPath();
+                        ctx.moveTo(cx + vx * s, cy - h * s);
+                        ctx.lineTo(cx + vx * s, cy + h * s);
+                        ctx.stroke();
+                    });
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.beginPath();
+                    verts.forEach((v, idx) => {
+                        const px = cx + v.x * s;
+                        const py = cy + v.z * s;
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#8b5cf6';
+                    ctx.fillRect(cx + zMin * s, cy - h * s, (zMax - zMin) * s, 2 * h * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx + zMin * s, cy - h * s, (zMax - zMin) * s, 2 * h * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx + verts[1].z * s, cy - h * s);
+                    ctx.lineTo(cx + verts[1].z * s, cy + h * s);
+                    ctx.stroke();
+                }
+            } else if (key === 'hexagonal_prism') {
+                const R = 0.72;
+                const a = R * Math.cos(Math.PI / 6);
+                const h = 0.70;
+
+                if (view === 'PV') {
+                    ctx.fillStyle = '#f472b6';
+                    ctx.fillRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx - (R / 2) * s, cy - h * s);
+                    ctx.lineTo(cx - (R / 2) * s, cy + h * s);
+                    ctx.moveTo(cx + (R / 2) * s, cy - h * s);
+                    ctx.lineTo(cx + (R / 2) * s, cy + h * s);
+                    ctx.stroke();
+                } else if (view === 'PO') {
+                    ctx.fillStyle = '#f9a8d4';
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const ang = (i * Math.PI) / 3;
+                        const px = cx + R * Math.cos(ang) * s;
+                        const py = cy + R * Math.sin(ang) * s;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    strokeSolid(5);
+                    ctx.stroke();
+                } else if (view === 'PL') {
+                    ctx.fillStyle = '#ec4899';
+                    ctx.fillRect(cx - a * s, cy - h * s, 2 * a * s, 2 * h * s);
+                    strokeSolid(5);
+                    ctx.strokeRect(cx - a * s, cy - h * s, 2 * a * s, 2 * h * s);
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - h * s);
+                    ctx.lineTo(cx, cy + h * s);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 6. MODELLI 3D AL CENTRO DEL TRIEDRO
+        // =========================================================================
+        let forcedColor = null;
+
+        function addMeshWithEdges(parent, geometry, colorHex, x = 0, y = 0, z = 0) {
+            const mat = new THREE.MeshLambertMaterial({
+                color: forcedColor !== null ? forcedColor : colorHex,
+                side: THREE.DoubleSide
+            });
+            const mesh = new THREE.Mesh(geometry, mat);
+            mesh.position.set(x, y, z);
+
+            const edges = new THREE.EdgesGeometry(geometry, 24);
+            const line = new THREE.LineSegments(
+                edges,
+                new THREE.LineBasicMaterial({ color: 0x0f172a })
+            );
+            mesh.add(line);
+
+            parent.add(mesh);
+            return mesh;
+        }
+
+        function buildObject3D(key) {
+            while (objectGroup.children.length > 0) {
+                objectGroup.remove(objectGroup.children[0]);
+            }
+
+            // Tutti i solidi geometrici in un solo grigio-azzurro (#c9d3de)
+            forcedColor = SOLID_KEYS.includes(key) ? 0xc9d3de : null;
+
+            if (key === 'house') {
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.90, 1.10, 1.40), 0xfde68a, 0, -0.30, 0);
+
+                const roofShape = new THREE.Shape();
+                roofShape.moveTo(-0.85, 0);
+                roofShape.lineTo(0.85, 0);
+                roofShape.lineTo(0, 0.70);
+                roofShape.closePath();
+
+                const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 2.20, bevelEnabled: false });
+                roofGeo.rotateY(Math.PI / 2);
+                roofGeo.translate(-1.10, 0.25, 0);
+                addMeshWithEdges(objectGroup, roofGeo, 0x4ade80, 0, 0, 0);
+
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.36, 0.72, 0.36), 0xcbd5e1, 0.65, 0.79, -0.45);
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.44, 0.65, 0.04), 0x92400e, -0.30, -0.525, 0.71);
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.40, 0.36, 0.04), 0xbae6fd, 0.45, -0.13, 0.71);
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.04, 0.36, 0.40), 0xbae6fd, -0.96, -0.13, 0);
+            } else if (key === 'chair') {
+                buildChair3D();
+            } else if (key === 'car') {
+                buildCar3D();
+            } else if (key === 'handle') {
+                buildHandle3D();
+            } else if (key === 'bolt') {
+                buildBolt3D();
+            } else if (key === 'bracket') {
+                buildBracket3D();
+            } else if (key === 'cube') {
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.30, 1.30, 1.30), 0x60a5fa, 0, 0, 0);
+            } else if (key === 'cuboid') {
+                addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.70, 1.30, 0.90), 0x38bdf8, 0, 0, 0);
+            } else if (key === 'tetrahedron') {
+                buildTetrahedron3D();
+            } else if (key === 'pyramid') {
+                buildPyramid3D();
+            } else if (key === 'cylinder') {
+                addMeshWithEdges(objectGroup, new THREE.CylinderGeometry(0.65, 0.65, 1.40, 36), 0x34d399, 0, 0, 0);
+            } else if (key === 'cone') {
+                addMeshWithEdges(objectGroup, new THREE.ConeGeometry(0.68, 1.40, 36), 0xfb923c, 0, 0.05, 0);
+            } else if (key === 'pentagonal_prism') {
+                buildPolygonPrism3D(5, 0.72, 1.40, 0xa78bfa, Math.PI / 2);
+            } else if (key === 'hexagonal_prism') {
+                buildPolygonPrism3D(6, 0.72, 1.40, 0xf472b6, 0);
+            }
+        }
+
+        function buildTetrahedron3D() {
+            const R = 0.82;
+            const vx = R * Math.cos(Math.PI / 6);
+            const vzBack = -R * Math.sin(Math.PI / 6);
+            const vzFront = R;
+            const yBot = -0.65;
+            const yTop = 0.75;
+
+            const v0 = [0, yBot, vzFront];
+            const v1 = [-vx, yBot, vzBack];
+            const v2 = [vx, yBot, vzBack];
+            const v3 = [0, yTop, 0];
+
+            const positions = new Float32Array([
+                ...v0, ...v1, ...v2,
+                ...v0, ...v2, ...v3,
+                ...v2, ...v1, ...v3,
+                ...v1, ...v0, ...v3
+            ]);
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.computeVertexNormals();
+            addMeshWithEdges(objectGroup, geo, 0xf87171, 0, 0, 0);
+        }
+
+        function buildPyramid3D() {
+            const b = 0.70;
+            const yBot = -0.65;
+            const yTop = 0.75;
+
+            const p0 = [-b, yBot, b];
+            const p1 = [b, yBot, b];
+            const p2 = [b, yBot, -b];
+            const p3 = [-b, yBot, -b];
+            const apex = [0, yTop, 0];
+
+            const positions = new Float32Array([
+                ...p0, ...p2, ...p1,
+                ...p0, ...p3, ...p2,
+                ...p0, ...p1, ...apex,
+                ...p1, ...p2, ...apex,
+                ...p2, ...p3, ...apex,
+                ...p3, ...p0, ...apex
+            ]);
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.computeVertexNormals();
+            addMeshWithEdges(objectGroup, geo, 0xfbbf24, 0, 0, 0);
+        }
+
+        function buildPolygonPrism3D(sides, radius, height, colorHex, startAngle) {
+            const shape = new THREE.Shape();
+            for (let i = 0; i < sides; i++) {
+                const ang = startAngle + (i * 2 * Math.PI) / sides;
+                const px = radius * Math.cos(ang);
+                const py = radius * Math.sin(ang);
+                if (i === 0) shape.moveTo(px, py);
+                else shape.lineTo(px, py);
+            }
+            shape.closePath();
+
+            const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+            geo.rotateX(Math.PI / 2);
+            geo.translate(0, height / 2, 0);
+            addMeshWithEdges(objectGroup, geo, colorHex, 0, 0, 0);
+        }
+
+        function buildChair3D() {
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.30, 0.15, 1.30), 0xfbbf24, 0, -0.075, 0);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 0.90, 0.16), 0xb45309, -0.52, -0.60, 0.52);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 0.90, 0.16), 0xb45309, 0.52, -0.60, 0.52);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 2.10, 0.17), 0xd97706, -0.52, 0, -0.565);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.16, 2.10, 0.17), 0xd97706, 0.52, 0, -0.565);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.88, 0.65, 0.12), 0xf59e0b, 0, 0.72, -0.565);
+        }
+
+        function buildCar3D() {
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.30, 0.45, 2.10), 0x3b82f6, 0, -0.275, 0);
+
+            const cabinShape = new THREE.Shape();
+            cabinShape.moveTo(-0.90, 0);
+            cabinShape.lineTo(-0.75, 0.50);
+            cabinShape.lineTo(0.25, 0.50);
+            cabinShape.lineTo(0.55, 0);
+            cabinShape.closePath();
+
+            const cabinGeo = new THREE.ExtrudeGeometry(cabinShape, { depth: 1.04, bevelEnabled: false });
+            cabinGeo.rotateY(-Math.PI / 2);
+            cabinGeo.translate(0.52, -0.05, 0);
+            addMeshWithEdges(objectGroup, cabinGeo, 0x93c5fd, 0, 0, 0);
+
+            const wheelGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.20, 24);
+            wheelGeo.rotateZ(Math.PI / 2);
+            [
+                [-0.62, -0.50, 0.56],
+                [0.62, -0.50, 0.56],
+                [-0.62, -0.50, -0.56],
+                [0.62, -0.50, -0.56]
+            ].forEach(([wx, wy, wz]) => {
+                addMeshWithEdges(objectGroup, wheelGeo, 0x1e293b, wx, wy, wz);
+            });
+
+            const lightGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16);
+            lightGeo.rotateX(Math.PI / 2);
+            addMeshWithEdges(objectGroup, lightGeo, 0xfde047, -0.42, -0.25, 1.06);
+            addMeshWithEdges(objectGroup, lightGeo, 0xfde047, 0.42, -0.25, 1.06);
+
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.24, 0.12, 0.04), 0xef4444, -0.42, -0.25, -1.06);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.24, 0.12, 0.04), 0xef4444, 0.42, -0.25, -1.06);
+        }
+
+        function buildHandle3D() {
+            const rosetteGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 32);
+            rosetteGeo.rotateX(Math.PI / 2);
+            addMeshWithEdges(objectGroup, rosetteGeo, 0x94a3b8, -0.65, 0, -0.54);
+
+            const collarGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 24);
+            collarGeo.rotateX(Math.PI / 2);
+            addMeshWithEdges(objectGroup, collarGeo, 0xcbd5e1, -0.65, 0, -0.45);
+
+            const neckGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.48, 24);
+            neckGeo.rotateX(Math.PI / 2);
+            addMeshWithEdges(objectGroup, neckGeo, 0xcbd5e1, -0.65, 0, -0.18);
+
+            const leverShape = new THREE.Shape();
+            const lx0 = -0.76, lx1 = 0.96, ly0 = -0.11, ly1 = 0.11, lr = 0.08;
+            leverShape.moveTo(lx0 + lr, ly0);
+            leverShape.lineTo(lx1 - lr, ly0);
+            leverShape.quadraticCurveTo(lx1, ly0, lx1, ly0 + lr);
+            leverShape.lineTo(lx1, ly1 - lr);
+            leverShape.quadraticCurveTo(lx1, ly1, lx1 - lr, ly1);
+            leverShape.lineTo(lx0 + lr, ly1);
+            leverShape.quadraticCurveTo(lx0, ly1, lx0, ly1 - lr);
+            leverShape.lineTo(lx0, ly0 + lr);
+            leverShape.quadraticCurveTo(lx0, ly0, lx0 + lr, ly0);
+
+            const leverGeo = new THREE.ExtrudeGeometry(leverShape, { depth: 0.16, bevelEnabled: false });
+            leverGeo.translate(0, 0, -0.02);
+            addMeshWithEdges(objectGroup, leverGeo, 0xe2e8f0, 0, 0, 0);
+        }
+
+        function buildBolt3D() {
+            const R = 0.68;
+            const r = 0.34;
+
+            const headShape = new THREE.Shape();
+            for (let i = 0; i < 6; i++) {
+                const ang = (i * Math.PI) / 3;
+                const px = R * Math.cos(ang);
+                const py = R * Math.sin(ang);
+                if (i === 0) headShape.moveTo(px, py);
+                else headShape.lineTo(px, py);
+            }
+            headShape.closePath();
+
+            const headGeo = new THREE.ExtrudeGeometry(headShape, { depth: 0.50, bevelEnabled: false });
+            headGeo.rotateX(Math.PI / 2);
+            headGeo.translate(0, 0.85, 0);
+            addMeshWithEdges(objectGroup, headGeo, 0x94a3b8, 0, 0, 0);
+
+            const shaftGeo = new THREE.CylinderGeometry(r, r, 1.20, 32);
+            addMeshWithEdges(objectGroup, shaftGeo, 0xcbd5e1, 0, -0.25, 0);
+
+            for (let fy = -0.75; fy <= -0.25; fy += 0.12) {
+                const ringGeo = new THREE.TorusGeometry(r + 0.006, 0.008, 8, 32);
+                ringGeo.rotateX(Math.PI / 2);
+                const ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x334155 }));
+                ringMesh.position.set(0, fy, 0);
+                objectGroup.add(ringMesh);
+            }
+        }
+
+        function buildBracket3D() {
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.50, 0.25, 1.30), 0x3b82f6, 0, -0.625, 0);
+            addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.50, 1.25, 0.25), 0x60a5fa, 0, 0.125, -0.525);
+
+            const ribShape = new THREE.Shape();
+            ribShape.moveTo(-0.40, -0.50);
+            ribShape.lineTo(0.45, -0.50);
+            ribShape.lineTo(-0.40, 0.55);
+            ribShape.closePath();
+
+            const ribGeo = new THREE.ExtrudeGeometry(ribShape, { depth: 0.20, bevelEnabled: false });
+            ribGeo.rotateY(-Math.PI / 2);
+            ribGeo.translate(0.10, 0, 0);
+            addMeshWithEdges(objectGroup, ribGeo, 0x93c5fd, 0, 0, 0);
+        }
+
+        // =========================================================================
+        // 7. RAGGI DI PROIEZIONE E ARCHI DEL COMPASSO
+        // =========================================================================
+        function getKeyPointsForObject(key) {
+            if (key === 'house') {
+                return [
+                    [-1.10, 0.25, 0.85],
+                    [1.10, 0.25, 0.85],
+                    [-1.10, 0.25, -0.85],
+                    [1.10, 0.25, -0.85],
+                    [-1.10, 0.95, 0.0],
+                    [1.10, 0.95, 0.0],
+                    [-0.95, -0.85, 0.70],
+                    [0.95, -0.85, 0.70],
+                    [-0.95, -0.85, -0.70],
+                    [0.95, -0.85, -0.70],
+                    [-0.95, 0.25, 0.70],
+                    [0.95, 0.25, 0.70],
+                    [-0.95, 0.25, -0.70],
+                    [0.95, 0.25, -0.70],
+                    [0.47, 1.15, -0.63],
+                    [0.83, 1.15, -0.63],
+                    [0.47, 1.15, -0.27],
+                    [0.83, 1.15, -0.27],
+                    [0.47, 0.43, -0.63],
+                    [0.83, 0.43, -0.27],
+                    [-0.52, -0.85, 0.71],
+                    [-0.08, -0.85, 0.71],
+                    [-0.52, -0.20, 0.71],
+                    [-0.08, -0.20, 0.71],
+                    [0.25, -0.31, 0.71],
+                    [0.65, -0.31, 0.71],
+                    [0.25, 0.05, 0.71],
+                    [0.65, 0.05, 0.71],
+                    [-0.96, -0.31, -0.20],
+                    [-0.96, -0.31, 0.20],
+                    [-0.96, 0.05, -0.20],
+                    [-0.96, 0.05, 0.20]
+                ];
+            }
+            if (key === 'chair') {
+                return [
+                    [-0.65, 0.0, 0.65],
+                    [0.65, 0.0, 0.65],
+                    [-0.65, 0.0, -0.65],
+                    [0.65, 0.0, -0.65],
+                    [-0.65, -0.15, 0.65],
+                    [0.65, -0.15, 0.65],
+                    [-0.65, -0.15, -0.65],
+                    [0.65, -0.15, -0.65],
+                    [-0.60, -0.15, 0.60],
+                    [-0.44, -0.15, 0.60],
+                    [-0.60, -0.15, 0.44],
+                    [-0.44, -0.15, 0.44],
+                    [0.44, -0.15, 0.60],
+                    [0.60, -0.15, 0.60],
+                    [0.44, -0.15, 0.44],
+                    [0.60, -0.15, 0.44],
+                    [-0.60, -1.05, 0.60],
+                    [-0.44, -1.05, 0.60],
+                    [-0.60, -1.05, 0.44],
+                    [-0.44, -1.05, 0.44],
+                    [0.44, -1.05, 0.60],
+                    [0.60, -1.05, 0.60],
+                    [0.44, -1.05, 0.44],
+                    [0.60, -1.05, 0.44],
+                    [-0.60, -1.05, -0.48],
+                    [-0.44, -1.05, -0.48],
+                    [-0.60, -1.05, -0.65],
+                    [-0.44, -1.05, -0.65],
+                    [0.44, -1.05, -0.48],
+                    [0.60, -1.05, -0.48],
+                    [0.44, -1.05, -0.65],
+                    [0.60, -1.05, -0.65],
+                    [-0.60, 1.05, -0.65],
+                    [-0.44, 1.05, -0.65],
+                    [-0.60, 1.05, -0.48],
+                    [-0.44, 1.05, -0.48],
+                    [0.44, 1.05, -0.65],
+                    [0.60, 1.05, -0.65],
+                    [0.44, 1.05, -0.48],
+                    [0.60, 1.05, -0.48],
+                    [-0.44, 0.395, -0.505],
+                    [0.44, 0.395, -0.505],
+                    [-0.44, 0.395, -0.625],
+                    [0.44, 0.395, -0.625]
+                ];
+            }
+            if (key === 'car') {
+                return [
+                    [-0.65, -0.50, 1.05],
+                    [0.65, -0.50, 1.05],
+                    [-0.52, 0.45, -0.75],
+                    [0.52, 0.45, 0.25],
+                    [-0.65, -0.05, -1.05],
+                    [0.72, -0.75, 0.56]
+                ];
+            }
+            if (key === 'handle') {
+                return [
+                    [-1.07, 0.42, -0.54],
+                    [-0.65, 0.42, -0.54],
+                    [-0.65, -0.42, -0.54],
+                    [-0.76, 0.11, -0.02],
+                    [0.96, 0.11, 0.14],
+                    [0.96, -0.11, 0.14]
+                ];
+            }
+            if (key === 'bolt') {
+                const R = 0.68;
+                const a = R * Math.cos(Math.PI / 6);
+                const r = 0.34;
+                return [
+                    [-R, 0.85, 0.0],
+                    [R, 0.85, 0.0],
+                    [0.0, 0.85, a],
+                    [0.0, 0.85, -a],
+                    [-r, -0.85, r],
+                    [r, -0.85, -r]
+                ];
+            }
+            if (key === 'cube') {
+                return [
+                    [-0.65, 0.65, 0.65],
+                    [0.65, 0.65, 0.65],
+                    [-0.65, 0.65, -0.65],
+                    [0.65, 0.65, -0.65],
+                    [-0.65, -0.65, 0.65],
+                    [0.65, -0.65, 0.65],
+                    [-0.65, -0.65, -0.65],
+                    [0.65, -0.65, -0.65]
+                ];
+            }
+            if (key === 'cuboid') {
+                return [
+                    [-0.85, 0.65, 0.45],
+                    [0.85, 0.65, 0.45],
+                    [-0.85, 0.65, -0.45],
+                    [0.85, 0.65, -0.45],
+                    [-0.85, -0.65, 0.45],
+                    [0.85, -0.65, 0.45],
+                    [-0.85, -0.65, -0.45],
+                    [0.85, -0.65, -0.45]
+                ];
+            }
+            if (key === 'tetrahedron') {
+                const R = 0.82;
+                const vx = R * Math.cos(Math.PI / 6);
+                const vzBack = -R * Math.sin(Math.PI / 6);
+                return [
+                    [0.0, 0.75, 0.0],
+                    [0.0, -0.65, R],
+                    [-vx, -0.65, vzBack],
+                    [vx, -0.65, vzBack]
+                ];
+            }
+            if (key === 'pyramid') {
+                return [
+                    [0.0, 0.75, 0.0],
+                    [-0.70, -0.65, 0.70],
+                    [0.70, -0.65, 0.70],
+                    [-0.70, -0.65, -0.70],
+                    [0.70, -0.65, -0.70]
+                ];
+            }
+            if (key === 'cylinder') {
+                return [
+                    [-0.65, 0.70, 0.0],
+                    [0.65, 0.70, 0.0],
+                    [0.0, 0.70, 0.65],
+                    [0.0, 0.70, -0.65],
+                    [-0.65, -0.70, 0.0],
+                    [0.65, -0.70, 0.0],
+                    [0.0, -0.70, 0.65],
+                    [0.0, -0.70, -0.65]
+                ];
+            }
+            if (key === 'cone') {
+                return [
+                    [0.0, 0.75, 0.0],
+                    [-0.68, -0.65, 0.0],
+                    [0.68, -0.65, 0.0],
+                    [0.0, -0.65, 0.68],
+                    [0.0, -0.65, -0.68]
+                ];
+            }
+            if (key === 'pentagonal_prism') {
+                const R = 0.72;
+                const pts = [];
+                for (let i = 0; i < 5; i++) {
+                    const ang = Math.PI / 2 + (i * 2 * Math.PI) / 5;
+                    const px = R * Math.cos(ang);
+                    const pz = R * Math.sin(ang);
+                    pts.push([px, 0.70, pz]);
+                    pts.push([px, -0.70, pz]);
+                }
+                return pts;
+            }
+            if (key === 'hexagonal_prism') {
+                const R = 0.72;
+                const pts = [];
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i * Math.PI) / 3;
+                    const px = R * Math.cos(ang);
+                    const pz = R * Math.sin(ang);
+                    pts.push([px, 0.70, pz]);
+                    pts.push([px, -0.70, pz]);
+                }
+                return pts;
+            }
+            return [
+                [-0.75, 0.75, -0.65],
+                [0.75, 0.75, -0.40],
+                [-0.75, -0.75, 0.65],
+                [0.75, -0.75, 0.65],
+                [0.0, 0.55, -0.40],
+                [0.0, -0.50, 0.45]
+            ];
+        }
+
+        function buildProjectionRays(key) {
+            while (rays3DGroup.children.length > 0) rays3DGroup.remove(rays3DGroup.children[0]);
+            while (sheetArcsGroup.children.length > 0) sheetArcsGroup.remove(sheetArcsGroup.children[0]);
+
+            const pts = getKeyPointsForObject(key);
+
+            pts.forEach(([x, y, z]) => {
+                addDashedLine(rays3DGroup, [x, y, z], [x, y, -HALF], 0xdc2626);
+                addDashedLine(rays3DGroup, [x, y, z], [x, -HALF, z], 0x2563eb);
+                addDashedLine(rays3DGroup, [x, y, z], [HALF, y, z], 0x059669);
+
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.038, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+                );
+                dot.position.set(x, y, z);
+                rays3DGroup.add(dot);
+            });
+
+            buildCompassArcs(pts);
+        }
+
+        function addDashedLine(parent, p1, p2, colorHex) {
+            const geo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(...p1),
+                new THREE.Vector3(...p2)
+            ]);
+            const mat = new THREE.LineDashedMaterial({
+                color: colorHex,
+                dashSize: 0.14,
+                gapSize: 0.09,
+                transparent: true,
+                opacity: 0.72
+            });
+            const line = new THREE.Line(geo, mat);
+            line.computeLineDistances();
+            parent.add(line);
+        }
+
+        function buildCompassArcs(pts) {
+            const rValues = new Set();
+            const xValues = new Set();
+            const yValues = new Set();
+
+            pts.forEach(([x, y, z]) => {
+                const r = +(z + HALF).toFixed(3);
+                if (r > 0.05 && r < PLANE_SIZE - 0.05) rValues.add(r);
+                xValues.add(+x.toFixed(3));
+                yValues.add(+y.toFixed(3));
+            });
+
+            xValues.forEach(x => {
+                addDashedLine(sheetArcsGroup, [x, HALF, 0], [x, -HALF - PLANE_SIZE, 0], 0x3b82f6);
+            });
+
+            yValues.forEach(y => {
+                addDashedLine(sheetArcsGroup, [-HALF, y, 0], [HALF + PLANE_SIZE, y, 0], 0xef4444);
+            });
+
+            const centerX = HALF;
+            const centerY = -HALF;
+
+            rValues.forEach(r => {
+                const yPO = centerY - r;
+                const xPL = centerX + r;
+
+                addDashedLine(sheetArcsGroup, [-HALF, yPO, 0], [centerX, yPO, 0], 0x059669);
+                addDashedLine(sheetArcsGroup, [xPL, centerY, 0], [xPL, HALF, 0], 0x059669);
+
+                const curve = new THREE.EllipseCurve(
+                    centerX, centerY,
+                    r, r,
+                    -Math.PI / 2, 0,
+                    false,
+                    0
+                );
+                const points = curve.getPoints(36).map(p => new THREE.Vector3(p.x, p.y, 0));
+                const geo = new THREE.BufferGeometry().setFromPoints(points);
+                const mat = new THREE.LineDashedMaterial({
+                    color: 0x059669,
+                    dashSize: 0.14,
+                    gapSize: 0.08
+                });
+                const arc = new THREE.Line(geo, mat);
+                arc.computeLineDistances();
+                sheetArcsGroup.add(arc);
+            });
+        }
+
+        // =========================================================================
+        // 8. INTERAZIONE: APERTURA PIANI, SELEZIONE OGGETTI E TELECAMERA
+        // =========================================================================
+        function applyUnfold(t) {
+            unfoldProgress = Math.max(0, Math.min(1, t));
+
+            poPivotGroup.rotation.x = unfoldProgress * (Math.PI / 2);
+            plPivotGroup.rotation.y = unfoldProgress * (Math.PI / 2);
+
+            rays3DGroup.visible = showRays && unfoldProgress < 0.92;
+            sheetArcsGroup.visible = showRays && unfoldProgress >= 0.96;
+
+            const pct = Math.round(unfoldProgress * 100);
+            document.getElementById('unfold-slider').value = pct;
+            const badge = document.getElementById('state-badge');
+            badge.className = 'state-badge';
+            if (pct === 0) {
+                badge.textContent = 'Angolo 3D (0%)';
+            } else if (pct === 100) {
+                badge.textContent = 'Foglio aperto 2D (100%)';
+            } else {
+                badge.textContent = `Apertura piani: ${pct}%`;
+            }
+        }
+
+        function onSliderChange(val) {
+            targetUnfold = null;
+            applyUnfold(parseFloat(val) / 100);
+        }
+
+        function animateUnfold(target) {
+            targetUnfold = target;
+        }
+
+        function toggleRays(checked) {
+            showRays = checked;
+            applyUnfold(unfoldProgress);
+        }
+
+        function toggleObjectVisibility(checked) {
+            showObject = checked;
+            objectGroup.visible = checked;
+        }
+
+        function selectObject(key) {
+            currentObjectKey = key;
+            if (OBJECT_KEYS.includes(key)) {
+                lastObjectKey = key;
+            } else if (SOLID_KEYS.includes(key)) {
+                lastSolidKey = key;
+            }
+
+            [...OBJECT_KEYS, ...SOLID_KEYS].forEach(k => {
+                const btn = document.getElementById(`btn-obj-${k}`);
+                if (!btn) return;
+                btn.className = (k === key) ? 'sel-tab is-active' : 'sel-tab';
+            });
+
+            const data = OBJECT_DATA[key];
+            document.getElementById('info-title').textContent = data.title;
+            document.getElementById('info-intro').textContent = data.intro;
+            document.getElementById('info-pv').textContent = data.pv;
+            document.getElementById('info-po').textContent = data.po;
+            document.getElementById('info-pl').textContent = data.pl;
+            document.getElementById('info-work').textContent = data.work;
+
+            const isSolid = SOLID_KEYS.includes(key);
+            const viewerCol = document.getElementById('explorer-viewer-col');
+            const explorerAside = document.getElementById('explorer-aside');
+            const titleWrap = document.getElementById('info-title-wrap');
+            const introEl = document.getElementById('info-intro');
+            const viewsContainer = document.getElementById('info-views-container');
+            const workCard = document.getElementById('info-work-card');
+
+            if (isSolid) {
+                if (viewerCol) viewerCol.className = 'lg:col-span-8 flex flex-col gap-4';
+                explorerAside.classList.remove('hidden');
+                titleWrap.className = 'mb-2.5';
+                introEl.className = 'text-sm text-slate-600 leading-relaxed';
+                introEl.classList.remove('hidden');
+                viewsContainer.classList.add('hidden');
+                workCard.classList.add('hidden');
+            } else {
+                if (viewerCol) viewerCol.className = 'lg:col-span-12 flex flex-col gap-4';
+                explorerAside.classList.add('hidden');
+            }
+
+            buildObject3D(key);
+            updatePlaneTextures(key);
+            buildProjectionRays(key);
+            applyUnfold(unfoldProgress);
+            setTimeout(() => onWindowResize(), 0);
+        }
+
+        function setCameraView(mode) {
+            activeCameraMode = mode;
+
+            ['3d', 'iso', 'pv', 'po', 'pl', 'sheet'].forEach(k => {
+                const btn = document.getElementById(`cam-${k}`);
+                if (!btn) return;
+                btn.className = `cam-btn cam-${k}${k === mode ? ' is-active' : ''}`;
+                if (k === '3d') btn.style.color = '#1a1a1a';
+            });
+
+            if (mode === '3d') {
+                switchCamera(false);
+                animateUnfold(0);
+                camera.position.set(-5.2, 4.2, 6.8);
+                controls.target.set(0.0, -0.1, 0.0);
+                orthoCamera.zoom = 1;
+                orthoCamera.updateProjectionMatrix();
+            } else if (mode === 'iso') {
+                switchCamera(true);
+                animateUnfold(0);
+                orthoCamera.zoom = 1.15;
+                orthoCamera.updateProjectionMatrix();
+                camera.position.set(-6.8, 5.6, 6.8);
+                controls.target.set(0.0, -0.15, 0.0);
+            } else if (mode === 'pv') {
+                switchCamera(true);
+                animateUnfold(0);
+                orthoCamera.zoom = 1.8;
+                orthoCamera.updateProjectionMatrix();
+                camera.position.set(0, 0, 10);
+                controls.target.set(0, 0, 0);
+            } else if (mode === 'po') {
+                switchCamera(true);
+                animateUnfold(0);
+                orthoCamera.zoom = 1.8;
+                orthoCamera.updateProjectionMatrix();
+                camera.position.set(0, 10, 0.01);
+                controls.target.set(0, 0, 0);
+            } else if (mode === 'pl') {
+                switchCamera(true);
+                animateUnfold(0);
+                orthoCamera.zoom = 1.8;
+                orthoCamera.updateProjectionMatrix();
+                camera.position.set(-10, 0, 0);
+                controls.target.set(0, 0, 0);
+            } else if (mode === 'sheet') {
+                switchCamera(true);
+                animateUnfold(1);
+                orthoCamera.zoom = 1.0;
+                orthoCamera.updateProjectionMatrix();
+                camera.position.set(HALF, -HALF, 12);
+                controls.target.set(HALF, -HALF, -HALF);
+            }
+            controls.update();
+        }
+
+        // =========================================================================
+        // 10. LOOP DI ANIMAZIONE
+        // =========================================================================
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (targetUnfold !== null) {
+                const diff = targetUnfold - unfoldProgress;
+                if (Math.abs(diff) < 0.004) {
+                    applyUnfold(targetUnfold);
+                    targetUnfold = null;
+                } else {
+                    applyUnfold(unfoldProgress + diff * 0.1);
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+
+            if (exInitialized && currentSection === 'exercises' && exRenderer && exScene && exCamera) {
+                if (exControls) exControls.update();
+                exRenderer.render(exScene, exCamera);
+            }
+        }
+
+        // =========================================================================
+        // 11. MOTORE ESERCIZI INTERATTIVI
+        // =========================================================================
+        const EXERCISE_PUZZLES = [
+            { name: 'Es. 1', voxels: [[0,0,2]] },
+            { name: 'Es. 2', voxels: [[0,0,2], [1,0,2], [2,0,2]] },
+            { name: 'Es. 3', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2]] },
+            { name: 'Es. 4', voxels: [[0,0,0], [0,1,0], [0,2,0], [0,0,1], [0,1,1], [0,0,2], [1,0,2], [2,0,2]] },
+            { name: 'Es. 5', voxels: [[0,0,1], [0,1,1], [0,2,1], [1,2,1], [2,0,1], [2,1,1], [2,2,1]] },
+            { name: 'Es. 6', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
+            { name: 'Es. 7', voxels: [[0,0,0], [1,1,1], [2,2,2]] },
+            { name: 'Es. 8', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,2,0], [2,2,0], [2,0,0], [2,1,0], [2,0,1], [2,0,2], [2,1,2], [2,2,2]] },
+            { name: 'Es. 9', voxels: [[1,0,1], [0,1,1], [2,1,1], [1,1,0], [1,1,2], [1,2,1]] },
+            { name: 'Es. 10', voxels: [[0,0,2], [1,0,2], [0,1,1], [1,1,0], [2,1,0], [2,2,0], [0,2,1]] }
+        ];
+
+        let exInitialized = false;
+        let exScene, exCamera, exPerspCamera, exOrthoCamera, exRenderer, exControls;
+        let exVoxelsGroup, exBaseGroup, exGuidesGroup, exBeamsGroup;
+        let exRaycaster, exMouse;
+
+        let exMode = 'paint';
+        let exIndex = 0;
+        let exScore = 0;
+        let exBestScoreMap = new Map();
+        let minVoxelsCache = new Map();
+
+        let userVoxels = [];
+        let userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+        let selectedQuizOption = null;
+        let currentQuizChoices = [];
+
+        let activePaintBrush = 'pv';
+        let paintedFacesMap = new Map();
+
+        let activeShadowTorch = 'pv';
+        let userShadowGrids = {
+            pv: Array.from({ length: 3 }, () => [false, false, false]),
+            po: Array.from({ length: 3 }, () => [false, false, false]),
+            pl: Array.from({ length: 3 }, () => [false, false, false])
+        };
+        let exShadowTilesGroup;
+
+        function initExerciseEngine() {
+            if (exInitialized) {
+                loadExercise(exIndex);
+                return;
+            }
+            exInitialized = true;
+
+            const container = document.getElementById('ex-canvas-wrapper');
+            exScene = new THREE.Scene();
+
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 400;
+            const aspect = w / h;
+
+            exPerspCamera = new THREE.PerspectiveCamera(38, aspect, 0.1, 100);
+            exPerspCamera.position.set(-4.8, 4.4, 5.2);
+
+            const frustum = 5.4;
+            exOrthoCamera = new THREE.OrthographicCamera(
+                -frustum * aspect / 2,
+                frustum * aspect / 2,
+                frustum / 2,
+                -frustum / 2,
+                0.1,
+                100
+            );
+            exOrthoCamera.position.copy(exPerspCamera.position);
+            exCamera = exPerspCamera;
+
+            exRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            exRenderer.setSize(w, h);
+            exRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(exRenderer.domElement);
+
+            exControls = new THREE.OrbitControls(exCamera, exRenderer.domElement);
+            exControls.enableDamping = true;
+            exControls.dampingFactor = 0.08;
+            exControls.target.set(0, 1.0, 0);
+            exControls.minDistance = 3.5;
+            exControls.maxDistance = 16;
+
+            exScene.add(new THREE.AmbientLight(0xffffff, 0.78));
+            const exDir1 = new THREE.DirectionalLight(0xffffff, 0.65);
+            exDir1.position.set(5, 10, 7);
+            exScene.add(exDir1);
+
+            const exDir2 = new THREE.DirectionalLight(0xe0f2fe, 0.3);
+            exDir2.position.set(-5, 4, -5);
+            exScene.add(exDir2);
+
+            exBaseGroup = new THREE.Group();
+            exScene.add(exBaseGroup);
+
+            exGuidesGroup = new THREE.Group();
+            exScene.add(exGuidesGroup);
+
+            exVoxelsGroup = new THREE.Group();
+            exScene.add(exVoxelsGroup);
+
+            exBeamsGroup = new THREE.Group();
+            exScene.add(exBeamsGroup);
+
+            exShadowTilesGroup = new THREE.Group();
+            exScene.add(exShadowTilesGroup);
+
+            const poWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(3, 3),
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PO', '#bfdbfe', '#2563eb', false),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            poWall.rotation.x = -Math.PI / 2;
+            poWall.position.set(0, 0, 0);
+            exGuidesGroup.add(poWall);
+
+            const poGridMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 });
+            for (let i = 0; i <= 3; i++) {
+                const pos = -1.5 + i;
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(-1.5, 0.002, pos),
+                        new THREE.Vector3(1.5, 0.002, pos)
+                    ]),
+                    poGridMat
+                ));
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(pos, 0.002, -1.5),
+                        new THREE.Vector3(pos, 0.002, 1.5)
+                    ]),
+                    poGridMat
+                ));
+            }
+
+            const tileGeo = new THREE.PlaneGeometry(0.96, 0.96);
+            for (let x = 0; x < 3; x++) {
+                for (let z = 0; z < 3; z++) {
+                    const tileMat = new THREE.MeshBasicMaterial({
+                        color: 0x60a5fa,
+                        transparent: true,
+                        opacity: 0.14,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    });
+                    const tile = new THREE.Mesh(tileGeo, tileMat);
+                    tile.rotation.x = -Math.PI / 2;
+                    tile.position.set(x - 1, 0.004, z - 1);
+                    tile.userData.baseCoord = [x, z];
+                    exBaseGroup.add(tile);
+                }
+            }
+
+            buildExerciseGuides();
+
+            exRaycaster = new THREE.Raycaster();
+            exMouse = new THREE.Vector2();
+
+            const domEl = exRenderer.domElement;
+            let pointerDownPos = { x: 0, y: 0 };
+            let longPressTimer = null;
+            let longPressTriggered = false;
+
+            const cancelLongPress = () => {
+                if (longPressTimer) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
+                }
+            };
+
+            const getVoxelHitFromEvent = (clientX, clientY) => {
+                const rect = domEl.getBoundingClientRect();
+                exMouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                exMouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                exRaycaster.setFromCamera(exMouse, exCamera);
+                const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                return voxelHits.length > 0 ? voxelHits[0] : null;
+            };
+
+            domEl.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                longPressTriggered = false;
+                cancelLongPress();
+
+                if (exMode === 'build3d' && e.button === 0) {
+                    longPressTimer = setTimeout(() => {
+                        const hit = getVoxelHitFromEvent(e.clientX, e.clientY);
+                        if (hit) {
+                            const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                            removeUserVoxel(vx, vy, vz);
+                            longPressTriggered = true;
+                        }
+                    }, 420);
+                }
+            });
+
+            domEl.addEventListener('pointermove', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 8) {
+                    cancelLongPress();
+                }
+            });
+
+            domEl.addEventListener('pointercancel', cancelLongPress);
+
+            domEl.addEventListener('pointerup', (e) => {
+                cancelLongPress();
+                if (longPressTriggered) {
+                    longPressTriggered = false;
+                    return;
+                }
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist > 6) return;
+
+                const rect = domEl.getBoundingClientRect();
+                exMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                exMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                exRaycaster.setFromCamera(exMouse, exCamera);
+
+                if (exMode === 'paint' && e.button === 0) {
+                    const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                    if (voxelHits.length > 0) {
+                        const hit = voxelHits[0];
+                        const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                        const faceIdx = hit.face.materialIndex;
+                        handlePaintFaceClick(vx, vy, vz, faceIdx);
+                    }
+                    return;
+                }
+
+                if (exMode === 'shadow' && e.button === 0) {
+                    const wallHits = exRaycaster.intersectObjects(exShadowTilesGroup.children, false);
+                    const matchingHit = wallHits.find(h => h.object.userData.wallView === activeShadowTorch);
+                    if (matchingHit) {
+                        const { wallView, row, col } = matchingHit.object.userData;
+                        toggleShadowCell(wallView, row, col);
+                    }
+                    return;
+                }
+
+                if (exMode !== 'build3d') return;
+
+                if (e.button === 2) {
+                    const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                    if (voxelHits.length > 0) {
+                        const [vx, vy, vz] = voxelHits[0].object.userData.voxelCoord;
+                        removeUserVoxel(vx, vy, vz);
+                    }
+                    return;
+                }
+
+                if (e.button !== 0) return;
+
+                const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+                if (voxelHits.length > 0) {
+                    const hit = voxelHits[0];
+                    const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                    const n = hit.face.normal;
+                    const nx = vx + Math.round(n.x);
+                    const ny = vy + Math.round(n.y);
+                    const nz = vz + Math.round(n.z);
+                    addUserVoxel(nx, ny, nz);
+                    return;
+                }
+
+                const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
+                const tileHit = baseHits.find(h => h.object.userData && h.object.userData.baseCoord);
+                if (tileHit) {
+                    const [bx, bz] = tileHit.object.userData.baseCoord;
+                    addUserVoxel(bx, 0, bz);
+                }
+            });
+
+            domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            loadExercise(0);
+        }
+
+        function createExerciseWallTexture(label, bgHex, accentHex, alignRight = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgHex;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.fillStyle = accentHex;
+            ctx.font = '700 78px "JetBrains Mono", monospace';
+            ctx.textBaseline = 'top';
+            if (alignRight) {
+                ctx.textAlign = 'right';
+                ctx.fillText(label, 488, 18);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.fillText(label, 24, 18);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function buildExerciseGuides() {
+            const backWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(3, 3),
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PV', '#fecaca', '#dc2626', false),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide
+                })
+            );
+            backWall.position.set(0, 1.5, -1.52);
+            exGuidesGroup.add(backWall);
+
+            const rightWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(3, 3),
+                new THREE.MeshBasicMaterial({
+                    map: createExerciseWallTexture('PL', '#a7f3d0', '#059669', true),
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide
+                })
+            );
+            rightWall.rotation.y = -Math.PI / 2;
+            rightWall.position.set(1.52, 1.5, 0);
+            exGuidesGroup.add(rightWall);
+
+            const gridMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
+            for (let i = 0; i <= 3; i++) {
+                const pos = -1.5 + i;
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(-1.5, i, -1.51),
+                        new THREE.Vector3(1.5, i, -1.51)
+                    ]),
+                    gridMat
+                ));
+
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(pos, 0, -1.51),
+                        new THREE.Vector3(pos, 3, -1.51)
+                    ]),
+                    gridMat
+                ));
+
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(1.51, i, -1.5),
+                        new THREE.Vector3(1.51, i, 1.5)
+                    ]),
+                    gridMat
+                ));
+
+                exGuidesGroup.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(1.51, 0, pos),
+                        new THREE.Vector3(1.51, 3, pos)
+                    ]),
+                    gridMat
+                ));
+            }
+        }
+
+        function resetExercisePerspective() {
+            if (!exInitialized || !exRenderer) return;
+            exCamera = exPerspCamera;
+            exControls.object = exCamera;
+            exCamera.position.set(-4.8, 4.4, 5.2);
+            exControls.target.set(0, 1.0, 0);
+            exControls.update();
+        }
+
+        function resetExerciseAxonometric() {
+            if (!exInitialized || !exRenderer) return;
+            const container = document.getElementById('ex-canvas-wrapper');
+            const aspect = (container.clientWidth || 600) / (container.clientHeight || 400);
+            const frustum = 5.4;
+            exOrthoCamera.left = -frustum * aspect / 2;
+            exOrthoCamera.right = frustum * aspect / 2;
+            exOrthoCamera.top = frustum / 2;
+            exOrthoCamera.bottom = -frustum / 2;
+            exOrthoCamera.zoom = 1.05;
+            exOrthoCamera.updateProjectionMatrix();
+
+            exCamera = exOrthoCamera;
+            exControls.object = exCamera;
+            exCamera.position.set(-5.5, 5.2, 5.5);
+            exControls.target.set(0, 1.0, 0);
+            exControls.update();
+        }
+
+        function onExerciseResize() {
+            const container = document.getElementById('ex-canvas-wrapper');
+            if (!container || !exRenderer) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w === 0 || h === 0) return;
+            const aspect = w / h;
+
+            exPerspCamera.aspect = aspect;
+            exPerspCamera.updateProjectionMatrix();
+
+            const frustum = 5.4;
+            exOrthoCamera.left = -frustum * aspect / 2;
+            exOrthoCamera.right = frustum * aspect / 2;
+            exOrthoCamera.top = frustum / 2;
+            exOrthoCamera.bottom = -frustum / 2;
+            exOrthoCamera.updateProjectionMatrix();
+
+            exRenderer.setSize(w, h);
+        }
+
+        function computeOrthogonalGrids(voxelList) {
+            const pv = Array.from({ length: 3 }, () => [false, false, false]);
+            const po = Array.from({ length: 3 }, () => [false, false, false]);
+            const pl = Array.from({ length: 3 }, () => [false, false, false]);
+
+            voxelList.forEach(([x, y, z]) => {
+                if (x >= 0 && x < 3 && y >= 0 && y < 3 && z >= 0 && z < 3) {
+                    pv[2 - y][x] = true;
+                    po[z][x] = true;
+                    pl[2 - y][z] = true;
+                }
+            });
+
+            return { pv, po, pl };
+        }
+
+        function gridsEqual(g1, g2) {
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    if (g1[r][c] !== g2[r][c]) return false;
+                }
+            }
+            return true;
+        }
+
+        function getMinVoxelsForGrids(grids) {
+            const key = JSON.stringify(grids);
+            if (minVoxelsCache.has(key)) return minVoxelsCache.get(key);
+
+            const candidates = [];
+            for (let x = 0; x < 3; x++) {
+                for (let y = 0; y < 3; y++) {
+                    for (let z = 0; z < 3; z++) {
+                        if (grids.pv[2 - y][x] && grids.po[z][x] && grids.pl[2 - y][z]) {
+                            candidates.push([x, y, z]);
+                        }
+                    }
+                }
+            }
+
+            const countTrue = (g) => g.flat().filter(Boolean).length;
+            const lowerBound = Math.max(countTrue(grids.pv), countTrue(grids.po), countTrue(grids.pl));
+
+            let best = candidates.length;
+
+            function backtrack(idx, chosen, pvMask, poMask, plMask) {
+                if (chosen >= best) return;
+                if (idx === candidates.length) {
+                    if (pvMask === targetPvMask && poMask === targetPoMask && plMask === targetPlMask) {
+                        best = chosen;
+                    }
+                    return;
+                }
+                const rem = candidates.length - idx;
+                if (chosen + rem < lowerBound) return;
+
+                const [x, y, z] = candidates[idx];
+                const bPv = 1 << ((2 - y) * 3 + x);
+                const bPo = 1 << (z * 3 + x);
+                const bPl = 1 << ((2 - y) * 3 + z);
+
+                backtrack(idx + 1, chosen + 1, pvMask | bPv, poMask | bPo, plMask | bPl);
+                backtrack(idx + 1, chosen, pvMask, poMask, plMask);
+            }
+
+            let targetPvMask = 0, targetPoMask = 0, targetPlMask = 0;
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    if (grids.pv[r][c]) targetPvMask |= (1 << (r * 3 + c));
+                    if (grids.po[r][c]) targetPoMask |= (1 << (r * 3 + c));
+                    if (grids.pl[r][c]) targetPlMask |= (1 << (r * 3 + c));
+                }
+            }
+
+            backtrack(0, 0, 0, 0, 0);
+            minVoxelsCache.set(key, best);
+            return best;
+        }
+
+        function renderVoxelList3D(list, colorHex = 0xcbd5e1) {
+            while (exVoxelsGroup.children.length > 0) {
+                exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+            }
+
+            const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+            const isShadowMode = exMode === 'shadow';
+            const faceMaterials = new THREE.MeshLambertMaterial({
+                color: colorHex,
+                transparent: isShadowMode,
+                opacity: isShadowMode ? 0.42 : 1.0,
+                depthWrite: !isShadowMode
+            });
+
+            list.forEach(([x, y, z]) => {
+                const mesh = new THREE.Mesh(boxGeo, faceMaterials);
+                mesh.position.set(x - 1, y + 0.5, z - 1);
+                mesh.userData.voxelCoord = [x, y, z];
+
+                const edges = new THREE.EdgesGeometry(boxGeo);
+                mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                exVoxelsGroup.add(mesh);
+            });
+        }
+
+        function addUserVoxel(x, y, z) {
+            if (x < 0 || x > 2 || y < 0 || y > 2 || z < 0 || z > 2) return;
+            const exists = userVoxels.some(([vx, vy, vz]) => vx === x && vy === y && vz === z);
+            if (!exists) {
+                userVoxels.push([x, y, z]);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
+            }
+        }
+
+        function removeUserVoxel(x, y, z) {
+            userVoxels = userVoxels.filter(([vx, vy, vz]) => !(vx === x && vy === y && vz === z));
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
+        }
+
+        function clearUserVoxels() {
+            userVoxels = [];
+            renderVoxelList3D(userVoxels, 0xcbd5e1);
+        }
+
+        function setExerciseMode(mode) {
+            exMode = mode;
+            ['paint', 'build3d', 'draw2d', 'quiz', 'shadow'].forEach(m => {
+                const btn = document.getElementById(`btn-ex-mode-${m}`);
+                if (!btn) return;
+                btn.className = (m === mode) ? 'sel-tab is-active' : 'sel-tab';
+            });
+
+            loadExercise(exIndex);
+        }
+
+        function clearShadowBeams() {
+            if (exBeamsGroup) {
+                while (exBeamsGroup.children.length > 0) {
+                    exBeamsGroup.remove(exBeamsGroup.children[0]);
+                }
+            }
+            if (exShadowTilesGroup) {
+                while (exShadowTilesGroup.children.length > 0) {
+                    exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+                }
+            }
+        }
+
+        function renderEditablePLGrid() {
+            const el = document.getElementById('ex-grid-pl');
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                        userDrawnPL[r][c]
+                            ? 'bg-emerald-600 border-emerald-800 shadow-inner'
+                            : 'bg-white border-emerald-300 hover:bg-emerald-50'
+                    }`;
+                    btn.onclick = () => {
+                        userDrawnPL[r][c] = !userDrawnPL[r][c];
+                        renderEditablePLGrid();
+                    };
+                    el.appendChild(btn);
+                }
+            }
+        }
+
+        function buildQuizOptions(correctIdx) {
+            selectedQuizOption = null;
+            const correctPuzzle = EXERCISE_PUZZLES[correctIdx];
+            const correctGrids = computeOrthogonalGrids(correctPuzzle.voxels);
+
+            const otherIndices = EXERCISE_PUZZLES.map((_, i) => i).filter(i => i !== correctIdx);
+            const d1 = computeOrthogonalGrids(EXERCISE_PUZZLES[otherIndices[0]].voxels);
+            const d2 = computeOrthogonalGrids(EXERCISE_PUZZLES[otherIndices[1]].voxels);
+            const d3 = { pv: correctGrids.pl, po: correctGrids.po, pl: correctGrids.pv };
+
+            const rawChoices = [
+                { isCorrect: true, grids: correctGrids },
+                { isCorrect: false, grids: d1 },
+                { isCorrect: false, grids: d2 },
+                { isCorrect: false, grids: d3 }
+            ];
+
+            currentQuizChoices = rawChoices
+                .map((item, idx) => ({ item, sort: (idx * 7 + correctIdx * 3) % 11 }))
+                .sort((a, b) => a.sort - b.sort)
+                .map(x => x.item);
+
+            const container = document.getElementById('ex-quiz-options');
+            container.innerHTML = '';
+
+            currentQuizChoices.forEach((choice, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.id = `quiz-opt-${idx}`;
+                card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
+                card.onclick = () => {
+                    selectedQuizOption = idx;
+                    currentQuizChoices.forEach((_, j) => {
+                        const cEl = document.getElementById(`quiz-opt-${j}`);
+                        cEl.className = j === idx
+                            ? 'p-2.5 rounded-sm border-2 border-[#1a1a1a] bg-white transition flex flex-col items-center gap-1.5 text-left'
+                            : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
+                    });
+                };
+
+                const title = document.createElement('div');
+                title.className = 'w-full font-mono-tech text-xs font-bold text-slate-700';
+                title.textContent = `Opzione ${String.fromCharCode(65 + idx)}`;
+                card.appendChild(title);
+
+                const orthoBox = document.createElement('div');
+                orthoBox.className = 'grid grid-cols-2 bg-white p-1.5 rounded-sm border border-slate-300';
+
+                const makeMiniGrid = (grid, color) => {
+                    const gEl = document.createElement('div');
+                    gEl.className = 'grid grid-cols-3 gap-[2px] bg-slate-200 p-[2px] rounded-[3px] border border-slate-300';
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            const dot = document.createElement('div');
+                            dot.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 aspect-square rounded-[1.5px] ${grid[r][c] ? color : 'bg-white'}`;
+                            gEl.appendChild(dot);
+                        }
+                    }
+                    return gEl;
+                };
+
+                const qPv = document.createElement('div');
+                qPv.className = 'flex flex-col items-start gap-[2px] pr-1 pb-1 border-r border-b border-slate-400 justify-self-end self-end';
+                const lblPv = document.createElement('span');
+                lblPv.className = 'font-mono-tech text-[8px] font-bold text-red-700 leading-none';
+                lblPv.textContent = 'PV';
+                qPv.appendChild(lblPv);
+                qPv.appendChild(makeMiniGrid(choice.grids.pv, 'bg-red-600'));
+                orthoBox.appendChild(qPv);
+
+                const qPl = document.createElement('div');
+                qPl.className = 'flex flex-col items-end gap-[2px] pl-1 pb-1 border-b border-slate-400 justify-self-start self-end';
+                const lblPl = document.createElement('span');
+                lblPl.className = 'font-mono-tech text-[8px] font-bold text-emerald-700 leading-none';
+                lblPl.textContent = 'PL';
+                qPl.appendChild(lblPl);
+                qPl.appendChild(makeMiniGrid(choice.grids.pl, 'bg-emerald-600'));
+                orthoBox.appendChild(qPl);
+
+                const qPo = document.createElement('div');
+                qPo.className = 'flex flex-col items-start gap-[2px] pr-1 pt-1 border-r border-slate-400 justify-self-end self-start';
+                qPo.appendChild(makeMiniGrid(choice.grids.po, 'bg-blue-600'));
+                const lblPo = document.createElement('span');
+                lblPo.className = 'font-mono-tech text-[8px] font-bold text-blue-700 leading-none';
+                lblPo.textContent = 'PO';
+                qPo.appendChild(lblPo);
+                orthoBox.appendChild(qPo);
+
+                const qArc = document.createElement('div');
+                qArc.className = 'justify-self-start self-start flex items-start justify-start';
+                qArc.innerHTML = `<svg viewBox="0 0 36 36" class="w-[36px] h-[36px] sm:w-[42px] sm:h-[42px]" fill="none">
+                    <path d="M 0 5 A 5 5 0 0 0 5 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 17 A 17 17 0 0 0 17 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                    <path d="M 0 29 A 29 29 0 0 0 29 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+                </svg>`;
+                orthoBox.appendChild(qArc);
+
+                card.appendChild(orthoBox);
+                container.appendChild(card);
+            });
+        }
+
+        function selectPaintBrush(brush) {
+            activePaintBrush = brush;
+            ['pv', 'po', 'pl'].forEach(b => {
+                const btn = document.getElementById(`btn-brush-${b}`);
+                if (!btn) return;
+                btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
+            });
+        }
+
+        function buildPaintableSolid3D(voxelList) {
+            while (exVoxelsGroup.children.length > 0) {
+                exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+            }
+
+            const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+            const brushHex = {
+                none: 0xcbd5e1,
+                pv: 0xef4444,
+                po: 0x2563eb,
+                pl: 0x10b981
+            };
+
+            voxelList.forEach(([x, y, z]) => {
+                const mats = [];
+                for (let f = 0; f < 6; f++) {
+                    const key = `${x},${y},${z},${f}`;
+                    const assigned = paintedFacesMap.get(key) || 'none';
+                    mats.push(new THREE.MeshLambertMaterial({ color: brushHex[assigned] }));
+                }
+
+                const mesh = new THREE.Mesh(boxGeo, mats);
+                mesh.position.set(x - 1, y + 0.5, z - 1);
+                mesh.userData.voxelCoord = [x, y, z];
+
+                const edges = new THREE.EdgesGeometry(boxGeo);
+                mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                exVoxelsGroup.add(mesh);
+            });
+        }
+
+        function handlePaintFaceClick(x, y, z, faceIdx) {
+            const key = `${x},${y},${z},${faceIdx}`;
+            const current = paintedFacesMap.get(key);
+            if (current === activePaintBrush) {
+                paintedFacesMap.delete(key);
+            } else {
+                paintedFacesMap.set(key, activePaintBrush);
+            }
+            buildPaintableSolid3D(EXERCISE_PUZZLES[exIndex].voxels);
+        }
+
+        function isFaceExposed(voxelList, x, y, z, faceIdx) {
+            const offsets = [
+                [1, 0, 0],
+                [-1, 0, 0],
+                [0, 1, 0],
+                [0, -1, 0],
+                [0, 0, 1],
+                [0, 0, -1]
+            ];
+            const [dx, dy, dz] = offsets[faceIdx];
+            const nx = x + dx;
+            const ny = y + dy;
+            const nz = z + dz;
+            return !voxelList.some(([vx, vy, vz]) => vx === nx && vy === ny && vz === nz);
+        }
+
+        function getRequiredFaceView(faceIdx) {
+            if (faceIdx === 4) return 'pv';
+            if (faceIdx === 2) return 'po';
+            if (faceIdx === 1) return 'pl';
+            return 'none';
+        }
+
+        function renderInteractiveShadowGrid(elementId, grid, activeColorClass, emptyBorderClass, viewKey) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass} hover:bg-slate-100`
+                    }`;
+                    btn.onclick = () => toggleShadowCell(viewKey, r, c);
+                    el.appendChild(btn);
+                }
+            }
+        }
+
+        function renderAllShadowGrids() {
+            renderInteractiveShadowGrid('ex-grid-pv', userShadowGrids.pv, 'bg-red-600 border-red-800', 'border-red-300', 'pv');
+            renderInteractiveShadowGrid('ex-grid-po', userShadowGrids.po, 'bg-blue-600 border-blue-800', 'border-blue-300', 'po');
+            renderInteractiveShadowGrid('ex-grid-pl', userShadowGrids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300', 'pl');
+            renderShadowTiles3D();
+        }
+
+        function toggleShadowCell(view, r, c) {
+            userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
+            renderAllShadowGrids();
+        }
+
+        function renderShadowTiles3D() {
+            if (!exShadowTilesGroup) return;
+            while (exShadowTilesGroup.children.length > 0) {
+                exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+            }
+            if (exMode !== 'shadow') return;
+
+            const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
+            const activeColors = { pv: 0xdc2626, po: 0x2563eb, pl: 0x059669 };
+            const idleColors = { pv: 0xfecaca, po: 0xbfdbfe, pl: 0xa7f3d0 };
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pv[r][c];
+                    const isFocused = activeShadowTorch === 'pv';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pv : idleColors.pv,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.position.set(c - 1, (2 - r) + 0.5, -1.505);
+                    mesh.userData = { wallView: 'pv', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.po[r][c];
+                    const isFocused = activeShadowTorch === 'po';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.po : idleColors.po,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.x = -Math.PI / 2;
+                    mesh.position.set(c - 1, 0.012, r - 1);
+                    mesh.userData = { wallView: 'po', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isActive = userShadowGrids.pl[r][c];
+                    const isFocused = activeShadowTorch === 'pl';
+                    const mesh = new THREE.Mesh(
+                        tileGeo,
+                        new THREE.MeshBasicMaterial({
+                            color: isActive ? activeColors.pl : idleColors.pl,
+                            transparent: true,
+                            opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                            side: THREE.DoubleSide,
+                            depthWrite: false
+                        })
+                    );
+                    mesh.rotation.y = -Math.PI / 2;
+                    mesh.position.set(1.505, (2 - r) + 0.5, c - 1);
+                    mesh.userData = { wallView: 'pl', row: r, col: c };
+                    exShadowTilesGroup.add(mesh);
+                }
+            }
+        }
+
+        function castShadowBeam(view) {
+            activeShadowTorch = view;
+
+            ['pv', 'po', 'pl'].forEach(v => {
+                const btn = document.getElementById(`btn-torch-${v}`);
+                if (!btn) return;
+                btn.className = `brush-btn brush-${v} font-mono-tech${v === view ? ' is-active' : ''}`;
+            });
+
+            while (exBeamsGroup.children.length > 0) {
+                exBeamsGroup.remove(exBeamsGroup.children[0]);
+            }
+
+            const puzzle = EXERCISE_PUZZLES[exIndex];
+            const rayColor = view === 'pv' ? 0xef4444 : (view === 'po' ? 0x2563eb : 0x10b981);
+            const rayMat = new THREE.LineDashedMaterial({
+                color: rayColor,
+                dashSize: 0.16,
+                gapSize: 0.10,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            puzzle.voxels.forEach(([x, y, z]) => {
+                const wx = x - 1;
+                const wy = y + 0.5;
+                const wz = z - 1;
+                let pStart, pEnd;
+
+                if (view === 'pv') {
+                    pStart = new THREE.Vector3(wx, wy, 2.3);
+                    pEnd = new THREE.Vector3(wx, wy, -1.5);
+                } else if (view === 'po') {
+                    pStart = new THREE.Vector3(wx, 3.8, wz);
+                    pEnd = new THREE.Vector3(wx, 0.02, wz);
+                } else {
+                    pStart = new THREE.Vector3(-2.3, wy, wz);
+                    pEnd = new THREE.Vector3(1.5, wy, wz);
+                }
+
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
+                const line = new THREE.Line(lineGeo, rayMat);
+                line.computeLineDistances();
+                exBeamsGroup.add(line);
+
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.06, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                dot.position.copy(pStart);
+                exBeamsGroup.add(dot);
+            });
+
+            renderShadowTiles3D();
+        }
+
+        function loadExercise(idx) {
+            exIndex = (idx + EXERCISE_PUZZLES.length) % EXERCISE_PUZZLES.length;
+            const puzzle = EXERCISE_PUZZLES[exIndex];
+            const grids = computeOrthogonalGrids(puzzle.voxels);
+
+            document.getElementById('ex-header-title').textContent = puzzle.name;
+            document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${EXERCISE_PUZZLES.length}`;
+
+            const fb = document.getElementById('ex-feedback');
+            fb.textContent = '';
+
+            const buildTools = document.getElementById('ex-build-tools');
+            const viewsPanel = document.getElementById('ex-views-panel');
+            const quizPanel = document.getElementById('ex-quiz-panel');
+            const paintPanel = document.getElementById('ex-paint-panel');
+            const shadowPanel = document.getElementById('ex-shadow-panel');
+            const plBadge = document.getElementById('ex-pl-badge');
+
+            clearShadowBeams();
+
+            buildTools.classList.add('hidden');
+            buildTools.classList.remove('flex');
+            paintPanel.classList.add('hidden');
+            paintPanel.classList.remove('flex');
+            shadowPanel.classList.add('hidden');
+            shadowPanel.classList.remove('flex');
+            quizPanel.classList.add('hidden');
+            quizPanel.classList.remove('flex');
+            viewsPanel.classList.remove('hidden');
+            plBadge.textContent = 'PL';
+
+            if (exMode === 'paint') {
+                paintPanel.classList.remove('hidden');
+                paintPanel.classList.add('flex');
+                paintedFacesMap.clear();
+                selectPaintBrush('pv');
+
+                buildPaintableSolid3D(puzzle.voxels);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+            } else if (exMode === 'build3d') {
+                buildTools.classList.remove('hidden');
+                buildTools.classList.add('flex');
+
+                userVoxels = [];
+                renderVoxelList3D([], 0xcbd5e1);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+                renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+            } else if (exMode === 'draw2d') {
+                plBadge.textContent = 'PL';
+
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+                renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+                renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+
+                userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+                renderEditablePLGrid();
+            } else if (exMode === 'quiz') {
+                viewsPanel.classList.add('hidden');
+                quizPanel.classList.remove('hidden');
+                quizPanel.classList.add('flex');
+
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+                buildQuizOptions(exIndex);
+            } else if (exMode === 'shadow') {
+                shadowPanel.classList.remove('hidden');
+                shadowPanel.classList.add('flex');
+
+                userShadowGrids = {
+                    pv: Array.from({ length: 3 }, () => [false, false, false]),
+                    po: Array.from({ length: 3 }, () => [false, false, false]),
+                    pl: Array.from({ length: 3 }, () => [false, false, false])
+                };
+
+                renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+                renderAllShadowGrids();
+                castShadowBeam('pv');
+            }
+        }
+
+        function renderStaticGrid(elementId, grid, activeColorClass, emptyBorderClass) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border ${
+                        grid[r][c]
+                            ? `${activeColorClass} shadow-inner`
+                            : `bg-white ${emptyBorderClass}`
+                    }`;
+                    el.appendChild(cell);
+                }
+            }
+        }
+
+        function awardExercisePoints(points) {
+            const key = `${exMode}-${exIndex}`;
+            const prevBest = exBestScoreMap.get(key) || 0;
+            if (points <= prevBest) return;
+
+            const delta = points - prevBest;
+            exBestScoreMap.set(key, points);
+            exScore += delta;
+
+            const scoreEl = document.getElementById('ex-score');
+            const scoreBox = document.getElementById('ex-score-box');
+            const popupEl = document.getElementById('ex-score-popup');
+
+            scoreEl.textContent = exScore;
+
+            if (scoreBox) {
+                scoreBox.classList.remove('score-glow-active');
+                void scoreBox.offsetWidth;
+                scoreBox.classList.add('score-glow-active');
+            }
+
+            if (popupEl) {
+                popupEl.textContent = `+${delta}`;
+                popupEl.classList.remove('hidden', 'score-plus-popup');
+                void popupEl.offsetWidth;
+                popupEl.classList.add('score-plus-popup');
+            }
+        }
+
+        function checkExerciseAnswer() {
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+            if (exMode === 'paint') {
+                let wrong = 0;
+                let missing = 0;
+
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const expected = getRequiredFaceView(f);
+                        const actual = paintedFacesMap.get(`${x},${y},${z},${f}`) || 'none';
+
+                        if (expected === 'none' && actual !== 'none') {
+                            wrong++;
+                        } else if (expected !== 'none' && actual === 'none') {
+                            missing++;
+                        } else if (expected !== 'none' && actual !== expected) {
+                            wrong++;
+                        }
+                    }
+                });
+
+                if (wrong === 0 && missing === 0) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'build3d') {
+                if (userVoxels.length === 0) {
+                    fb.textContent = 'Inserisci i cubi';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                    return;
+                }
+                const userGrids = computeOrthogonalGrids(userVoxels);
+                const okPV = gridsEqual(userGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userGrids.pl, targetGrids.pl);
+
+                if (okPV && okPO && okPL) {
+                    const minNeeded = getMinVoxelsForGrids(targetGrids);
+                    const userCount = userVoxels.length;
+                    const isOptimal = userCount <= minNeeded;
+                    const pointsEarned = isOptimal ? 10 : 5;
+
+                    awardExercisePoints(pointsEarned);
+
+                    if (isOptimal) {
+                        fb.textContent = `Esatto! (+${pointsEarned} pt)`;
+                        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                    } else {
+                        fb.textContent = `Ok (+${pointsEarned} pt, min ${minNeeded} cubi)`;
+                        fb.className = 'text-xs sm:text-sm font-bold text-amber-700';
+                    }
+                } else {
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'draw2d') {
+                if (gridsEqual(userDrawnPL, targetGrids.pl)) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    fb.textContent = 'PL errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'quiz') {
+                if (selectedQuizOption === null) {
+                    fb.textContent = 'Scegli un’opzione';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                    return;
+                }
+                if (currentQuizChoices[selectedQuizOption].isCorrect) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    fb.textContent = 'Errato';
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            } else if (exMode === 'shadow') {
+                const okPV = gridsEqual(userShadowGrids.pv, targetGrids.pv);
+                const okPO = gridsEqual(userShadowGrids.po, targetGrids.po);
+                const okPL = gridsEqual(userShadowGrids.pl, targetGrids.pl);
+
+                if (okPV && okPO && okPL) {
+                    awardExercisePoints(10);
+                    fb.textContent = 'Esatto! (+10 pt)';
+                    fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+                } else {
+                    const errs = [];
+                    if (!okPV) errs.push('PV');
+                    if (!okPO) errs.push('PO');
+                    if (!okPL) errs.push('PL');
+                    fb.textContent = `Errato: ${errs.join(', ')}`;
+                    fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+                }
+            }
+        }
+
+        function showExerciseSolution() {
+            const fb = document.getElementById('ex-feedback');
+            const targetPuzzle = EXERCISE_PUZZLES[exIndex];
+            const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+            if (exMode === 'paint') {
+                paintedFacesMap.clear();
+                targetPuzzle.voxels.forEach(([x, y, z]) => {
+                    for (let f = 0; f < 6; f++) {
+                        if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                        const req = getRequiredFaceView(f);
+                        if (req !== 'none') {
+                            paintedFacesMap.set(`${x},${y},${z},${f}`, req);
+                        }
+                    }
+                });
+                buildPaintableSolid3D(targetPuzzle.voxels);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'build3d') {
+                userVoxels = targetPuzzle.voxels.map(v => [...v]);
+                renderVoxelList3D(userVoxels, 0xcbd5e1);
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'draw2d') {
+                userDrawnPL = targetGrids.pl.map(row => [...row]);
+                renderEditablePLGrid();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'quiz') {
+                const rightIdx = currentQuizChoices.findIndex(c => c.isCorrect);
+                selectedQuizOption = rightIdx;
+                currentQuizChoices.forEach((_, j) => {
+                    const cEl = document.getElementById(`quiz-opt-${j}`);
+                    cEl.className = j === rightIdx
+                        ? 'p-2.5 rounded-sm border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
+                        : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] opacity-60 transition flex flex-col items-center gap-1.5 text-left';
+                });
+                fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            } else if (exMode === 'shadow') {
+                userShadowGrids = {
+                    pv: targetGrids.pv.map(r => [...r]),
+                    po: targetGrids.po.map(r => [...r]),
+                    pl: targetGrids.pl.map(r => [...r])
+                };
+                renderAllShadowGrids();
+                fb.textContent = 'Soluzione mostrata';
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+            }
+        }
+
+        function nextExercise() {
+            loadExercise(exIndex + 1);
+        }
+
+        function prevExercise() {
+            loadExercise(exIndex - 1);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initScene();
+            animate();
+        });
+    </script>
+</body>
+</html>
