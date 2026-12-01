@@ -439,7 +439,7 @@ function initExerciseEngine() {
     setupExercisePointerEvents(exRenderer.domElement);
 
     exInitialized = true;
-    loadExercise(0);
+    setExerciseMode(exMode); // <-- Sostituisci loadExercise(0); con questa riga
 }
 
 function onExerciseResize() {
