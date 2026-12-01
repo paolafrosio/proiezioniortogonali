@@ -61,7 +61,7 @@
                         <span class="font-serif-title italic text-slate-500 w-7">04</span>
                         <span class="flex-1">
                             <span class="block font-serif-title text-xl sm:text-2xl font-semibold">Esercizi</span>
-                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Colora, costruisci, disegna, quiz, ombra</span>
+                            <span class="block text-xs sm:text-sm text-slate-600 mt-0.5">Colora, costruisci, disegna, quiz</span>
                         </span>
                         <span class="menu-arrow text-lg">→</span>
                     </button>
@@ -196,7 +196,6 @@
                 <button onclick="setExerciseMode('build3d')" id="btn-ex-mode-build3d" class="sel-tab">Costruisci</button>
                 <button onclick="setExerciseMode('draw2d')" id="btn-ex-mode-draw2d" class="sel-tab">Disegna</button>
                 <button onclick="setExerciseMode('quiz')" id="btn-ex-mode-quiz" class="sel-tab">Quiz</button>
-                <button onclick="setExerciseMode('shadow')" id="btn-ex-mode-shadow" class="sel-tab">Ombra</button>
             </div>
         </div>
     </header>
@@ -368,12 +367,6 @@
                         <button onclick="selectPaintBrush('pv')" id="btn-brush-pv" class="brush-btn brush-pv is-active font-mono-tech">PV</button>
                         <button onclick="selectPaintBrush('po')" id="btn-brush-po" class="brush-btn brush-po font-mono-tech">PO</button>
                         <button onclick="selectPaintBrush('pl')" id="btn-brush-pl" class="brush-btn brush-pl font-mono-tech">PL</button>
-                    </div>
-
-                    <div id="ex-shadow-panel" class="hidden pt-1 border-t border-slate-200 items-center justify-center gap-1.5">
-                        <button onclick="castShadowBeam('pv')" id="btn-torch-pv" class="brush-btn brush-pv font-mono-tech">Luce PV</button>
-                        <button onclick="castShadowBeam('po')" id="btn-torch-po" class="brush-btn brush-po font-mono-tech">Luce PO</button>
-                        <button onclick="castShadowBeam('pl')" id="btn-torch-pl" class="brush-btn brush-pl font-mono-tech">Luce PL</button>
                     </div>
                 </div>
             </div>
