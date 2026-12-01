@@ -150,14 +150,52 @@ const OBJECT_DATA = {
         po: 'Guardando dall’alto vedi l’esagono regolare a 6 lati.',
         pl: 'Guardando di fianco vedi 2 facce rettangolari uguali divise da uno spigolo verticale proprio al centro.',
         work: 'È la forma dei dadi, dei bulloni e delle chiavi esagonali: nel PV mostra 3 facce, nel PL mostra 2 facce uguali.'
+    },
+    grp_prism_pyramid: {
+        emoji: '🏛️',
+        title: 'Prisma + Piramide',
+        intro: 'Un parallelepipedo di base sormontato sul lato sinistro da una piramide a base quadrata.',
+        pv: 'Vedi il rettangolo della base in basso e, sopra a sinistra, il triangolo della piramide allineato allo spigolo.',
+        po: 'Guardando dall’alto vedi il rettangolo grande della base e, a sinistra, il quadrato con le diagonali della piramide.',
+        pl: 'Guardando di fianco la piramide è centrata sopra la larghezza del parallelepipedo.',
+        work: 'Esercizio classico da verifica: allena a posizionare un solido appoggiato sopra un altro rispettando gli allineamenti tra PO, PV e PL.'
+    },
+    grp_box_cylinder: {
+        emoji: '🔋',
+        title: 'Parallelepipedo + Cilindro',
+        intro: 'Un parallelepipedo a sinistra affiancato a terra da un cilindro verticale più alto a destra.',
+        pv: 'Vedi due rettangoli affiancati: il parallelepipedo a sinistra e il cilindro più alto a destra con il suo asse.',
+        po: 'Guardando dall’alto vedi il rettangolo a sinistra e il cerchio tangente a destra con i due assi.',
+        pl: 'Guardando da sinistra il parallelepipedo davanti copre in parte il cilindro dietro: la parte nascosta va tratteggiata!',
+        work: 'Insegna a distinguere le linee continue (in primo piano) da quelle tratteggiate (nascoste dietro un altro solido).'
+    },
+    grp_cube_cone: {
+        emoji: '⛺',
+        title: 'Cubo + Cono',
+        intro: 'Un cubo appoggiato a sinistra e un cono più alto appoggiato a destra.',
+        pv: 'Vedi il quadrato del cubo a sinistra e il triangolo isoscele del cono a destra con l’asse verticale.',
+        po: 'Guardando dall’alto vedi il quadrato a sinistra e il cerchio con il punto centrale del vertice a destra.',
+        pl: 'Guardando da sinistra il cubo in primo piano nasconde la base del cono dietro di sé, lasciando spuntare la punta in alto.',
+        work: 'Permette di esercitarsi sulla sovrapposizione tra spigoli dritti e superfici curve.'
+    },
+    grp_two_prisms: {
+        emoji: '📐',
+        title: 'Prismi Sovrapposti a L',
+        intro: 'Un parallelepipedo basso in primo piano incrociato con un prisma alto posto dietro a destra.',
+        pv: 'Vedi il prisma basso davanti che nasconde lo spigolo inferiore del prisma alto dietro (linea tratteggiata).',
+        po: 'Guardando dall’alto vedi la composizione a "L" formata dai due rettangoli dei prismi.',
+        pl: 'Guardando da sinistra vedi il profilo a gradino con il prisma alto dietro e quello basso davanti.',
+        work: 'È la base per capire le compenetrazioni e gli spigoli nascosti nei pezzi meccanici ed edilizi.'
     }
 };
 
 const OBJECT_KEYS = ['house', 'chair', 'car', 'handle', 'bolt', 'bracket'];
 const SOLID_KEYS = ['cube', 'cuboid', 'tetrahedron', 'pyramid', 'cylinder', 'cone', 'pentagonal_prism', 'hexagonal_prism'];
+const GROUP_KEYS = ['grp_prism_pyramid', 'grp_box_cylinder', 'grp_cube_cone', 'grp_two_prisms'];
 let currentSection = 'objects';
 let lastObjectKey = 'house';
 let lastSolidKey = 'cube';
+let lastGroupKey = 'grp_prism_pyramid';
 
 function showHomeScreen() {
     document.getElementById('home-screen').classList.remove('hidden');
@@ -178,10 +216,12 @@ function switchSection(section) {
     currentSection = section;
     const tabObj = document.getElementById('tab-section-objects');
     const tabSol = document.getElementById('tab-section-solids');
+    const tabGrp = document.getElementById('tab-section-groups');
     const tabEx = document.getElementById('tab-section-exercises');
 
     const selObj = document.getElementById('selector-objects');
     const selSol = document.getElementById('selector-solids');
+    const selGrp = document.getElementById('selector-groups');
     const selEx = document.getElementById('selector-exercises');
 
     const mainExplorer = document.getElementById('main-explorer');
@@ -192,9 +232,11 @@ function switchSection(section) {
 
     tabObj.className = inactiveTabClass;
     tabSol.className = inactiveTabClass;
+    if (tabGrp) tabGrp.className = inactiveTabClass;
     tabEx.className = inactiveTabClass;
 
-    [selObj, selSol, selEx].forEach(el => {
+    [selObj, selSol, selGrp, selEx].forEach(el => {
+        if (!el) return;
         el.classList.add('hidden');
         el.classList.remove('flex');
     });
@@ -224,6 +266,13 @@ function switchSection(section) {
         selObj.classList.remove('hidden');
         selObj.classList.add('flex');
         selectObject(lastObjectKey);
+    } else if (section === 'groups') {
+        if (tabGrp) tabGrp.className = activeTabClass;
+        if (selGrp) {
+            selGrp.classList.remove('hidden');
+            selGrp.classList.add('flex');
+        }
+        selectObject(lastGroupKey);
     } else {
         tabSol.className = activeTabClass;
         selSol.classList.remove('hidden');
@@ -517,8 +566,8 @@ function drawObject2D(ctx, view, key) {
 
     ctx.save();
 
-    // Per i solidi: un solo colore di riempimento grigio-azzurro (#dfe5ec)
-    if (SOLID_KEYS.includes(key)) {
+    // Per i solidi e i gruppi: un solo colore di riempimento grigio-azzurro (#dfe5ec)
+    if (SOLID_KEYS.includes(key) || GROUP_KEYS.includes(key)) {
         const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx), 'fillStyle');
         Object.defineProperty(ctx, 'fillStyle', {
             configurable: true,
@@ -1192,6 +1241,194 @@ function drawObject2D(ctx, view, key) {
             ctx.lineTo(cx, cy + h * s);
             ctx.stroke();
         }
+    } else if (key === 'grp_prism_pyramid') {
+        if (view === 'PV') {
+            ctx.fillRect(cx - 0.90 * s, cy + 0.15 * s, 1.80 * s, 0.55 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.90 * s, cy + 0.15 * s, 1.80 * s, 0.55 * s);
+
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.90 * s, cy + 0.15 * s);
+            ctx.lineTo(cx + 0.10 * s, cy + 0.15 * s);
+            ctx.lineTo(cx - 0.40 * s, cy - 0.85 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (view === 'PO') {
+            ctx.fillRect(cx - 0.90 * s, cy - 0.50 * s, 1.80 * s, 1.00 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.90 * s, cy - 0.50 * s, 1.80 * s, 1.00 * s);
+
+            ctx.strokeRect(cx - 0.90 * s, cy - 0.50 * s, 1.00 * s, 1.00 * s);
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.90 * s, cy - 0.50 * s);
+            ctx.lineTo(cx + 0.10 * s, cy + 0.50 * s);
+            ctx.moveTo(cx + 0.10 * s, cy - 0.50 * s);
+            ctx.lineTo(cx - 0.90 * s, cy + 0.50 * s);
+            ctx.stroke();
+        } else if (view === 'PL') {
+            ctx.fillRect(cx - 0.50 * s, cy + 0.15 * s, 1.00 * s, 0.55 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.50 * s, cy + 0.15 * s, 1.00 * s, 0.55 * s);
+
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.50 * s, cy + 0.15 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.15 * s);
+            ctx.lineTo(cx, cy - 0.85 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+    } else if (key === 'grp_box_cylinder') {
+        if (view === 'PV') {
+            ctx.fillRect(cx + 0.05 * s, cy - 0.75 * s, 0.90 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx + 0.05 * s, cy - 0.75 * s, 0.90 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.95 * s, cy - 0.15 * s, 1.00 * s, 0.85 * s);
+            ctx.strokeRect(cx - 0.95 * s, cy - 0.15 * s, 1.00 * s, 0.85 * s);
+
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([14, 6, 3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(cx + 0.50 * s, cy - 0.88 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.82 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PO') {
+            ctx.fillRect(cx - 0.95 * s, cy - 0.55 * s, 1.00 * s, 1.10 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.95 * s, cy - 0.55 * s, 1.00 * s, 1.10 * s);
+
+            ctx.beginPath();
+            ctx.arc(cx + 0.50 * s, cy, 0.45 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([14, 6, 3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.05 * s, cy);
+            ctx.lineTo(cx + 1.05 * s, cy);
+            ctx.moveTo(cx + 0.50 * s, cy - 0.55 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.55 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PL') {
+            ctx.fillRect(cx - 0.45 * s, cy - 0.75 * s, 0.90 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.45 * s, cy - 0.75 * s, 0.90 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.55 * s, cy - 0.15 * s, 1.10 * s, 0.85 * s);
+            ctx.strokeRect(cx - 0.55 * s, cy - 0.15 * s, 1.10 * s, 0.85 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.45 * s, cy - 0.15 * s);
+            ctx.lineTo(cx - 0.45 * s, cy + 0.70 * s);
+            ctx.moveTo(cx + 0.45 * s, cy - 0.15 * s);
+            ctx.lineTo(cx + 0.45 * s, cy + 0.70 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+    } else if (key === 'grp_cube_cone') {
+        if (view === 'PV') {
+            ctx.beginPath();
+            ctx.moveTo(cx + 0.05 * s, cy + 0.70 * s);
+            ctx.lineTo(cx + 0.95 * s, cy + 0.70 * s);
+            ctx.lineTo(cx + 0.50 * s, cy - 0.80 * s);
+            ctx.closePath();
+            ctx.fill();
+            strokeSolid(5);
+            ctx.stroke();
+
+            ctx.fillRect(cx - 0.95 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
+            ctx.strokeRect(cx - 0.95 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
+
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([14, 6, 3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(cx + 0.50 * s, cy - 0.92 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.82 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PO') {
+            ctx.fillRect(cx - 0.95 * s, cy - 0.45 * s, 0.90 * s, 0.90 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.95 * s, cy - 0.45 * s, 0.90 * s, 0.90 * s);
+
+            ctx.beginPath();
+            ctx.arc(cx + 0.50 * s, cy, 0.45 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([14, 6, 3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.05 * s, cy);
+            ctx.lineTo(cx + 1.05 * s, cy);
+            ctx.moveTo(cx + 0.50 * s, cy - 0.55 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.55 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PL') {
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.45 * s, cy + 0.70 * s);
+            ctx.lineTo(cx + 0.45 * s, cy + 0.70 * s);
+            ctx.lineTo(cx, cy - 0.80 * s);
+            ctx.closePath();
+            ctx.fill();
+            strokeSolid(5);
+            ctx.stroke();
+
+            ctx.fillRect(cx - 0.45 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
+            ctx.strokeRect(cx - 0.45 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
+        }
+    } else if (key === 'grp_two_prisms') {
+        if (view === 'PV') {
+            ctx.fillRect(cx - 0.20 * s, cy - 0.75 * s, 1.05 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.20 * s, cy - 0.75 * s, 1.05 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.85 * s, cy - 0.05 * s, 1.35 * s, 0.75 * s);
+            ctx.strokeRect(cx - 0.85 * s, cy - 0.05 * s, 1.35 * s, 0.75 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.20 * s, cy - 0.05 * s);
+            ctx.lineTo(cx - 0.20 * s, cy + 0.70 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PO') {
+            ctx.fillRect(cx - 0.20 * s, cy - 0.65 * s, 1.05 * s, 0.75 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.20 * s, cy - 0.65 * s, 1.05 * s, 0.75 * s);
+
+            ctx.fillRect(cx - 0.85 * s, cy - 0.15 * s, 1.35 * s, 0.80 * s);
+            ctx.strokeRect(cx - 0.85 * s, cy - 0.15 * s, 1.35 * s, 0.80 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.20 * s, cy - 0.15 * s);
+            ctx.lineTo(cx - 0.20 * s, cy + 0.10 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.10 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PL') {
+            ctx.fillRect(cx - 0.65 * s, cy - 0.75 * s, 0.75 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.65 * s, cy - 0.75 * s, 0.75 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.15 * s, cy - 0.05 * s, 0.80 * s, 0.75 * s);
+            ctx.strokeRect(cx - 0.15 * s, cy - 0.05 * s, 0.80 * s, 0.75 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx + 0.10 * s, cy - 0.05 * s);
+            ctx.lineTo(cx + 0.10 * s, cy + 0.70 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
     }
 
     ctx.restore();
@@ -1226,8 +1463,8 @@ function buildObject3D(key) {
         objectGroup.remove(objectGroup.children[0]);
     }
 
-    // Tutti i solidi geometrici in un solo grigio-azzurro (#c9d3de)
-    forcedColor = SOLID_KEYS.includes(key) ? 0xc9d3de : null;
+    // Tutti i solidi geometrici e i gruppi in un solo grigio-azzurro (#c9d3de)
+    forcedColor = (SOLID_KEYS.includes(key) || GROUP_KEYS.includes(key)) ? 0xc9d3de : null;
 
     if (key === 'house') {
         addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.90, 1.10, 1.40), 0xfde68a, 0, -0.30, 0);
@@ -1273,6 +1510,20 @@ function buildObject3D(key) {
         buildPolygonPrism3D(5, 0.72, 1.40, 0xa78bfa, Math.PI / 2);
     } else if (key === 'hexagonal_prism') {
         buildPolygonPrism3D(6, 0.72, 1.40, 0xf472b6, 0);
+    } else if (key === 'grp_prism_pyramid') {
+        addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.80, 0.55, 1.00), 0x38bdf8, 0, -0.425, 0);
+        const pyr = new THREE.ConeGeometry(Math.SQRT1_2, 1.00, 4);
+        pyr.rotateY(Math.PI / 4);
+        addMeshWithEdges(objectGroup, pyr, 0xfbbf24, -0.40, 0.35, 0);
+    } else if (key === 'grp_box_cylinder') {
+        addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.00, 0.85, 1.10), 0x38bdf8, -0.45, -0.275, 0);
+        addMeshWithEdges(objectGroup, new THREE.CylinderGeometry(0.45, 0.45, 1.45, 36), 0x34d399, 0.50, 0.025, 0);
+    } else if (key === 'grp_cube_cone') {
+        addMeshWithEdges(objectGroup, new THREE.BoxGeometry(0.90, 0.90, 0.90), 0x60a5fa, -0.50, -0.25, 0);
+        addMeshWithEdges(objectGroup, new THREE.ConeGeometry(0.45, 1.50, 36), 0xfb923c, 0.50, 0.05, 0);
+    } else if (key === 'grp_two_prisms') {
+        addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.05, 1.45, 0.75), 0xa78bfa, 0.325, 0.025, -0.275);
+        addMeshWithEdges(objectGroup, new THREE.BoxGeometry(1.35, 0.75, 0.80), 0x38bdf8, -0.175, -0.325, 0.25);
     }
 }
 
@@ -1676,6 +1927,38 @@ function getKeyPointsForObject(key) {
         }
         return pts;
     }
+    if (key === 'grp_prism_pyramid') {
+        return [
+            [-0.90, -0.70, 0.50], [0.90, -0.70, 0.50],
+            [-0.90, -0.15, 0.50], [0.90, -0.15, 0.50],
+            [0.10, -0.15, 0.50], [0.10, -0.15, -0.50],
+            [-0.40, 0.85, 0.0]
+        ];
+    }
+    if (key === 'grp_box_cylinder') {
+        return [
+            [-0.95, 0.15, 0.55], [0.05, 0.15, 0.55],
+            [-0.95, -0.70, -0.55], [0.05, 0.75, 0.0],
+            [0.95, 0.75, 0.0], [0.50, 0.75, 0.45],
+            [0.50, 0.75, -0.45], [0.50, -0.70, 0.45]
+        ];
+    }
+    if (key === 'grp_cube_cone') {
+        return [
+            [-0.95, 0.20, 0.45], [-0.05, 0.20, 0.45],
+            [-0.95, -0.70, -0.45], [0.50, 0.80, 0.0],
+            [0.05, -0.70, 0.0], [0.95, -0.70, 0.0],
+            [0.50, -0.70, 0.45], [0.50, -0.70, -0.45]
+        ];
+    }
+    if (key === 'grp_two_prisms') {
+        return [
+            [-0.85, 0.05, 0.65], [0.50, 0.05, 0.65],
+            [-0.85, -0.70, -0.15], [-0.20, 0.75, -0.65],
+            [0.85, 0.75, -0.65], [0.85, 0.75, 0.10],
+            [-0.20, -0.70, 0.10]
+        ];
+    }
     return [
         [-0.75, 0.75, -0.65],
         [0.75, 0.75, -0.40],
@@ -1825,9 +2108,11 @@ function selectObject(key) {
         lastObjectKey = key;
     } else if (SOLID_KEYS.includes(key)) {
         lastSolidKey = key;
+    } else if (GROUP_KEYS.includes(key)) {
+        lastGroupKey = key;
     }
 
-    [...OBJECT_KEYS, ...SOLID_KEYS].forEach(k => {
+    [...OBJECT_KEYS, ...SOLID_KEYS, ...GROUP_KEYS].forEach(k => {
         const btn = document.getElementById(`btn-obj-${k}`);
         if (!btn) return;
         btn.className = (k === key) ? 'sel-tab is-active' : 'sel-tab';
@@ -1841,7 +2126,7 @@ function selectObject(key) {
     document.getElementById('info-pl').textContent = data.pl;
     document.getElementById('info-work').textContent = data.work;
 
-    const isSolid = SOLID_KEYS.includes(key);
+    const isSolid = SOLID_KEYS.includes(key) || GROUP_KEYS.includes(key);
     const viewerCol = document.getElementById('explorer-viewer-col');
     const explorerAside = document.getElementById('explorer-aside');
     const titleWrap = document.getElementById('info-title-wrap');
