@@ -1,413 +1,128 @@
 // =========================================================================
-// MOTORE ESERCIZI (40 ESERCIZI UNICI: 10 PER CIASCUNA MODALITÀ)
+// 11. MOTORE ESERCIZI INTERATTIVI (50 ESERCIZI UNICI: 10 PER MODALITÀ)
 // =========================================================================
-var EX_SETS = {
+const EXERCISE_SETS_BY_MODE = {
     paint: [
-        {
-            name: 'Scalino singolo',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0]
-            ]
-        },
-        {
-            name: 'Torre centrale',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [1, 1, 1], [1, 2, 1]
-            ]
-        },
-        {
-            name: 'Podio simmetrico',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [1, 1, 0], [1, 1, 1], [1, 2, 0]
-            ]
-        },
-        {
-            name: 'Angolo a L',
-            voxels: [
-                [0, 0, 0], [0, 0, 1], [0, 0, 2],
-                [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [0, 1, 1], [0, 1, 2]
-            ]
-        },
-        {
-            name: 'Portale passante',
-            voxels: [
-                [0, 0, 1], [2, 0, 1],
-                [0, 1, 1], [2, 1, 1],
-                [0, 2, 1], [1, 2, 1], [2, 2, 1]
-            ]
-        },
-        {
-            name: 'Doppia torre',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 1, 0], [2, 1, 0],
-                [0, 2, 0], [2, 2, 0],
-                [0, 0, 1], [2, 0, 1]
-            ]
-        },
-        {
-            name: 'Rampa a 3 gradini',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [0, 1, 1], [1, 1, 1],
-                [0, 2, 0], [0, 2, 1]
-            ]
-        },
-        {
-            name: 'Croce rialzata',
-            voxels: [
-                [1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 2],
-                [1, 1, 0], [0, 1, 1], [1, 1, 1], [2, 1, 1], [1, 1, 2],
-                [1, 2, 1]
-            ]
-        },
-        {
-            name: 'Scala ad angolo',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1],
-                [0, 0, 2],
-                [0, 1, 0], [1, 1, 0], [0, 1, 1],
-                [0, 2, 0]
-            ]
-        },
-        {
-            name: 'Cattedrale a 3 livelli',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [0, 1, 1], [2, 1, 2],
-                [0, 2, 0], [1, 2, 0]
-            ]
-        }
+        { name: 'Scalino singolo', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,1,0], [1,1,0], [2,1,0]] },
+        { name: 'Torre centrale', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [1,1,1], [1,2,1]] },
+        { name: 'Podio simmetrico', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [1,1,0], [1,1,1], [1,2,0]] },
+        { name: 'Angolo a L', voxels: [[0,0,0], [0,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [0,1,1], [0,1,2]] },
+        { name: 'Portale passante', voxels: [[0,0,1], [2,0,1], [0,1,1], [2,1,1], [0,2,1], [1,2,1], [2,2,1]] },
+        { name: 'Doppia torre', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,1,0], [2,1,0], [0,2,0], [2,2,0], [0,0,1], [2,0,1]] },
+        { name: 'Rampa a 3 gradini', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [1,1,1], [0,2,0], [0,2,1]] },
+        { name: 'Croce rialzata', voxels: [[1,0,0], [0,0,1], [1,0,1], [2,0,1], [1,0,2], [1,1,0], [0,1,1], [1,1,1], [2,1,1], [1,1,2], [1,2,1]] },
+        { name: 'Scala ad angolo', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [0,0,2], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
+        { name: 'Cattedrale a 3 livelli', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [2,1,2], [0,2,0], [1,2,0]] }
     ],
-
     build3d: [
-        {
-            name: 'Base rettangolare',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1]
-            ]
-        },
-        {
-            name: 'Pilastro a L verticale',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 1, 0], [0, 2, 0]
-            ]
-        },
-        {
-            name: 'Ponte basso',
-            voxels: [
-                [0, 0, 0], [2, 0, 0],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0],
-                [0, 0, 1], [2, 0, 1],
-                [0, 1, 1], [1, 1, 1], [2, 1, 1]
-            ]
-        },
-        {
-            name: 'Nicchia aperta',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [2, 0, 1],
-                [0, 0, 2], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0]
-            ]
-        },
-        {
-            name: 'Gradinata diagonale',
-            voxels: [
-                [0, 0, 0], [1, 0, 1], [2, 0, 2],
-                [1, 1, 1], [2, 1, 2],
-                [2, 2, 2]
-            ]
-        },
-        {
-            name: 'Poltrona 3D',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0],
-                [0, 1, 1], [2, 1, 1],
-                [0, 2, 0], [1, 2, 0], [2, 2, 0]
-            ]
-        },
-        {
-            name: 'Blocco a T rovesciata',
-            voxels: [
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [1, 0, 0], [1, 0, 2],
-                [1, 1, 0], [1, 1, 1], [1, 1, 2],
-                [1, 2, 1]
-            ]
-        },
-        {
-            name: 'Sperone angolare',
-            voxels: [
-                [2, 0, 0], [2, 0, 1], [2, 0, 2],
-                [1, 0, 2], [0, 0, 2],
-                [2, 1, 0], [2, 1, 1], [2, 1, 2],
-                [2, 2, 0]
-            ]
-        },
-        {
-            name: 'Piramide a gradoni',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [1, 1, 0], [0, 1, 1], [1, 1, 1], [2, 1, 1], [1, 1, 2],
-                [1, 2, 1]
-            ]
-        },
-        {
-            name: 'Monolite sfalsato',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [1, 0, 1], [2, 0, 1], [2, 0, 2],
-                [1, 1, 0], [1, 1, 1], [2, 1, 1],
-                [2, 2, 1]
-            ]
-        }
+        { name: 'Base rettangolare', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1]] },
+        { name: 'Pilastro a L verticale', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,1,0], [0,2,0]] },
+        { name: 'Ponte basso', voxels: [[0,0,0], [2,0,0], [0,1,0], [1,1,0], [2,1,0], [0,0,1], [2,0,1], [0,1,1], [1,1,1], [2,1,1]] },
+        { name: 'Nicchia aperta', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [2,0,1], [0,0,2], [2,0,2], [0,1,0], [1,1,0], [2,1,0]] },
+        { name: 'Gradinata diagonale', voxels: [[0,0,0], [1,0,1], [2,0,2], [1,1,1], [2,1,2], [2,2,2]] },
+        { name: 'Poltrona 3D', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,1,0], [1,1,0], [2,1,0], [0,1,1], [2,1,1], [0,2,0], [1,2,0], [2,2,0]] },
+        { name: 'Blocco a T rovesciata', voxels: [[0,0,1], [1,0,1], [2,0,1], [1,0,0], [1,0,2], [1,1,0], [1,1,1], [1,1,2], [1,2,1]] },
+        { name: 'Sperone angolare', voxels: [[2,0,0], [2,0,1], [2,0,2], [1,0,2], [0,0,2], [2,1,0], [2,1,1], [2,1,2], [2,2,0]] },
+        { name: 'Piramide a gradoni', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [1,1,0], [0,1,1], [1,1,1], [2,1,1], [1,1,2], [1,2,1]] },
+        { name: 'Monolite sfalsato', voxels: [[0,0,0], [1,0,0], [1,0,1], [2,0,1], [2,0,2], [1,1,0], [1,1,1], [2,1,1], [2,2,1]] }
     ],
-
     draw2d: [
-        {
-            name: 'Cubo unitario',
-            voxels: [
-                [1, 0, 1]
-            ]
-        },
-        {
-            name: 'Doppio blocco affiancato',
-            voxels: [
-                [0, 0, 1], [1, 0, 1],
-                [0, 1, 1]
-            ]
-        },
-        {
-            name: 'Parete frontale alta',
-            voxels: [
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [0, 1, 2], [1, 1, 2], [2, 1, 2],
-                [1, 2, 2]
-            ]
-        },
-        {
-            name: 'Blocco a L ruotato',
-            voxels: [
-                [2, 0, 0], [2, 0, 1], [2, 0, 2],
-                [1, 0, 0], [0, 0, 0],
-                [2, 1, 2], [2, 2, 2]
-            ]
-        },
-        {
-            name: 'Doppio gradino trasversale',
-            voxels: [
-                [0, 0, 0], [0, 0, 1], [0, 0, 2],
-                [1, 0, 0], [1, 0, 1], [1, 0, 2],
-                [2, 0, 0], [2, 0, 1], [2, 0, 2],
-                [1, 1, 0], [1, 1, 1], [1, 1, 2],
-                [2, 1, 0], [2, 1, 1], [2, 1, 2],
-                [2, 2, 0], [2, 2, 1], [2, 2, 2]
-            ]
-        },
-        {
-            name: 'Torrione angolare',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1],
-                [0, 1, 0], [1, 1, 0], [0, 1, 1],
-                [0, 2, 0]
-            ]
-        },
-        {
-            name: 'Struttura a C',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [0, 0, 2],
-                [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [0, 1, 1], [0, 1, 2]
-            ]
-        },
-        {
-            name: 'Due torri sfalsate',
-            voxels: [
-                [0, 0, 0], [0, 1, 0], [0, 2, 0],
-                [1, 0, 1], [2, 0, 2], [2, 1, 2]
-            ]
-        },
-        {
-            name: 'Gradinata completa',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [0, 1, 1], [1, 1, 1], [2, 1, 1],
-                [0, 1, 2], [1, 1, 2], [2, 1, 2],
-                [0, 2, 2], [1, 2, 2], [2, 2, 2]
-            ]
-        },
-        {
-            name: 'Labirinto 3D a 3 livelli',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [2, 0, 1], [2, 0, 2], [1, 0, 2], [0, 0, 2],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0], [2, 1, 1],
-                [0, 2, 0], [1, 2, 0]
-            ]
-        }
+        { name: 'Cubo unitario', voxels: [[1,0,1]] },
+        { name: 'Doppio blocco affiancato', voxels: [[0,0,1], [1,0,1], [0,1,1]] },
+        { name: 'Parete frontale alta', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2], [1,1,2], [2,1,2], [1,2,2]] },
+        { name: 'Blocco a L ruotato', voxels: [[2,0,0], [2,0,1], [2,0,2], [1,0,0], [0,0,0], [2,1,2], [2,2,2]] },
+        { name: 'Doppio gradino trasversale', voxels: [[0,0,0], [0,0,1], [0,0,2], [1,0,0], [1,0,1], [1,0,2], [2,0,0], [2,0,1], [2,0,2], [1,1,0], [1,1,1], [1,1,2], [2,1,0], [2,1,1], [2,1,2], [2,2,0], [2,2,1], [2,2,2]] },
+        { name: 'Torrione angolare', voxels: [[0,0,0], [1,0,0], [0,0,1], [1,0,1], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
+        { name: 'Struttura a C', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [0,1,1], [0,1,2]] },
+        { name: 'Due torri sfalsate', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,0,1], [2,0,2], [2,1,2]] },
+        { name: 'Gradinata completa', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,1], [1,1,1], [2,1,1], [0,1,2], [1,1,2], [2,1,2], [0,2,2], [1,2,2], [2,2,2]] },
+        { name: 'Labirinto 3D a 3 livelli', voxels: [[0,0,0], [1,0,0], [2,0,0], [2,0,1], [2,0,2], [1,0,2], [0,0,2], [0,1,0], [1,1,0], [2,1,0], [2,1,1], [0,2,0], [1,2,0]] }
     ],
-
     quiz: [
-        {
-            name: 'Sedia stilizzata',
-            voxels: [
-                [0, 0, 0], [2, 0, 0],
-                [0, 0, 2], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [2, 1, 0],
-                [0, 1, 1], [1, 1, 1], [2, 1, 1],
-                [0, 1, 2], [1, 1, 2], [2, 1, 2],
-                [0, 2, 0], [1, 2, 0], [2, 2, 0]
-            ]
-        },
-        {
-            name: 'Panca con braccioli',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 1, 0], [2, 1, 0],
-                [0, 1, 1], [2, 1, 1]
-            ]
-        },
-        {
-            name: 'Scaletta doppia',
-            voxels: [
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [1, 1, 1], [2, 1, 1],
-                [2, 2, 1]
-            ]
-        },
-        {
-            name: 'Tunnel passante',
-            voxels: [
-                [0, 0, 0], [0, 0, 1], [0, 0, 2],
-                [2, 0, 0], [2, 0, 1], [2, 0, 2],
-                [0, 1, 0], [0, 1, 1], [0, 1, 2],
-                [2, 1, 0], [2, 1, 1], [2, 1, 2],
-                [0, 2, 0], [1, 2, 0], [2, 2, 0],
-                [0, 2, 1], [1, 2, 1], [2, 2, 1],
-                [0, 2, 2], [1, 2, 2], [2, 2, 2]
-            ]
-        },
-        {
-            name: 'Angolo alto e basso',
-            voxels: [
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [2, 0, 1], [2, 0, 0],
-                [0, 1, 2], [1, 1, 2],
-                [0, 2, 2]
-            ]
-        },
-        {
-            name: 'Torre con terrazza',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [0, 1, 1], [1, 1, 1],
-                [0, 2, 0], [0, 2, 1]
-            ]
-        },
-        {
-            name: 'Croce 3D completa',
-            voxels: [
-                [1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 2],
-                [1, 1, 1], [1, 2, 1]
-            ]
-        },
-        {
-            name: 'Podio asimmetrico',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [1, 0, 1], [2, 0, 1],
-                [0, 1, 0], [1, 1, 0], [1, 1, 1],
-                [1, 2, 0]
-            ]
-        },
-        {
-            name: 'Muro a Z',
-            voxels: [
-                [0, 0, 0], [1, 0, 0],
-                [1, 0, 1], [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [1, 1, 0], [1, 1, 1],
-                [1, 2, 0]
-            ]
-        },
-        {
-            name: 'Fortezza a 3 livelli',
-            voxels: [
-                [0, 0, 0], [1, 0, 0], [2, 0, 0],
-                [0, 0, 1], [2, 0, 1],
-                [0, 0, 2], [1, 0, 2], [2, 0, 2],
-                [0, 1, 0], [2, 1, 0], [0, 1, 2], [2, 1, 2],
-                [0, 2, 0], [2, 2, 2]
-            ]
-        }
+        { name: 'Sedia stilizzata', voxels: [[0,0,0], [2,0,0], [0,0,2], [2,0,2], [0,1,0], [1,1,0], [2,1,0], [0,1,1], [1,1,1], [2,1,1], [0,1,2], [1,1,2], [2,1,2], [0,2,0], [1,2,0], [2,2,0]] },
+        { name: 'Panca con braccioli', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,1,0], [2,1,0], [0,1,1], [2,1,1]] },
+        { name: 'Scaletta doppia', voxels: [[0,0,1], [1,0,1], [2,0,1], [1,1,1], [2,1,1], [2,2,1]] },
+        { name: 'Tunnel passante', voxels: [[0,0,0], [0,0,1], [0,0,2], [2,0,0], [2,0,1], [2,0,2], [0,1,0], [0,1,1], [0,1,2], [2,1,0], [2,1,1], [2,1,2], [0,2,0], [1,2,0], [2,2,0], [0,2,1], [1,2,1], [2,2,1], [0,2,2], [1,2,2], [2,2,2]] },
+        { name: 'Angolo alto e basso', voxels: [[0,0,2], [1,0,2], [2,0,2], [2,0,1], [2,0,0], [0,1,2], [1,1,2], [0,2,2]] },
+        { name: 'Torre con terrazza', voxels: [[0,0,0], [1,0,0], [0,0,1], [1,0,1], [2,0,1], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [1,1,1], [0,2,0], [0,2,1]] },
+        { name: 'Croce 3D completa', voxels: [[1,0,0], [0,0,1], [1,0,1], [2,0,1], [1,0,2], [1,1,1], [1,2,1]] },
+        { name: 'Podio asimmetrico', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,1,0], [1,1,0], [1,1,1], [1,2,0]] },
+        { name: 'Muro a Z', voxels: [[0,0,0], [1,0,0], [1,0,1], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [1,1,1], [1,2,0]] },
+        { name: 'Fortezza a 3 livelli', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [2,1,0], [0,1,2], [2,1,2], [0,2,0], [2,2,2]] }
+    ],
+    shadow: [
+        { name: 'Cubo singolo', voxels: [[0,0,2]] },
+        { name: 'Barra frontale', voxels: [[0,0,2], [1,0,2], [2,0,2]] },
+        { name: 'Gradino laterale', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2]] },
+        { name: 'Angolo a tre bracci', voxels: [[0,0,0], [0,1,0], [0,2,0], [0,0,1], [0,1,1], [0,0,2], [1,0,2], [2,0,2]] },
+        { name: 'Arco centrale', voxels: [[0,0,1], [0,1,1], [0,2,1], [1,2,1], [2,0,1], [2,1,1], [2,2,1]] },
+        { name: 'Piramide angolare', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
+        { name: 'Diagonale ascendente', voxels: [[0,0,0], [1,1,1], [2,2,2]] },
+        { name: 'Cornice doppia', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,2,0], [2,2,0], [2,0,0], [2,1,0], [2,0,1], [2,0,2], [2,1,2], [2,2,2]] },
+        { name: 'Croce sospesa', voxels: [[1,0,1], [0,1,1], [2,1,1], [1,1,0], [1,1,2], [1,2,1]] },
+        { name: 'Scultura sfalsata', voxels: [[0,0,2], [1,0,2], [0,1,1], [1,1,0], [2,1,0], [2,2,0], [0,2,1]] }
     ]
 };
 
-var exInitialized = false;
-var exScene, exCamera, exRenderer, exControls;
-var exVoxelGroup, exBaseGroup, exHitMeshes = [], exFaceTargets = [];
-var exRaycaster = new THREE.Raycaster();
-var exMouse = new THREE.Vector2();
-
-var exMode = 'paint';
-var exIndex = 0;
-var exScore = 0;
-var exSolvedSet = new Set();
-var exPenaltySet = new Set();
-
-var exUserVoxels = new Set();
-var exUserGridPV = Array(9).fill(false);
-var exUserGridPO = Array(9).fill(false);
-var exUserGridPL = Array(9).fill(false);
-
-var exActiveBrush = 'pv';
-var exPaintedFaces = new Map();
-var exQuizOptions = [];
-var exQuizCorrectIdx = 0;
-var exQuizSelectedIdx = null;
-
-function getCurrentExerciseList() {
-    return EX_SETS[exMode] || EX_SETS.paint;
+function getActivePuzzleList() {
+    return EXERCISE_SETS_BY_MODE[exMode] || EXERCISE_SETS_BY_MODE.paint;
 }
 
-function getCurrentExercise() {
-    const list = getCurrentExerciseList();
-    return list[exIndex % list.length];
-}
+let exInitialized = false;
+let exScene, exCamera, exPerspCamera, exOrthoCamera, exRenderer, exControls;
+let exVoxelsGroup, exBaseGroup, exGuidesGroup, exBeamsGroup;
+let exRaycaster, exMouse;
+
+let exMode = 'paint';
+let exIndex = 0;
+let exScore = 0;
+let exBestScoreMap = new Map();
+let minVoxelsCache = new Map();
+
+let userVoxels = [];
+let userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+let selectedQuizOption = null;
+let currentQuizChoices = [];
+
+let activePaintBrush = 'pv';
+let paintedFacesMap = new Map();
+
+let activeShadowTorch = 'pv';
+let userShadowGrids = {
+    pv: Array.from({ length: 3 }, () => [false, false, false]),
+    po: Array.from({ length: 3 }, () => [false, false, false]),
+    pl: Array.from({ length: 3 }, () => [false, false, false])
+};
+let exShadowTilesGroup;
 
 function initExerciseEngine() {
-    if (exInitialized) return;
-    const container = document.getElementById('ex-canvas-wrapper');
-    if (!container) return;
+    if (exInitialized) {
+        loadExercise(exIndex);
+        return;
+    }
+    exInitialized = true;
 
+    const container = document.getElementById('ex-canvas-wrapper');
     exScene = new THREE.Scene();
 
-    const w = container.clientWidth || 640;
+    const w = container.clientWidth || 600;
     const h = container.clientHeight || 400;
-    exCamera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-    exCamera.position.set(-5.8, 5.2, 6.4);
+    const aspect = w / h;
+
+    exPerspCamera = new THREE.PerspectiveCamera(38, aspect, 0.1, 100);
+    exPerspCamera.position.set(-4.8, 4.4, 5.2);
+
+    const frustum = 5.4;
+    exOrthoCamera = new THREE.OrthographicCamera(
+        -frustum * aspect / 2,
+        frustum * aspect / 2,
+        frustum / 2,
+        -frustum / 2,
+        0.1,
+        100
+    );
+    exOrthoCamera.position.copy(exPerspCamera.position);
+    exCamera = exPerspCamera;
 
     exRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     exRenderer.setSize(w, h);
@@ -417,650 +132,1146 @@ function initExerciseEngine() {
     exControls = new THREE.OrbitControls(exCamera, exRenderer.domElement);
     exControls.enableDamping = true;
     exControls.dampingFactor = 0.08;
-    exControls.target.set(0, 1.1, 0);
-    exControls.minDistance = 4.5;
+    exControls.target.set(0, 1.0, 0);
+    exControls.minDistance = 3.5;
     exControls.maxDistance = 16;
 
     exScene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const d1 = new THREE.DirectionalLight(0xffffff, 0.58);
-    d1.position.set(6, 10, 8);
-    exScene.add(d1);
-    const d2 = new THREE.DirectionalLight(0xe0f2fe, 0.35);
-    d2.position.set(-6, 5, -5);
-    exScene.add(d2);
+    const exDir1 = new THREE.DirectionalLight(0xffffff, 0.65);
+    exDir1.position.set(5, 10, 7);
+    exScene.add(exDir1);
+
+    const exDir2 = new THREE.DirectionalLight(0xe0f2fe, 0.3);
+    exDir2.position.set(-5, 4, -5);
+    exScene.add(exDir2);
 
     exBaseGroup = new THREE.Group();
     exScene.add(exBaseGroup);
 
-    exVoxelGroup = new THREE.Group();
-    exScene.add(exVoxelGroup);
+    exGuidesGroup = new THREE.Group();
+    exScene.add(exGuidesGroup);
 
-    buildExerciseBasePlatform();
-    setupExercisePointerEvents(exRenderer.domElement);
+    exVoxelsGroup = new THREE.Group();
+    exScene.add(exVoxelsGroup);
 
-    exInitialized = true;
-    setExerciseMode(exMode || 'paint');
+    exBeamsGroup = new THREE.Group();
+    exScene.add(exBeamsGroup);
+
+    exShadowTilesGroup = new THREE.Group();
+    exScene.add(exShadowTilesGroup);
+
+    const poWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(3, 3),
+        new THREE.MeshBasicMaterial({
+            map: createExerciseWallTexture('PO', '#bfdbfe', '#2563eb', false),
+            transparent: true,
+            opacity: 0.45,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        })
+    );
+    poWall.rotation.x = -Math.PI / 2;
+    poWall.position.set(0, 0, 0);
+    exGuidesGroup.add(poWall);
+
+    const poGridMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 });
+    for (let i = 0; i <= 3; i++) {
+        const pos = -1.5 + i;
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-1.5, 0.002, pos),
+                new THREE.Vector3(1.5, 0.002, pos)
+            ]),
+            poGridMat
+        ));
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(pos, 0.002, -1.5),
+                new THREE.Vector3(pos, 0.002, 1.5)
+            ]),
+            poGridMat
+        ));
+    }
+
+    const tileGeo = new THREE.PlaneGeometry(0.96, 0.96);
+    for (let x = 0; x < 3; x++) {
+        for (let z = 0; z < 3; z++) {
+            const tileMat = new THREE.MeshBasicMaterial({
+                color: 0x60a5fa,
+                transparent: true,
+                opacity: 0.14,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const tile = new THREE.Mesh(tileGeo, tileMat);
+            tile.rotation.x = -Math.PI / 2;
+            tile.position.set(x - 1, 0.004, z - 1);
+            tile.userData.baseCoord = [x, z];
+            exBaseGroup.add(tile);
+        }
+    }
+
+    buildExerciseGuides();
+
+    exRaycaster = new THREE.Raycaster();
+    exMouse = new THREE.Vector2();
+
+    const domEl = exRenderer.domElement;
+    let pointerDownPos = { x: 0, y: 0 };
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    const cancelLongPress = () => {
+        if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+        }
+    };
+
+    const getVoxelHitFromEvent = (clientX, clientY) => {
+        const rect = domEl.getBoundingClientRect();
+        exMouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        exMouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        exRaycaster.setFromCamera(exMouse, exCamera);
+        const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+        return voxelHits.length > 0 ? voxelHits[0] : null;
+    };
+
+    domEl.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        longPressTriggered = false;
+        cancelLongPress();
+
+        if (exMode === 'build3d' && e.button === 0) {
+            longPressTimer = setTimeout(() => {
+                const hit = getVoxelHitFromEvent(e.clientX, e.clientY);
+                if (hit) {
+                    const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                    removeUserVoxel(vx, vy, vz);
+                    longPressTriggered = true;
+                }
+            }, 420);
+        }
+    });
+
+    domEl.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 8) {
+            cancelLongPress();
+        }
+    });
+
+    domEl.addEventListener('pointercancel', cancelLongPress);
+
+    domEl.addEventListener('pointerup', (e) => {
+        cancelLongPress();
+        if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+        }
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6) return;
+
+        const rect = domEl.getBoundingClientRect();
+        exMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        exMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        exRaycaster.setFromCamera(exMouse, exCamera);
+
+        if (exMode === 'paint' && e.button === 0) {
+            const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+            if (voxelHits.length > 0) {
+                const hit = voxelHits[0];
+                const [vx, vy, vz] = hit.object.userData.voxelCoord;
+                const faceIdx = hit.face.materialIndex;
+                handlePaintFaceClick(vx, vy, vz, faceIdx);
+            }
+            return;
+        }
+
+        if (exMode === 'shadow' && e.button === 0) {
+            const wallHits = exRaycaster.intersectObjects(exShadowTilesGroup.children, false);
+            const matchingHit = wallHits.find(h => h.object.userData.wallView === activeShadowTorch);
+            if (matchingHit) {
+                const { wallView, row, col } = matchingHit.object.userData;
+                toggleShadowCell(wallView, row, col);
+            }
+            return;
+        }
+
+        if (exMode !== 'build3d') return;
+
+        if (e.button === 2) {
+            const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+            if (voxelHits.length > 0) {
+                const [vx, vy, vz] = voxelHits[0].object.userData.voxelCoord;
+                removeUserVoxel(vx, vy, vz);
+            }
+            return;
+        }
+
+        if (e.button !== 0) return;
+
+        const voxelHits = exRaycaster.intersectObjects(exVoxelsGroup.children, false);
+        if (voxelHits.length > 0) {
+            const hit = voxelHits[0];
+            const [vx, vy, vz] = hit.object.userData.voxelCoord;
+            const n = hit.face.normal;
+            const nx = vx + Math.round(n.x);
+            const ny = vy + Math.round(n.y);
+            const nz = vz + Math.round(n.z);
+            addUserVoxel(nx, ny, nz);
+            return;
+        }
+
+        const baseHits = exRaycaster.intersectObjects(exBaseGroup.children, false);
+        const tileHit = baseHits.find(h => h.object.userData && h.object.userData.baseCoord);
+        if (tileHit) {
+            const [bx, bz] = tileHit.object.userData.baseCoord;
+            addUserVoxel(bx, 0, bz);
+        }
+    });
+
+    domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    loadExercise(0);
+}
+
+function createExerciseWallTexture(label, bgHex, accentHex, alignRight = false) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgHex;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '700 78px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'top';
+    if (alignRight) {
+        ctx.textAlign = 'right';
+        ctx.fillText(label, 488, 18);
+    } else {
+        ctx.textAlign = 'left';
+        ctx.fillText(label, 24, 18);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+    return tex;
+}
+
+function buildExerciseGuides() {
+    const backWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(3, 3),
+        new THREE.MeshBasicMaterial({
+            map: createExerciseWallTexture('PV', '#fecaca', '#dc2626', false),
+            transparent: true,
+            opacity: 0.45,
+            side: THREE.DoubleSide
+        })
+    );
+    backWall.position.set(0, 1.5, -1.52);
+    exGuidesGroup.add(backWall);
+
+    const rightWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(3, 3),
+        new THREE.MeshBasicMaterial({
+            map: createExerciseWallTexture('PL', '#a7f3d0', '#059669', true),
+            transparent: true,
+            opacity: 0.45,
+            side: THREE.DoubleSide
+        })
+    );
+    rightWall.rotation.y = -Math.PI / 2;
+    rightWall.position.set(1.52, 1.5, 0);
+    exGuidesGroup.add(rightWall);
+
+    const gridMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
+    for (let i = 0; i <= 3; i++) {
+        const pos = -1.5 + i;
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-1.5, i, -1.51),
+                new THREE.Vector3(1.5, i, -1.51)
+            ]),
+            gridMat
+        ));
+
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(pos, 0, -1.51),
+                new THREE.Vector3(pos, 3, -1.51)
+            ]),
+            gridMat
+        ));
+
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(1.51, i, -1.5),
+                new THREE.Vector3(1.51, i, 1.5)
+            ]),
+            gridMat
+        ));
+
+        exGuidesGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(1.51, 0, pos),
+                new THREE.Vector3(1.51, 3, pos)
+            ]),
+            gridMat
+        ));
+    }
+}
+
+function resetExercisePerspective() {
+    if (!exInitialized || !exRenderer) return;
+    exCamera = exPerspCamera;
+    exControls.object = exCamera;
+    exCamera.position.set(-4.8, 4.4, 5.2);
+    exControls.target.set(0, 1.0, 0);
+    exControls.update();
+}
+
+function resetExerciseAxonometric() {
+    if (!exInitialized || !exRenderer) return;
+    const container = document.getElementById('ex-canvas-wrapper');
+    const aspect = (container.clientWidth || 600) / (container.clientHeight || 400);
+    const frustum = 5.4;
+    exOrthoCamera.left = -frustum * aspect / 2;
+    exOrthoCamera.right = frustum * aspect / 2;
+    exOrthoCamera.top = frustum / 2;
+    exOrthoCamera.bottom = -frustum / 2;
+    exOrthoCamera.zoom = 1.05;
+    exOrthoCamera.updateProjectionMatrix();
+
+    exCamera = exOrthoCamera;
+    exControls.object = exCamera;
+    exCamera.position.set(-5.5, 5.2, 5.5);
+    exControls.target.set(0, 1.0, 0);
+    exControls.update();
 }
 
 function onExerciseResize() {
-    if (!exInitialized) return;
     const container = document.getElementById('ex-canvas-wrapper');
     if (!container || !exRenderer) return;
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w === 0 || h === 0) return;
-    exCamera.aspect = w / h;
-    exCamera.updateProjectionMatrix();
+    const aspect = w / h;
+
+    exPerspCamera.aspect = aspect;
+    exPerspCamera.updateProjectionMatrix();
+
+    const frustum = 5.4;
+    exOrthoCamera.left = -frustum * aspect / 2;
+    exOrthoCamera.right = frustum * aspect / 2;
+    exOrthoCamera.top = frustum / 2;
+    exOrthoCamera.bottom = -frustum / 2;
+    exOrthoCamera.updateProjectionMatrix();
+
     exRenderer.setSize(w, h);
 }
 
-window.addEventListener('resize', onExerciseResize);
+function computeOrthogonalGrids(voxelList) {
+    const pv = Array.from({ length: 3 }, () => [false, false, false]);
+    const po = Array.from({ length: 3 }, () => [false, false, false]);
+    const pl = Array.from({ length: 3 }, () => [false, false, false]);
 
-function buildExerciseBasePlatform() {
-    while (exBaseGroup.children.length > 0) exBaseGroup.remove(exBaseGroup.children[0]);
-    exHitMeshes = [];
+    voxelList.forEach(([x, y, z]) => {
+        if (x >= 0 && x < 3 && y >= 0 && y < 3 && z >= 0 && z < 3) {
+            pv[2 - y][x] = true;
+            po[z][x] = true;
+            pl[2 - y][z] = true;
+        }
+    });
 
-    const baseGeo = new THREE.BoxGeometry(3.2, 0.16, 3.2);
-    const baseMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-    baseMesh.position.set(0, -0.08, 0);
-    exBaseGroup.add(baseMesh);
+    return { pv, po, pl };
+}
 
-    const gridHelper = new THREE.GridHelper(3, 3, 0x64748b, 0x94a3b8);
-    gridHelper.position.set(0, 0.005, 0);
-    exBaseGroup.add(gridHelper);
+function gridsEqual(g1, g2) {
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            if (g1[r][c] !== g2[r][c]) return false;
+        }
+    }
+    return true;
+}
 
-    const padGeo = new THREE.PlaneGeometry(0.96, 0.96);
-    padGeo.rotateX(-Math.PI / 2);
-    const padMat = new THREE.MeshBasicMaterial({ visible: false });
+function getMinVoxelsForGrids(grids) {
+    const key = JSON.stringify(grids);
+    if (minVoxelsCache.has(key)) return minVoxelsCache.get(key);
+
+    const candidates = [];
     for (let x = 0; x < 3; x++) {
-        for (let z = 0; z < 3; z++) {
-            const pad = new THREE.Mesh(padGeo, padMat);
-            pad.position.set(x - 1, 0.01, z - 1);
-            pad.userData = { isBasePad: true, vx: x, vy: 0, vz: z };
-            exBaseGroup.add(pad);
-            exHitMeshes.push(pad);
+        for (let y = 0; y < 3; y++) {
+            for (let z = 0; z < 3; z++) {
+                if (grids.pv[2 - y][x] && grids.po[z][x] && grids.pl[2 - y][z]) {
+                    candidates.push([x, y, z]);
+                }
+            }
         }
     }
 
-    const addAxisSign = (text, bgColor, pos, rotY = 0) => {
-        const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 128;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = bgColor;
-        ctx.beginPath();
-        if (ctx.roundRect) {
-            ctx.roundRect(12, 12, 488, 104, 24);
-        } else {
-            ctx.rect(12, 12, 488, 104);
+    const countTrue = (g) => g.flat().filter(Boolean).length;
+    const lowerBound = Math.max(countTrue(grids.pv), countTrue(grids.po), countTrue(grids.pl));
+
+    let best = candidates.length;
+
+    function backtrack(idx, chosen, pvMask, poMask, plMask) {
+        if (chosen >= best) return;
+        if (idx === candidates.length) {
+            if (pvMask === targetPvMask && poMask === targetPoMask && plMask === targetPlMask) {
+                best = chosen;
+            }
+            return;
         }
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 42px "IBM Plex Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, 256, 66);
+        const rem = candidates.length - idx;
+        if (chosen + rem < lowerBound) return;
 
-        const tex = new THREE.CanvasTexture(c);
-        const sign = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.1, 0.52),
-            new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
-        );
-        sign.position.set(...pos);
-        sign.rotation.x = -Math.PI / 2;
-        sign.rotation.z = rotY;
-        exBaseGroup.add(sign);
-    };
+        const [x, y, z] = candidates[idx];
+        const bPv = 1 << ((2 - y) * 3 + x);
+        const bPo = 1 << (z * 3 + x);
+        const bPl = 1 << ((2 - y) * 3 + z);
 
-    addAxisSign('↑ VISTA PV (FRONTE)', '#dc2626', [0, 0.015, 2.02], 0);
-    addAxisSign('VISTA PL →', '#059669', [-2.02, 0.015, 0], Math.PI / 2);
+        backtrack(idx + 1, chosen + 1, pvMask | bPv, poMask | bPo, plMask | bPl);
+        backtrack(idx + 1, chosen, pvMask, poMask, plMask);
+    }
+
+    let targetPvMask = 0, targetPoMask = 0, targetPlMask = 0;
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            if (grids.pv[r][c]) targetPvMask |= (1 << (r * 3 + c));
+            if (grids.po[r][c]) targetPoMask |= (1 << (r * 3 + c));
+            if (grids.pl[r][c]) targetPlMask |= (1 << (r * 3 + c));
+        }
+    }
+
+    backtrack(0, 0, 0, 0, 0);
+    minVoxelsCache.set(key, best);
+    return best;
+}
+
+function renderVoxelList3D(list, colorHex = 0xcbd5e1) {
+    while (exVoxelsGroup.children.length > 0) {
+        exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+    }
+
+    const boxGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+    const isShadowMode = exMode === 'shadow';
+    const faceMaterials = new THREE.MeshLambertMaterial({
+        color: colorHex,
+        transparent: isShadowMode,
+        opacity: isShadowMode ? 0.42 : 1.0,
+        depthWrite: !isShadowMode
+    });
+
+    list.forEach(([x, y, z]) => {
+        const mesh = new THREE.Mesh(boxGeo, faceMaterials);
+        mesh.position.set(x - 1, y + 0.5, z - 1);
+        mesh.userData.voxelCoord = [x, y, z];
+
+        const edges = new THREE.EdgesGeometry(boxGeo);
+        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+        exVoxelsGroup.add(mesh);
+    });
+}
+
+function addUserVoxel(x, y, z) {
+    if (x < 0 || x > 2 || y < 0 || y > 2 || z < 0 || z > 2) return;
+    const exists = userVoxels.some(([vx, vy, vz]) => vx === x && vy === y && vz === z);
+    if (!exists) {
+        userVoxels.push([x, y, z]);
+        renderVoxelList3D(userVoxels, 0xcbd5e1);
+    }
+}
+
+function removeUserVoxel(x, y, z) {
+    userVoxels = userVoxels.filter(([vx, vy, vz]) => !(vx === x && vy === y && vz === z));
+    renderVoxelList3D(userVoxels, 0xcbd5e1);
+}
+
+function clearUserVoxels() {
+    userVoxels = [];
+    renderVoxelList3D(userVoxels, 0xcbd5e1);
 }
 
 function setExerciseMode(mode) {
-    exMode = mode || 'paint';
-    ['paint', 'build3d', 'draw2d', 'quiz'].forEach(m => {
+    exMode = mode;
+    ['paint', 'build3d', 'draw2d', 'quiz', 'shadow'].forEach(m => {
         const btn = document.getElementById(`btn-ex-mode-${m}`);
-        if (btn) btn.className = (m === exMode) ? 'sel-tab is-active' : 'sel-tab';
+        if (!btn) return;
+        btn.className = (m === mode) ? 'sel-tab is-active' : 'sel-tab';
     });
-
-    const paintPanel = document.getElementById('ex-paint-panel');
-    const buildTools = document.getElementById('ex-build-tools');
-    const viewsPanel = document.getElementById('ex-views-panel');
-    const quizPanel = document.getElementById('ex-quiz-panel');
-    const plBadge = document.getElementById('ex-pl-badge');
-
-    if (paintPanel) {
-        paintPanel.classList.add('hidden');
-        paintPanel.classList.remove('flex');
-    }
-    if (buildTools) {
-        buildTools.classList.add('hidden');
-        buildTools.classList.remove('flex');
-    }
-    if (viewsPanel) viewsPanel.classList.remove('hidden');
-    if (quizPanel) {
-        quizPanel.classList.add('hidden');
-        quizPanel.classList.remove('flex');
-    }
-
-    if (exMode === 'paint') {
-        if (paintPanel) {
-            paintPanel.classList.remove('hidden');
-            paintPanel.classList.add('flex');
-        }
-        if (plBadge) plBadge.textContent = 'PL';
-    } else if (exMode === 'build3d') {
-        if (buildTools) {
-            buildTools.classList.remove('hidden');
-            buildTools.classList.add('flex');
-        }
-        if (plBadge) plBadge.textContent = 'PL';
-    } else if (exMode === 'draw2d') {
-        if (plBadge) plBadge.textContent = 'PL';
-    } else if (exMode === 'quiz') {
-        if (viewsPanel) viewsPanel.classList.add('hidden');
-        if (quizPanel) {
-            quizPanel.classList.remove('hidden');
-            quizPanel.classList.add('flex');
-        }
-    }
 
     exIndex = 0;
     loadExercise(0);
-    onExerciseResize();
 }
 
-function selectPaintBrush(brush) {
-    exActiveBrush = brush;
-    ['pv', 'po', 'pl'].forEach(b => {
-        const btn = document.getElementById(`btn-brush-${b}`);
-        if (btn) btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
+function clearShadowBeams() {
+    if (exBeamsGroup) {
+        while (exBeamsGroup.children.length > 0) {
+            exBeamsGroup.remove(exBeamsGroup.children[0]);
+        }
+    }
+    if (exShadowTilesGroup) {
+        while (exShadowTilesGroup.children.length > 0) {
+            exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+        }
+    }
+}
+
+function renderEditablePLGrid() {
+    const el = document.getElementById('ex-grid-pl');
+    el.innerHTML = '';
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                userDrawnPL[r][c]
+                    ? 'bg-emerald-600 border-emerald-800 shadow-inner'
+                    : 'bg-white border-emerald-300 hover:bg-emerald-50'
+            }`;
+            btn.onclick = () => {
+                userDrawnPL[r][c] = !userDrawnPL[r][c];
+                renderEditablePLGrid();
+            };
+            el.appendChild(btn);
+        }
+    }
+}
+
+function buildQuizOptions(correctIdx) {
+    selectedQuizOption = null;
+    const pool = getActivePuzzleList();
+    const correctPuzzle = pool[correctIdx];
+    const correctGrids = computeOrthogonalGrids(correctPuzzle.voxels);
+
+    const otherIndices = pool.map((_, i) => i).filter(i => i !== correctIdx);
+    const d1 = computeOrthogonalGrids(pool[otherIndices[0]].voxels);
+    const d2 = computeOrthogonalGrids(pool[otherIndices[1]].voxels);
+    const d3 = { pv: correctGrids.pl, po: correctGrids.po, pl: correctGrids.pv };
+
+    const rawChoices = [
+        { isCorrect: true, grids: correctGrids },
+        { isCorrect: false, grids: d1 },
+        { isCorrect: false, grids: d2 },
+        { isCorrect: false, grids: d3 }
+    ];
+
+    currentQuizChoices = rawChoices
+        .map((item, idx) => ({ item, sort: (idx * 7 + correctIdx * 3) % 11 }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(x => x.item);
+
+    const container = document.getElementById('ex-quiz-options');
+    container.innerHTML = '';
+
+    currentQuizChoices.forEach((choice, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.id = `quiz-opt-${idx}`;
+        card.className = 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
+        card.onclick = () => {
+            selectedQuizOption = idx;
+            currentQuizChoices.forEach((_, j) => {
+                const cEl = document.getElementById(`quiz-opt-${j}`);
+                cEl.className = j === idx
+                    ? 'p-2.5 rounded-sm border-2 border-[#1a1a1a] bg-white transition flex flex-col items-center gap-1.5 text-left'
+                    : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] hover:border-slate-500 transition flex flex-col items-center gap-1.5 text-left';
+            });
+        };
+
+        const title = document.createElement('div');
+        title.className = 'w-full font-mono-tech text-xs font-bold text-slate-700';
+        title.textContent = `Opzione ${String.fromCharCode(65 + idx)}`;
+        card.appendChild(title);
+
+        const orthoBox = document.createElement('div');
+        orthoBox.className = 'grid grid-cols-2 bg-white p-1.5 rounded-sm border border-slate-300';
+
+        const makeMiniGrid = (grid, color) => {
+            const gEl = document.createElement('div');
+            gEl.className = 'grid grid-cols-3 gap-[2px] bg-slate-200 p-[2px] rounded-[3px] border border-slate-300';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const dot = document.createElement('div');
+                    dot.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 aspect-square rounded-[1.5px] ${grid[r][c] ? color : 'bg-white'}`;
+                    gEl.appendChild(dot);
+                }
+            }
+            return gEl;
+        };
+
+        const qPv = document.createElement('div');
+        qPv.className = 'flex flex-col items-start gap-[2px] pr-1 pb-1 border-r border-b border-slate-400 justify-self-end self-end';
+        const lblPv = document.createElement('span');
+        lblPv.className = 'font-mono-tech text-[8px] font-bold text-red-700 leading-none';
+        lblPv.textContent = 'PV';
+        qPv.appendChild(lblPv);
+        qPv.appendChild(makeMiniGrid(choice.grids.pv, 'bg-red-600'));
+        orthoBox.appendChild(qPv);
+
+        const qPl = document.createElement('div');
+        qPl.className = 'flex flex-col items-end gap-[2px] pl-1 pb-1 border-b border-slate-400 justify-self-start self-end';
+        const lblPl = document.createElement('span');
+        lblPl.className = 'font-mono-tech text-[8px] font-bold text-emerald-700 leading-none';
+        lblPl.textContent = 'PL';
+        qPl.appendChild(lblPl);
+        qPl.appendChild(makeMiniGrid(choice.grids.pl, 'bg-emerald-600'));
+        orthoBox.appendChild(qPl);
+
+        const qPo = document.createElement('div');
+        qPo.className = 'flex flex-col items-start gap-[2px] pr-1 pt-1 border-r border-slate-400 justify-self-end self-start';
+        qPo.appendChild(makeMiniGrid(choice.grids.po, 'bg-blue-600'));
+        const lblPo = document.createElement('span');
+        lblPo.className = 'font-mono-tech text-[8px] font-bold text-blue-700 leading-none';
+        lblPo.textContent = 'PO';
+        qPo.appendChild(lblPo);
+        orthoBox.appendChild(qPo);
+
+        const qArc = document.createElement('div');
+        qArc.className = 'justify-self-start self-start flex items-start justify-start';
+        qArc.innerHTML = `<svg viewBox="0 0 36 36" class="w-[36px] h-[36px] sm:w-[42px] sm:h-[42px]" fill="none">
+            <path d="M 0 5 A 5 5 0 0 0 5 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+            <path d="M 0 17 A 17 17 0 0 0 17 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+            <path d="M 0 29 A 29 29 0 0 0 29 0" stroke="#10b981" stroke-width="0.9" stroke-dasharray="1.8 1.2"/>
+        </svg>`;
+        orthoBox.appendChild(qArc);
+
+        card.appendChild(orthoBox);
+        container.appendChild(card);
     });
 }
 
-function resetExercisePerspective() {
-    if (!exCamera || !exControls) return;
-    exCamera.position.set(-5.8, 5.2, 6.4);
-    exControls.target.set(0, 1.1, 0);
-    exControls.update();
+function selectPaintBrush(brush) {
+    activePaintBrush = brush;
+    ['pv', 'po', 'pl'].forEach(b => {
+        const btn = document.getElementById(`btn-brush-${b}`);
+        if (!btn) return;
+        btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
+    });
 }
 
-function resetExerciseAxonometric() {
-    if (!exCamera || !exControls) return;
-    exCamera.position.set(-6.5, 5.3, 6.5);
-    exControls.target.set(0, 1.1, 0);
-    exControls.update();
+function buildPaintableSolid3D(voxelList) {
+    while (exVoxelsGroup.children.length > 0) {
+        exVoxelsGroup.remove(exVoxelsGroup.children[0]);
+    }
+
+    const boxGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+    const brushHex = {
+        none: 0xcbd5e1,
+        pv: 0xef4444,
+        po: 0x2563eb,
+        pl: 0x10b981
+    };
+
+    voxelList.forEach(([x, y, z]) => {
+        const mats = [];
+        for (let f = 0; f < 6; f++) {
+            const key = `${x},${y},${z},${f}`;
+            const assigned = paintedFacesMap.get(key) || 'none';
+            mats.push(new THREE.MeshLambertMaterial({ color: brushHex[assigned] }));
+        }
+
+        const mesh = new THREE.Mesh(boxGeo, mats);
+        mesh.position.set(x - 1, y + 0.5, z - 1);
+        mesh.userData.voxelCoord = [x, y, z];
+
+        const edges = new THREE.EdgesGeometry(boxGeo);
+        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+        exVoxelsGroup.add(mesh);
+    });
+}
+
+function handlePaintFaceClick(x, y, z, faceIdx) {
+    const key = `${x},${y},${z},${faceIdx}`;
+    const current = paintedFacesMap.get(key);
+    if (current === activePaintBrush) {
+        paintedFacesMap.delete(key);
+    } else {
+        paintedFacesMap.set(key, activePaintBrush);
+    }
+    buildPaintableSolid3D(getActivePuzzleList()[exIndex].voxels);
+}
+
+function isFaceExposed(voxelList, x, y, z, faceIdx) {
+    const offsets = [
+        [1, 0, 0],
+        [-1, 0, 0],
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1]
+    ];
+    const [dx, dy, dz] = offsets[faceIdx];
+    const nx = x + dx;
+    const ny = y + dy;
+    const nz = z + dz;
+    return !voxelList.some(([vx, vy, vz]) => vx === nx && vy === ny && vz === nz);
+}
+
+function getRequiredFaceView(faceIdx) {
+    if (faceIdx === 4) return 'pv';
+    if (faceIdx === 2) return 'po';
+    if (faceIdx === 1) return 'pl';
+    return 'none';
+}
+
+function renderInteractiveShadowGrid(elementId, grid, activeColorClass, emptyBorderClass, viewKey) {
+    const el = document.getElementById(elementId);
+    el.innerHTML = '';
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
+                grid[r][c]
+                    ? `${activeColorClass} shadow-inner`
+                    : `bg-white ${emptyBorderClass} hover:bg-slate-100`
+            }`;
+            btn.onclick = () => toggleShadowCell(viewKey, r, c);
+            el.appendChild(btn);
+        }
+    }
+}
+
+function renderAllShadowGrids() {
+    renderInteractiveShadowGrid('ex-grid-pv', userShadowGrids.pv, 'bg-red-600 border-red-800', 'border-red-300', 'pv');
+    renderInteractiveShadowGrid('ex-grid-po', userShadowGrids.po, 'bg-blue-600 border-blue-800', 'border-blue-300', 'po');
+    renderInteractiveShadowGrid('ex-grid-pl', userShadowGrids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300', 'pl');
+    renderShadowTiles3D();
+}
+
+function toggleShadowCell(view, r, c) {
+    userShadowGrids[view][r][c] = !userShadowGrids[view][r][c];
+    renderAllShadowGrids();
+}
+
+function renderShadowTiles3D() {
+    if (!exShadowTilesGroup) return;
+    while (exShadowTilesGroup.children.length > 0) {
+        exShadowTilesGroup.remove(exShadowTilesGroup.children[0]);
+    }
+    if (exMode !== 'shadow') return;
+
+    const tileGeo = new THREE.PlaneGeometry(0.92, 0.92);
+    const activeColors = { pv: 0xdc2626, po: 0x2563eb, pl: 0x059669 };
+    const idleColors = { pv: 0xfecaca, po: 0xbfdbfe, pl: 0xa7f3d0 };
+
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const isActive = userShadowGrids.pv[r][c];
+            const isFocused = activeShadowTorch === 'pv';
+            const mesh = new THREE.Mesh(
+                tileGeo,
+                new THREE.MeshBasicMaterial({
+                    color: isActive ? activeColors.pv : idleColors.pv,
+                    transparent: true,
+                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            mesh.position.set(c - 1, (2 - r) + 0.5, -1.505);
+            mesh.userData = { wallView: 'pv', row: r, col: c };
+            exShadowTilesGroup.add(mesh);
+        }
+    }
+
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const isActive = userShadowGrids.po[r][c];
+            const isFocused = activeShadowTorch === 'po';
+            const mesh = new THREE.Mesh(
+                tileGeo,
+                new THREE.MeshBasicMaterial({
+                    color: isActive ? activeColors.po : idleColors.po,
+                    transparent: true,
+                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(c - 1, 0.012, r - 1);
+            mesh.userData = { wallView: 'po', row: r, col: c };
+            exShadowTilesGroup.add(mesh);
+        }
+    }
+
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const isActive = userShadowGrids.pl[r][c];
+            const isFocused = activeShadowTorch === 'pl';
+            const mesh = new THREE.Mesh(
+                tileGeo,
+                new THREE.MeshBasicMaterial({
+                    color: isActive ? activeColors.pl : idleColors.pl,
+                    transparent: true,
+                    opacity: isActive ? 0.85 : (isFocused ? 0.35 : 0.08),
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            mesh.rotation.y = -Math.PI / 2;
+            mesh.position.set(1.505, (2 - r) + 0.5, c - 1);
+            mesh.userData = { wallView: 'pl', row: r, col: c };
+            exShadowTilesGroup.add(mesh);
+        }
+    }
+}
+
+function castShadowBeam(view) {
+    activeShadowTorch = view;
+
+    ['pv', 'po', 'pl'].forEach(v => {
+        const btn = document.getElementById(`btn-torch-${v}`);
+        if (!btn) return;
+        btn.className = `brush-btn brush-${v} font-mono-tech${v === view ? ' is-active' : ''}`;
+    });
+
+    while (exBeamsGroup.children.length > 0) {
+        exBeamsGroup.remove(exBeamsGroup.children[0]);
+    }
+
+    const puzzle = getActivePuzzleList()[exIndex];
+    const rayColor = view === 'pv' ? 0xef4444 : (view === 'po' ? 0x2563eb : 0x10b981);
+    const rayMat = new THREE.LineDashedMaterial({
+        color: rayColor,
+        dashSize: 0.16,
+        gapSize: 0.10,
+        transparent: true,
+        opacity: 0.85
+    });
+
+    puzzle.voxels.forEach(([x, y, z]) => {
+        const wx = x - 1;
+        const wy = y + 0.5;
+        const wz = z - 1;
+        let pStart, pEnd;
+
+        if (view === 'pv') {
+            pStart = new THREE.Vector3(wx, wy, 2.3);
+            pEnd = new THREE.Vector3(wx, wy, -1.5);
+        } else if (view === 'po') {
+            pStart = new THREE.Vector3(wx, 3.8, wz);
+            pEnd = new THREE.Vector3(wx, 0.02, wz);
+        } else {
+            pStart = new THREE.Vector3(-2.3, wy, wz);
+            pEnd = new THREE.Vector3(1.5, wy, wz);
+        }
+
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([pStart, pEnd]);
+        const line = new THREE.Line(lineGeo, rayMat);
+        line.computeLineDistances();
+        exBeamsGroup.add(line);
+
+        const dot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.06, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        dot.position.copy(pStart);
+        exBeamsGroup.add(dot);
+    });
+
+    renderShadowTiles3D();
 }
 
 function loadExercise(idx) {
-    if (!exInitialized) initExerciseEngine();
-    const list = getCurrentExerciseList();
-    exIndex = (idx + list.length) % list.length;
-    const ex = getCurrentExercise();
+    const pool = getActivePuzzleList();
+    exIndex = (idx + pool.length) % pool.length;
+    const puzzle = pool[exIndex];
+    const grids = computeOrthogonalGrids(puzzle.voxels);
 
-    const titleEl = document.getElementById('ex-header-title');
-    const badgeEl = document.getElementById('ex-level-badge');
-    if (titleEl) titleEl.textContent = `Es. ${exIndex + 1} · ${ex.name}`;
-    if (badgeEl) badgeEl.textContent = `${exIndex + 1}/${list.length}`;
+    document.getElementById('ex-header-title').textContent = `Es. ${exIndex + 1} · ${puzzle.name}`;
+    document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${pool.length}`;
 
     const fb = document.getElementById('ex-feedback');
-    if (fb) {
-        fb.className = 'text-[11px] sm:text-xs font-bold text-slate-600 truncate';
-        fb.textContent = '';
-    }
+    fb.textContent = '';
 
-    exUserVoxels.clear();
-    exUserGridPV = Array(9).fill(false);
-    exUserGridPO = Array(9).fill(false);
-    exUserGridPL = Array(9).fill(false);
-    exPaintedFaces.clear();
-    exQuizSelectedIdx = null;
+    const buildTools = document.getElementById('ex-build-tools');
+    const viewsPanel = document.getElementById('ex-views-panel');
+    const quizPanel = document.getElementById('ex-quiz-panel');
+    const paintPanel = document.getElementById('ex-paint-panel');
+    const shadowPanel = document.getElementById('ex-shadow-panel');
+    const plBadge = document.getElementById('ex-pl-badge');
+
+    clearShadowBeams();
+
+    buildTools.classList.add('hidden');
+    buildTools.classList.remove('flex');
+    paintPanel.classList.add('hidden');
+    paintPanel.classList.remove('flex');
+    shadowPanel.classList.add('hidden');
+    shadowPanel.classList.remove('flex');
+    quizPanel.classList.add('hidden');
+    quizPanel.classList.remove('flex');
+    viewsPanel.classList.remove('hidden');
+    plBadge.textContent = 'PL';
 
     if (exMode === 'paint') {
-        renderExerciseVoxels(ex.voxels, false);
-        const proj = computeProjections(ex.voxels);
-        renderViewGrid('ex-grid-pv', proj.pv, false, 'pv');
-        renderViewGrid('ex-grid-po', proj.po, false, 'po');
-        renderViewGrid('ex-grid-pl', proj.pl, false, 'pl');
+        paintPanel.classList.remove('hidden');
+        paintPanel.classList.add('flex');
+        paintedFacesMap.clear();
+        selectPaintBrush('pv');
+
+        buildPaintableSolid3D(puzzle.voxels);
+        renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+        renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+        renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
     } else if (exMode === 'build3d') {
-        renderExerciseVoxels([], true);
-        const proj = computeProjections(ex.voxels);
-        renderViewGrid('ex-grid-pv', proj.pv, false, 'pv');
-        renderViewGrid('ex-grid-po', proj.po, false, 'po');
-        renderViewGrid('ex-grid-pl', proj.pl, false, 'pl');
+        buildTools.classList.remove('hidden');
+        buildTools.classList.add('flex');
+
+        userVoxels = [];
+        renderVoxelList3D([], 0xcbd5e1);
+        renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+        renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+        renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
     } else if (exMode === 'draw2d') {
-        renderExerciseVoxels(ex.voxels, false);
-        renderViewGrid('ex-grid-pv', exUserGridPV, true, 'pv');
-        renderViewGrid('ex-grid-po', exUserGridPO, true, 'po');
-        renderViewGrid('ex-grid-pl', exUserGridPL, true, 'pl');
+        plBadge.textContent = 'PL';
+
+        renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+        renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+        renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+
+        userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+        renderEditablePLGrid();
     } else if (exMode === 'quiz') {
-        renderExerciseVoxels(ex.voxels, false);
-        buildQuizChoices(ex);
+        viewsPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        quizPanel.classList.add('flex');
+
+        renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+        buildQuizOptions(exIndex);
+    } else if (exMode === 'shadow') {
+        shadowPanel.classList.remove('hidden');
+        shadowPanel.classList.add('flex');
+
+        userShadowGrids = {
+            pv: Array.from({ length: 3 }, () => [false, false, false]),
+            po: Array.from({ length: 3 }, () => [false, false, false]),
+            pl: Array.from({ length: 3 }, () => [false, false, false])
+        };
+
+        renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
+        renderAllShadowGrids();
+        castShadowBeam('pv');
     }
 }
 
-function prevExercise() {
-    loadExercise(exIndex - 1);
+function renderStaticGrid(elementId, grid, activeColorClass, emptyBorderClass) {
+    const el = document.getElementById(elementId);
+    el.innerHTML = '';
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const cell = document.createElement('div');
+            cell.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border ${
+                grid[r][c]
+                    ? `${activeColorClass} shadow-inner`
+                    : `bg-white ${emptyBorderClass}`
+            }`;
+            el.appendChild(cell);
+        }
+    }
+}
+
+function awardExercisePoints(points) {
+    const key = `${exMode}-${exIndex}`;
+    const prevBest = exBestScoreMap.get(key) || 0;
+    if (points <= prevBest) return;
+
+    const delta = points - prevBest;
+    exBestScoreMap.set(key, points);
+    exScore += delta;
+
+    const scoreEl = document.getElementById('ex-score');
+    const scoreBox = document.getElementById('ex-score-box');
+    const popupEl = document.getElementById('ex-score-popup');
+
+    scoreEl.textContent = exScore;
+
+    if (scoreBox) {
+        scoreBox.classList.remove('score-glow-active');
+        void scoreBox.offsetWidth;
+        scoreBox.classList.add('score-glow-active');
+    }
+
+    if (popupEl) {
+        popupEl.textContent = `+${delta}`;
+        popupEl.classList.remove('hidden', 'score-plus-popup');
+        void popupEl.offsetWidth;
+        popupEl.classList.add('score-plus-popup');
+    }
+}
+
+function checkExerciseAnswer() {
+    const fb = document.getElementById('ex-feedback');
+    const targetPuzzle = getActivePuzzleList()[exIndex];
+    const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+    if (exMode === 'paint') {
+        let wrong = 0;
+        let missing = 0;
+
+        targetPuzzle.voxels.forEach(([x, y, z]) => {
+            for (let f = 0; f < 6; f++) {
+                if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                const expected = getRequiredFaceView(f);
+                const actual = paintedFacesMap.get(`${x},${y},${z},${f}`) || 'none';
+
+                if (expected === 'none' && actual !== 'none') {
+                    wrong++;
+                } else if (expected !== 'none' && actual === 'none') {
+                    missing++;
+                } else if (expected !== 'none' && actual !== expected) {
+                    wrong++;
+                }
+            }
+        });
+
+        if (wrong === 0 && missing === 0) {
+            awardExercisePoints(10);
+            fb.textContent = 'Esatto! (+10 pt)';
+            fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        } else {
+            fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+        }
+    } else if (exMode === 'build3d') {
+        if (userVoxels.length === 0) {
+            fb.textContent = 'Inserisci i cubi';
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+            return;
+        }
+        const userGrids = computeOrthogonalGrids(userVoxels);
+        const okPV = gridsEqual(userGrids.pv, targetGrids.pv);
+        const okPO = gridsEqual(userGrids.po, targetGrids.po);
+        const okPL = gridsEqual(userGrids.pl, targetGrids.pl);
+
+        if (okPV && okPO && okPL) {
+            const minNeeded = getMinVoxelsForGrids(targetGrids);
+            const userCount = userVoxels.length;
+            const isOptimal = userCount <= minNeeded;
+            const pointsEarned = isOptimal ? 10 : 5;
+
+            awardExercisePoints(pointsEarned);
+
+            if (isOptimal) {
+                fb.textContent = `Esatto! (+${pointsEarned} pt)`;
+                fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+            } else {
+                fb.textContent = `Ok (+${pointsEarned} pt, min ${minNeeded} cubi)`;
+                fb.className = 'text-xs sm:text-sm font-bold text-amber-700';
+            }
+        } else {
+            const errs = [];
+            if (!okPV) errs.push('PV');
+            if (!okPO) errs.push('PO');
+            if (!okPL) errs.push('PL');
+            fb.textContent = `Errato: ${errs.join(', ')}`;
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+        }
+    } else if (exMode === 'draw2d') {
+        if (gridsEqual(userDrawnPL, targetGrids.pl)) {
+            awardExercisePoints(10);
+            fb.textContent = 'Esatto! (+10 pt)';
+            fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        } else {
+            fb.textContent = 'PL errato';
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+        }
+    } else if (exMode === 'quiz') {
+        if (selectedQuizOption === null) {
+            fb.textContent = 'Scegli un’opzione';
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+            return;
+        }
+        if (currentQuizChoices[selectedQuizOption].isCorrect) {
+            awardExercisePoints(10);
+            fb.textContent = 'Esatto! (+10 pt)';
+            fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        } else {
+            fb.textContent = 'Errato';
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+        }
+    } else if (exMode === 'shadow') {
+        const okPV = gridsEqual(userShadowGrids.pv, targetGrids.pv);
+        const okPO = gridsEqual(userShadowGrids.po, targetGrids.po);
+        const okPL = gridsEqual(userShadowGrids.pl, targetGrids.pl);
+
+        if (okPV && okPO && okPL) {
+            awardExercisePoints(10);
+            fb.textContent = 'Esatto! (+10 pt)';
+            fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        } else {
+            const errs = [];
+            if (!okPV) errs.push('PV');
+            if (!okPO) errs.push('PO');
+            if (!okPL) errs.push('PL');
+            fb.textContent = `Errato: ${errs.join(', ')}`;
+            fb.className = 'text-xs sm:text-sm font-bold text-red-700';
+        }
+    }
+}
+
+function showExerciseSolution() {
+    const fb = document.getElementById('ex-feedback');
+    const targetPuzzle = getActivePuzzleList()[exIndex];
+    const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
+
+    if (exMode === 'paint') {
+        paintedFacesMap.clear();
+        targetPuzzle.voxels.forEach(([x, y, z]) => {
+            for (let f = 0; f < 6; f++) {
+                if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                const req = getRequiredFaceView(f);
+                if (req !== 'none') {
+                    paintedFacesMap.set(`${x},${y},${z},${f}`, req);
+                }
+            }
+        });
+        buildPaintableSolid3D(targetPuzzle.voxels);
+        fb.textContent = 'Soluzione mostrata';
+        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+    } else if (exMode === 'build3d') {
+        userVoxels = targetPuzzle.voxels.map(v => [...v]);
+        renderVoxelList3D(userVoxels, 0xcbd5e1);
+        fb.textContent = 'Soluzione mostrata';
+        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+    } else if (exMode === 'draw2d') {
+        userDrawnPL = targetGrids.pl.map(row => [...row]);
+        renderEditablePLGrid();
+        fb.textContent = 'Soluzione mostrata';
+        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+    } else if (exMode === 'quiz') {
+        const rightIdx = currentQuizChoices.findIndex(c => c.isCorrect);
+        selectedQuizOption = rightIdx;
+        currentQuizChoices.forEach((_, j) => {
+            const cEl = document.getElementById(`quiz-opt-${j}`);
+            cEl.className = j === rightIdx
+                ? 'p-2.5 rounded-sm border-2 border-emerald-600 bg-emerald-50 transition flex flex-col items-center gap-1.5 text-left'
+                : 'p-2.5 rounded-sm border-2 border-slate-300 bg-[#f6f5f0] opacity-60 transition flex flex-col items-center gap-1.5 text-left';
+        });
+        fb.textContent = `Soluzione: ${String.fromCharCode(65 + rightIdx)}`;
+        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+    } else if (exMode === 'shadow') {
+        userShadowGrids = {
+            pv: targetGrids.pv.map(r => [...r]),
+            po: targetGrids.po.map(r => [...r]),
+            pl: targetGrids.pl.map(r => [...r])
+        };
+        renderAllShadowGrids();
+        fb.textContent = 'Soluzione mostrata';
+        fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
+    }
 }
 
 function nextExercise() {
     loadExercise(exIndex + 1);
 }
 
-function computeProjections(voxels) {
-    const pv = Array(9).fill(false);
-    const po = Array(9).fill(false);
-    const pl = Array(9).fill(false);
-
-    voxels.forEach(([x, y, z]) => {
-        const pvRow = 2 - y;
-        const pvCol = x;
-        pv[pvRow * 3 + pvCol] = true;
-
-        const poRow = z;
-        const poCol = x;
-        po[poRow * 3 + poCol] = true;
-
-        const plRow = 2 - y;
-        const plCol = 2 - z;
-        pl[plRow * 3 + plCol] = true;
-    });
-
-    return { pv, po, pl };
-}
-
-function renderViewGrid(containerId, cells, interactive, viewType) {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    container.innerHTML = '';
-
-    const activeColors = {
-        pv: 'bg-red-500 border-red-700 shadow-inner',
-        po: 'bg-blue-500 border-blue-700 shadow-inner',
-        pl: 'bg-emerald-500 border-emerald-700 shadow-inner'
-    };
-
-    cells.forEach((active, idx) => {
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `w-7 h-7 sm:w-9 sm:h-9 rounded-sm border transition ${
-            active
-                ? activeColors[viewType]
-                : 'bg-white border-slate-300'
-        } ${interactive ? 'cursor-pointer hover:border-slate-500' : 'cursor-default'}`;
-
-        if (interactive) {
-            cell.onclick = () => {
-                if (viewType === 'pv') exUserGridPV[idx] = !exUserGridPV[idx];
-                if (viewType === 'po') exUserGridPO[idx] = !exUserGridPO[idx];
-                if (viewType === 'pl') exUserGridPL[idx] = !exUserGridPL[idx];
-                const arr = viewType === 'pv' ? exUserGridPV : viewType === 'po' ? exUserGridPO : exUserGridPL;
-                renderViewGrid(containerId, arr, true, viewType);
-            };
-        }
-
-        container.appendChild(cell);
-    });
-}
-
-function renderExerciseVoxels(voxelList, interactive) {
-    if (!exVoxelGroup) return;
-    while (exVoxelGroup.children.length > 0) exVoxelGroup.remove(exVoxelGroup.children[0]);
-    exFaceTargets = [];
-
-    exHitMeshes = exHitMeshes.filter(m => m.userData && m.userData.isBasePad);
-
-    const occupied = new Set(voxelList.map(([x, y, z]) => `${x},${y},${z}`));
-
-    const cubeGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
-    const edgesGeo = new THREE.EdgesGeometry(cubeGeo);
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b });
-
-    const faceDefs = [
-        { dir: [1, 0, 0], pos: [0.495, 0, 0], rot: [0, Math.PI / 2, 0], key: 'px' },
-        { dir: [-1, 0, 0], pos: [-0.495, 0, 0], rot: [0, -Math.PI / 2, 0], key: 'nx' },
-        { dir: [0, 1, 0], pos: [0, 0.495, 0], rot: [-Math.PI / 2, 0, 0], key: 'py' },
-        { dir: [0, -1, 0], pos: [0, -0.495, 0], rot: [Math.PI / 2, 0, 0], key: 'ny' },
-        { dir: [0, 0, 1], pos: [0, 0, 0.495], rot: [0, 0, 0], key: 'pz' },
-        { dir: [0, 0, -1], pos: [0, 0, -0.495], rot: [0, Math.PI, 0], key: 'nz' }
-    ];
-
-    const brushHex = {
-        pv: 0xef4444,
-        po: 0x3b82f6,
-        pl: 0x10b981
-    };
-
-    voxelList.forEach(([x, y, z]) => {
-        const mat = new THREE.MeshLambertMaterial({
-            color: interactive ? 0x38bdf8 : 0xe2e8f0
-        });
-        const mesh = new THREE.Mesh(cubeGeo, mat);
-        mesh.position.set(x - 1, y + 0.5, z - 1);
-        mesh.userData = { isVoxel: true, vx: x, vy: y, vz: z };
-
-        const edges = new THREE.LineSegments(edgesGeo, edgeMat);
-        mesh.add(edges);
-
-        if (exMode === 'paint') {
-            faceDefs.forEach(fd => {
-                const nx = x + fd.dir[0];
-                const ny = y + fd.dir[1];
-                const nz = z + fd.dir[2];
-                if (occupied.has(`${nx},${ny},${nz}`)) return;
-
-                const faceId = `${x},${y},${z}:${fd.key}`;
-                const painted = exPaintedFaces.get(faceId);
-                const fMat = new THREE.MeshBasicMaterial({
-                    color: painted ? brushHex[painted] : 0xffffff,
-                    transparent: true,
-                    opacity: painted ? 0.92 : 0.01,
-                    side: THREE.FrontSide
-                });
-                const fMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), fMat);
-                fMesh.position.set(...fd.pos);
-                fMesh.rotation.set(...fd.rot);
-                fMesh.userData = { isPaintFace: true, faceId, dirKey: fd.key };
-                mesh.add(fMesh);
-                exFaceTargets.push(fMesh);
-            });
-        }
-
-        exVoxelGroup.add(mesh);
-        if (interactive) exHitMeshes.push(mesh);
-    });
-}
-
-function setupExercisePointerEvents(domElement) {
-    let downPos = { x: 0, y: 0 };
-
-    domElement.addEventListener('pointerdown', (e) => {
-        downPos = { x: e.clientX, y: e.clientY };
-    });
-
-    domElement.addEventListener('pointerup', (e) => {
-        if (exMode !== 'build3d' && exMode !== 'paint') return;
-        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-        if (dist > 6) return;
-
-        const rect = domElement.getBoundingClientRect();
-        exMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        exMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-        exRaycaster.setFromCamera(exMouse, exCamera);
-
-        if (exMode === 'paint') {
-            const hits = exRaycaster.intersectObjects(exFaceTargets, false);
-            if (hits.length === 0) return;
-            const face = hits[0].object;
-            const { faceId } = face.userData;
-            const curr = exPaintedFaces.get(faceId);
-            if (curr === exActiveBrush) {
-                exPaintedFaces.delete(faceId);
-            } else {
-                exPaintedFaces.set(faceId, exActiveBrush);
-            }
-            const ex = getCurrentExercise();
-            renderExerciseVoxels(ex.voxels, false);
-            return;
-        }
-
-        const hits = exRaycaster.intersectObjects(exHitMeshes, false);
-        if (hits.length === 0) return;
-
-        const hit = hits[0];
-        const data = hit.object.userData;
-
-        if (e.button === 2 || e.shiftKey) {
-            if (data.isVoxel) {
-                exUserVoxels.delete(`${data.vx},${data.vy},${data.vz}`);
-                syncUserVoxelsToScene();
-            }
-            return;
-        }
-
-        if (data.isBasePad) {
-            exUserVoxels.add(`${data.vx},0,${data.vz}`);
-            syncUserVoxelsToScene();
-        } else if (data.isVoxel && hit.face) {
-            const n = hit.face.normal;
-            const nx = data.vx + Math.round(n.x);
-            const ny = data.vy + Math.round(n.y);
-            const nz = data.vz + Math.round(n.z);
-            if (nx >= 0 && nx < 3 && ny >= 0 && ny < 3 && nz >= 0 && nz < 3) {
-                exUserVoxels.add(`${nx},${ny},${nz}`);
-                syncUserVoxelsToScene();
-            }
-        }
-    });
-
-    domElement.addEventListener('contextmenu', (e) => {
-        if (exMode === 'build3d') e.preventDefault();
-    });
-}
-
-function syncUserVoxelsToScene() {
-    const arr = Array.from(exUserVoxels).map(str => str.split(',').map(Number));
-    renderExerciseVoxels(arr, true);
-}
-
-function clearUserVoxels() {
-    exUserVoxels.clear();
-    syncUserVoxelsToScene();
-}
-
-function buildQuizChoices(correctEx) {
-    const correctProj = computeProjections(correctEx.voxels);
-    const distractors = [];
-    const seen = new Set([JSON.stringify(correctProj)]);
-
-    const allPool = [
-        ...EX_SETS.quiz,
-        ...EX_SETS.paint,
-        ...EX_SETS.build3d,
-        ...EX_SETS.draw2d
-    ];
-
-    for (let i = 0; i < allPool.length && distractors.length < 3; i++) {
-        const candidate = allPool[(exIndex * 3 + i + 1) % allPool.length];
-        const proj = computeProjections(candidate.voxels);
-        const sig = JSON.stringify(proj);
-        if (!seen.has(sig)) {
-            seen.add(sig);
-            distractors.push(proj);
-        }
-    }
-
-    const options = [correctProj, ...distractors];
-    exQuizCorrectIdx = exIndex % 4;
-    if (exQuizCorrectIdx !== 0) {
-        const tmp = options[0];
-        options[0] = options[exQuizCorrectIdx];
-        options[exQuizCorrectIdx] = tmp;
-    }
-    exQuizOptions = options;
-    renderQuizCards();
-}
-
-function renderQuizCards() {
-    const container = document.getElementById('ex-quiz-options');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const letters = ['A', 'B', 'C', 'D'];
-    exQuizOptions.forEach((proj, idx) => {
-        const selected = exQuizSelectedIdx === idx;
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `p-1.5 sm:p-2 rounded-sm border-2 text-left transition flex flex-col gap-1 cursor-pointer ${
-            selected
-                ? 'border-slate-900 bg-slate-100 shadow-sm'
-                : 'border-slate-200 bg-white hover:border-slate-400'
-        }`;
-
-        card.innerHTML = `
-            <div class="flex items-center justify-between">
-                <span class="font-mono-tech text-[11px] font-bold px-1.5 py-0.2 rounded-sm ${selected ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">Opz. ${letters[idx]}</span>
-            </div>
-            <div class="grid grid-cols-2 bg-slate-50 p-1 rounded-sm border border-slate-200 self-center">
-                <div class="flex flex-col items-start gap-0.5 pr-1 pb-1 border-r border-b border-slate-400 justify-self-end self-end">
-                    <span class="text-[8px] font-bold text-red-700 leading-none">PV</span>
-                    ${miniGridHTML(proj.pv, 'bg-red-500')}
-                </div>
-                <div class="flex flex-col items-end gap-0.5 pl-1 pb-1 border-b border-slate-400 justify-self-start self-end">
-                    <span class="text-[8px] font-bold text-emerald-700 leading-none">PL</span>
-                    ${miniGridHTML(proj.pl, 'bg-emerald-500')}
-                </div>
-                <div class="flex flex-col items-start gap-0.5 pr-1 pt-1 border-r border-slate-400 justify-self-end self-start">
-                    ${miniGridHTML(proj.po, 'bg-blue-500')}
-                    <span class="text-[8px] font-bold text-blue-700 leading-none">PO</span>
-                </div>
-                <div class="justify-self-start self-start">
-                    <svg viewBox="0 0 42 42" class="w-[42px] h-[42px]" fill="none">
-                        <path d="M 0 5 A 5 5 0 0 0 5 0" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 16 A 16 16 0 0 0 16 0" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 27 A 27 27 0 0 0 27 0" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 1.5"/>
-                        <path d="M 0 38 A 38 38 0 0 0 38 0" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 1.5"/>
-                    </svg>
-                </div>
-            </div>
-        `;
-
-        card.onclick = () => {
-            exQuizSelectedIdx = idx;
-            renderQuizCards();
-        };
-        container.appendChild(card);
-    });
-}
-
-function miniGridHTML(cells, colorClass) {
-    return `<div class="grid grid-cols-3 gap-0.5 bg-slate-200 p-0.5 rounded-sm">
-        ${cells.map(on => `<span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[1px] ${on ? colorClass : 'bg-white'}"></span>`).join('')}
-    </div>`;
-}
-
-function getExpectedPaintMap(voxels) {
-    const expected = new Map();
-    const occupied = new Set(voxels.map(([x, y, z]) => `${x},${y},${z}`));
-
-    voxels.forEach(([x, y, z]) => {
-        if (!occupied.has(`${x},${y},${z + 1}`)) expected.set(`${x},${y},${z}:pz`, 'pv');
-        if (!occupied.has(`${x},${y + 1},${z}`)) expected.set(`${x},${y},${z}:py`, 'po');
-        if (!occupied.has(`${x - 1},${y},${z}`)) expected.set(`${x},${y},${z}:nx`, 'pl');
-    });
-    return expected;
-}
-
-function triggerScoreFeedback(delta) {
-    const box = document.getElementById('ex-score-box');
-    const popup = document.getElementById('ex-score-popup');
-    const scoreEl = document.getElementById('ex-score');
-    if (scoreEl) scoreEl.textContent = exScore;
-    if (!box || !popup) return;
-
-    popup.classList.remove('hidden', 'score-pop-anim', 'bg-emerald-600', 'bg-red-600');
-    box.classList.remove('score-box-up', 'score-box-down');
-    void popup.offsetWidth;
-
-    if (delta > 0) {
-        popup.textContent = `+${delta}`;
-        popup.classList.add('bg-emerald-600', 'score-pop-anim');
-        box.classList.add('score-box-up');
-    } else {
-        popup.textContent = `${delta}`;
-        popup.classList.add('bg-red-600', 'score-pop-anim');
-        box.classList.add('score-box-down');
-    }
-
-    clearTimeout(window._scoreAnimTimer);
-    window._scoreAnimTimer = setTimeout(() => {
-        popup.classList.add('hidden');
-        box.classList.remove('score-box-up', 'score-box-down');
-    }, 950);
-}
-
-function checkExerciseAnswer() {
-    const ex = getCurrentExercise();
-    const fb = document.getElementById('ex-feedback');
-    let ok = false;
-
-    if (exMode === 'paint') {
-        const expected = getExpectedPaintMap(ex.voxels);
-        ok = (expected.size === exPaintedFaces.size);
-        if (ok) {
-            for (const [k, v] of expected.entries()) {
-                if (exPaintedFaces.get(k) !== v) {
-                    ok = false;
-                    break;
-                }
-            }
-        }
-    } else if (exMode === 'build3d') {
-        const userArr = Array.from(exUserVoxels).map(s => s.split(',').map(Number));
-        const targetProj = computeProjections(ex.voxels);
-        const userProj = computeProjections(userArr);
-        ok = userArr.length > 0 &&
-            JSON.stringify(targetProj.pv) === JSON.stringify(userProj.pv) &&
-            JSON.stringify(targetProj.po) === JSON.stringify(userProj.po) &&
-            JSON.stringify(targetProj.pl) === JSON.stringify(userProj.pl);
-    } else if (exMode === 'draw2d') {
-        const targetProj = computeProjections(ex.voxels);
-        ok = JSON.stringify(targetProj.pv) === JSON.stringify(exUserGridPV) &&
-            JSON.stringify(targetProj.po) === JSON.stringify(exUserGridPO) &&
-            JSON.stringify(targetProj.pl) === JSON.stringify(exUserGridPL);
-    } else if (exMode === 'quiz') {
-        ok = exQuizSelectedIdx !== null && exQuizSelectedIdx === exQuizCorrectIdx;
-    }
-
-    const solveId = `${exMode}-${exIndex}`;
-    if (ok) {
-        if (fb) fb.className = 'text-xs font-bold text-emerald-700';
-        if (!exSolvedSet.has(solveId)) {
-            exSolvedSet.add(solveId);
-            exScore += 10;
-            triggerScoreFeedback(10);
-            if (fb) fb.textContent = 'Corretto! +10 punti.';
-        } else {
-            if (fb) fb.textContent = 'Corretto!';
-        }
-    } else {
-        if (fb) fb.className = 'text-xs font-bold text-red-700';
-        if (!exPenaltySet.has(solveId) && !exSolvedSet.has(solveId)) {
-            exPenaltySet.add(solveId);
-            exScore = Math.max(0, exScore - 3);
-            triggerScoreFeedback(-3);
-            if (fb) fb.textContent = 'Errato (-3 pt). Riprova o guarda la soluzione.';
-        } else {
-            if (fb) fb.textContent = 'Non ancora esatto: controlla bene le 3 viste.';
-        }
-    }
-}
-
-function showExerciseSolution() {
-    const ex = getCurrentExercise();
-    const fb = document.getElementById('ex-feedback');
-    if (fb) {
-        fb.className = 'text-xs font-bold text-amber-800';
-        fb.textContent = 'Soluzione mostrata: osservala e passa al prossimo esercizio.';
-    }
-
-    if (exMode === 'paint') {
-        exPaintedFaces = getExpectedPaintMap(ex.voxels);
-        renderExerciseVoxels(ex.voxels, false);
-    } else if (exMode === 'build3d') {
-        exUserVoxels = new Set(ex.voxels.map(([x, y, z]) => `${x},${y},${z}`));
-        syncUserVoxelsToScene();
-    } else if (exMode === 'draw2d') {
-        const proj = computeProjections(ex.voxels);
-        exUserGridPV = [...proj.pv];
-        exUserGridPO = [...proj.po];
-        exUserGridPL = [...proj.pl];
-        renderViewGrid('ex-grid-pv', exUserGridPV, true, 'pv');
-        renderViewGrid('ex-grid-po', exUserGridPO, true, 'po');
-        renderViewGrid('ex-grid-pl', exUserGridPL, true, 'pl');
-    } else if (exMode === 'quiz') {
-        exQuizSelectedIdx = exQuizCorrectIdx;
-        renderQuizCards();
-    }
+function prevExercise() {
+    loadExercise(exIndex - 1);
 }
