@@ -49,7 +49,7 @@ const OBJECT_DATA = {
         intro: 'Un’auto stilizzata con cofano davanti, abitacolo con parabrezza inclinato e 4 ruote.',
         pv: 'Vedi il muso dell’auto davanti a te: paraurti, i 2 fari gialli, il parabrezza e le ruote a destra e sinistra.',
         po: 'Guardi dall’alto: vedi il cofano, il tetto dell’auto e il lunotto posteriore.',
-        pl: 'Guardi di fianco: è la vista più riconoscibile! Vedi le 2 ruote tonde, il cofano basso davanti e l’abitacolo.',
+        pl: 'Guardando di fianco: è la vista più riconoscibile! Vedi le 2 ruote tonde, il cofano basso davanti e l’abitacolo.',
         work: 'I progettisti e i carrozzieri usano le 3 viste per controllare le proporzioni e le misure dell’auto.'
     },
     handle: {
@@ -189,6 +189,76 @@ const OBJECT_DATA = {
     }
 };
 
+// =========================================================================
+// PASSAGGI "COME SI DISEGNA" (PER I SOLIDI)
+// =========================================================================
+const DRAW_STEPS_DATA = {
+    cube: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio in 4 quadranti con la Linea di Terra (LT) orizzontale e l’asse verticale al centro.' },
+        { title: 'Disegna la base sul PO', desc: 'Nel quadrante PO in basso a sinistra disegna il quadrato di base con tratto leggero (matita 2H).' },
+        { title: 'Proietta nel PV', desc: 'Con la squadra porta i lati verticali del quadrato dal PO verso il PV e fissa l’altezza uguale al lato.' },
+        { title: 'Ribalta verso il PL', desc: 'Traccia le linee orizzontali dal PO fino all’asse verticale e ribaltale con il compasso (puntando al centro).' },
+        { title: 'Costruisci il PL', desc: 'Fai salire le linee dal compasso nel PL e incrociale con l’altezza del PV: ottieni il terzo quadrato.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca i tre quadrati con matita HB: nel cubo tutte e tre le viste sono quadrati identici.' }
+    ],
+    cuboid: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) orizzontale e l’asse verticale.' },
+        { title: 'Disegna il PO (pianta)', desc: 'Nel PO disegna il rettangolo di base con la larghezza e la profondità del parallelepipedo.' },
+        { title: 'Proietta nel PV', desc: 'Porta su nel PV i due lati verticali del PO e misura l’altezza del solido: ottieni il rettangolo frontale.' },
+        { title: 'Ribalta la profondità', desc: 'Porta le linee orizzontali dal PO all’asse centrale e ribaltale con il compasso verso destra.' },
+        { title: 'Costruisci il PL', desc: 'Incrocia nel PL la profondità ribaltata dal PO con l’altezza proiettata orizzontalmente dal PV.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca con tratto marcato i tre rettangoli: PV (larghezza × altezza), PO (larghezza × profondità), PL (profondità × altezza).' }
+    ],
+    tetrahedron: [
+        { title: 'Squadratura e assi', desc: 'Prepara la Linea di Terra (LT) e l’asse verticale per dividere i piani PV, PO e PL.' },
+        { title: 'Triangolo equilatero nel PO', desc: 'Nel PO costruisci il triangolo equilatero di base con il compasso e trova il centro (baricentro) unendo i vertici ai lati opposti.' },
+        { title: 'Proietta i vertici nel PV', desc: 'Porta i vertici della base sulla base del PV e fai salire il centro fino all’altezza del tetraedro.' },
+        { title: 'Ribalta le misure con il compasso', desc: 'Proietta orizzontalmente i 3 vertici della base e il centro dal PO all’asse, poi ribaltali con il compasso.' },
+        { title: 'Costruisci il profilo nel PL', desc: 'Incrocia nel PL la posizione dei vertici di base e del vertice superiore: il triangolo appare asimmetrico.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca nel PO i 3 spigoli interni verso il centro, nel PV lo spigolo centrale e nel PL i contorni definitivi.' }
+    ],
+    pyramid: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) e l’asse verticale.' },
+        { title: 'Quadrato e diagonali nel PO', desc: 'Nel PO disegna il quadrato di base e traccia le due diagonali: il loro incrocio è il vertice della piramide.' },
+        { title: 'Proietta la piramide nel PV', desc: 'Porta i lati del quadrato nel PV e fai salire il centro fino all’altezza della piramide, poi unisci al vertice.' },
+        { title: 'Ribalta verso il PL', desc: 'Proietta i lati del quadrato e il centro fino all’asse verticale e ribalta le tre misure con il compasso.' },
+        { title: 'Costruisci il triangolo nel PL', desc: 'Porta su nel PL i lati e l’altezza dal PV: collega la base al vertice superiore.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca con matita HB il quadrato e le due diagonali nel PO e i due triangoli isosceli nel PV e nel PL.' }
+    ],
+    cylinder: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) e l’asse verticale.' },
+        { title: 'Cerchio e assi nel PO', desc: 'Nel PO traccia i due assi perpendicolari (tratto-punto) e disegna con il compasso il cerchio di base.' },
+        { title: 'Proietta nel PV', desc: 'Proietta i bordi esterni del cerchio e l’asse centrale verso il PV, poi chiudi il rettangolo all’altezza stabilita.' },
+        { title: 'Ribalta il cerchio', desc: 'Porta dal PO verso l’asse i due bordi esterni e l’asse orizzontale, poi ribaltali con il compasso.' },
+        { title: 'Costruisci il PL', desc: 'Fai salire le linee nel PL e incrociale con l’altezza del PV: ottieni un secondo rettangolo identico.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca il cerchio nel PO, i due rettangoli nel PV e nel PL e disegna gli assi di simmetria tratto-punto.' }
+    ],
+    cone: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) e l’asse verticale.' },
+        { title: 'Base circolare nel PO', desc: 'Nel PO disegna i due assi perpendicolari e traccia il cerchio di base con il compasso.' },
+        { title: 'Triangolo nel PV', desc: 'Proietta nel PV i bordi del cerchio sulla base e fai salire l’asse centrale fino al vertice: ottieni un triangolo isoscele.' },
+        { title: 'Ribalta le misure', desc: 'Porta orizzontalmente i bordi del cerchio e l’asse fino alla linea verticale e ribalta con il compasso.' },
+        { title: 'Triangolo nel PL', desc: 'Incrocia nel PL la larghezza ribaltata con l’altezza del vertice dal PV per tracciare il triangolo laterale.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca il cerchio (evidenziando il punto centrale), i due triangoli isosceli e gli assi di simmetria tratto-punto.' }
+    ],
+    pentagonal_prism: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) e l’asse verticale.' },
+        { title: 'Pentagono regolare nel PO', desc: 'Nel PO costruisci con il compasso il pentagono regolare a 5 lati uguali.' },
+        { title: 'Proietta i 5 vertici nel PV', desc: 'Fai salire tutti e 5 i vertici del pentagono verso il PV e chiudi in alto all’altezza del prisma.' },
+        { title: 'Ribalta i vertici', desc: 'Proietta orizzontalmente tutti i vertici dal PO all’asse centrale e ribaltali con il compasso.' },
+        { title: 'Costruisci le facce nel PL', desc: 'Fai salire nel PL le linee ribaltate fino all’altezza del PV per individuare gli spigoli laterali.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca il pentagono nel PO, le 3 facce visibili nel PV e le 2 facce rettangolari nel PL.' }
+    ],
+    hexagonal_prism: [
+        { title: 'Squadratura e assi', desc: 'Dividi il foglio con la Linea di Terra (LT) e l’asse verticale.' },
+        { title: 'Esagono regolare nel PO', desc: 'Nel PO traccia la circonferenza e dividila in 6 parti uguali con lo stesso raggio per ottenere l’esagono.' },
+        { title: 'Proietta i vertici nel PV', desc: 'Porta nel PV i 4 allineamenti verticali dei vertici e traccia l’altezza del prisma.' },
+        { title: 'Ribalta verso il PL', desc: 'Proietta orizzontalmente i lati paralleli e i vertici dell’esagono fino all’asse, poi ribalta con il compasso.' },
+        { title: 'Costruisci il PL', desc: 'Fai salire nel PL i due estremi e l’asse centrale fino all’altezza del PV.' },
+        { title: 'Ripasso finale (HB)', desc: 'Ricalca l’esagono nel PO, le 3 facce rettangolari nel PV e le 2 facce uguali nel PL.' }
+    ]
+};
+
 const OBJECT_KEYS = ['house', 'chair', 'car', 'handle', 'bolt', 'bracket'];
 const SOLID_KEYS = ['cube', 'cuboid', 'tetrahedron', 'pyramid', 'cylinder', 'cone', 'pentagonal_prism', 'hexagonal_prism'];
 const GROUP_KEYS = ['grp_prism_pyramid', 'grp_box_cylinder', 'grp_cube_cone', 'grp_two_prisms'];
@@ -197,7 +267,12 @@ let lastObjectKey = 'house';
 let lastSolidKey = 'cube';
 let lastGroupKey = 'grp_prism_pyramid';
 
+// Stato guida "Come si disegna" (0 = disattivata, 1..6 = passo corrente)
+let howToDrawActive = false;
+let howToDrawStep = 6;
+
 function showHomeScreen() {
+    closeHowToDraw(true);
     document.getElementById('home-screen').classList.remove('hidden');
     document.getElementById('app-header').classList.add('hidden');
     document.getElementById('main-explorer').classList.add('hidden');
@@ -214,6 +289,10 @@ function openAppSection(section) {
 
 function switchSection(section) {
     currentSection = section;
+    if (section !== 'solids') {
+        closeHowToDraw(true);
+    }
+
     const tabObj = document.getElementById('tab-section-objects');
     const tabSol = document.getElementById('tab-section-solids');
     const tabGrp = document.getElementById('tab-section-groups');
@@ -280,6 +359,90 @@ function switchSection(section) {
         selectObject(lastSolidKey);
     }
     onWindowResize();
+}
+
+// =========================================================================
+// LOGICA GUIDA "COME SI DISEGNA"
+// =========================================================================
+function toggleHowToDraw() {
+    if (!SOLID_KEYS.includes(currentObjectKey)) return;
+    if (howToDrawActive) {
+        closeHowToDraw();
+    } else {
+        openHowToDraw();
+    }
+}
+
+function openHowToDraw() {
+    if (!SOLID_KEYS.includes(currentObjectKey)) return;
+    howToDrawActive = true;
+    howToDrawStep = 1;
+
+    const btn = document.getElementById('btn-how-to-draw');
+    if (btn) {
+        btn.className = 'ml-1 px-2.5 py-1 bg-amber-900 text-white border border-amber-900 font-semibold text-xs transition cursor-pointer';
+    }
+    const bar = document.getElementById('how-to-draw-bar');
+    if (bar) {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+    }
+
+    // Porta subito la vista sul Foglio 2D aperto
+    setCameraView('sheet');
+    updateHowToDrawUI();
+}
+
+function closeHowToDraw(silent = false) {
+    howToDrawActive = false;
+    howToDrawStep = 6;
+
+    const btn = document.getElementById('btn-how-to-draw');
+    if (btn) {
+        btn.className = 'ml-1 px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-600 font-semibold text-xs transition cursor-pointer';
+    }
+    const bar = document.getElementById('how-to-draw-bar');
+    if (bar) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+    }
+
+    if (!silent && SOLID_KEYS.includes(currentObjectKey)) {
+        updatePlaneTextures(currentObjectKey);
+        buildProjectionRays(currentObjectKey);
+        applyUnfold(unfoldProgress);
+    }
+}
+
+function prevDrawStep() {
+    if (!howToDrawActive || howToDrawStep <= 1) return;
+    howToDrawStep--;
+    updateHowToDrawUI();
+}
+
+function nextDrawStep() {
+    if (!howToDrawActive || howToDrawStep >= 6) return;
+    howToDrawStep++;
+    updateHowToDrawUI();
+}
+
+function updateHowToDrawUI() {
+    const steps = DRAW_STEPS_DATA[currentObjectKey];
+    if (!steps) return;
+
+    const info = steps[howToDrawStep - 1];
+    document.getElementById('htd-step-badge').textContent = `Passo ${howToDrawStep}/6`;
+    document.getElementById('htd-step-title').textContent = info.title;
+    document.getElementById('htd-step-desc').textContent = info.desc;
+
+    const prevBtn = document.getElementById('btn-htd-prev');
+    const nextBtn = document.getElementById('btn-htd-next');
+    if (prevBtn) prevBtn.disabled = (howToDrawStep <= 1);
+    if (nextBtn) nextBtn.disabled = (howToDrawStep >= 6);
+
+    updatePlaneTextures(currentObjectKey);
+    buildProjectionRays(currentObjectKey);
+    applyUnfold(unfoldProgress);
 }
 
 // =========================================================================
@@ -557,22 +720,37 @@ function createViewTexture(view, key) {
 }
 
 // =========================================================================
-// 5. DISEGNO 2D DELLE PROIEZIONI
+// 5. DISEGNO 2D DELLE PROIEZIONI (CON SUPPORTO PASSO PASSO)
 // =========================================================================
 function drawObject2D(ctx, view, key) {
     const s = 1024 / PLANE_SIZE;
     const cx = 512;
     const cy = 512;
 
+    const isStepGuide = howToDrawActive && SOLID_KEYS.includes(key);
+    const step = isStepGuide ? howToDrawStep : 6;
+
+    // Passo 1: solo assi e Linea di Terra
+    if (isStepGuide && step === 1) return;
+
+    // Decide se disegnare questa vista nello step corrente
+    if (isStepGuide) {
+        if (view === 'PO' && step < 2) return;
+        if (view === 'PV' && step < 3) return;
+        if (view === 'PL' && step < 5) return;
+    }
+
+    const isFinalPass = !isStepGuide || step >= 6;
+
     ctx.save();
 
-    // Per i solidi e i gruppi: un solo colore di riempimento grigio-azzurro (#dfe5ec)
+    // Per i solidi e i gruppi: riempimento grigio-azzurro (#dfe5ec) solo al ripasso finale (HB)
     if (SOLID_KEYS.includes(key) || GROUP_KEYS.includes(key)) {
         const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx), 'fillStyle');
         Object.defineProperty(ctx, 'fillStyle', {
             configurable: true,
             get() { return desc.get.call(ctx); },
-            set() { desc.set.call(ctx, '#dfe5ec'); }
+            set() { desc.set.call(ctx, isFinalPass ? '#dfe5ec' : 'rgba(223, 229, 236, 0.25)'); }
         });
     }
 
@@ -581,8 +759,14 @@ function drawObject2D(ctx, view, key) {
 
     const strokeSolid = (w = 5) => {
         ctx.setLineDash([]);
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = w;
+        if (isFinalPass) {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = w;
+        } else {
+            // Tratto sottile di costruzione (matita 2H)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.4;
+        }
     };
     const strokeHidden = () => {
         ctx.setLineDash([12, 10]);
@@ -1003,10 +1187,12 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - yBot * s);
-            ctx.lineTo(cx, cy - yTop * s);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - yBot * s);
+                ctx.lineTo(cx, cy - yTop * s);
+                ctx.stroke();
+            }
         } else if (view === 'PO') {
             ctx.fillStyle = '#fca5a5';
             ctx.beginPath();
@@ -1018,14 +1204,16 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            ctx.beginPath();
-            ctx.moveTo(cx, cy + vzFront * s);
-            ctx.lineTo(cx, cy);
-            ctx.moveTo(cx - vx * s, cy + vzBack * s);
-            ctx.lineTo(cx, cy);
-            ctx.moveTo(cx + vx * s, cy + vzBack * s);
-            ctx.lineTo(cx, cy);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + vzFront * s);
+                ctx.lineTo(cx, cy);
+                ctx.moveTo(cx - vx * s, cy + vzBack * s);
+                ctx.lineTo(cx, cy);
+                ctx.moveTo(cx + vx * s, cy + vzBack * s);
+                ctx.lineTo(cx, cy);
+                ctx.stroke();
+            }
         } else if (view === 'PL') {
             ctx.fillStyle = '#ef4444';
             ctx.beginPath();
@@ -1058,12 +1246,14 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx - b * s, cy - b * s, 2 * b * s, 2 * b * s);
 
-            ctx.beginPath();
-            ctx.moveTo(cx - b * s, cy - b * s);
-            ctx.lineTo(cx + b * s, cy + b * s);
-            ctx.moveTo(cx + b * s, cy - b * s);
-            ctx.lineTo(cx - b * s, cy + b * s);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx - b * s, cy - b * s);
+                ctx.lineTo(cx + b * s, cy + b * s);
+                ctx.moveTo(cx + b * s, cy - b * s);
+                ctx.lineTo(cx - b * s, cy + b * s);
+                ctx.stroke();
+            }
         }
     } else if (key === 'cylinder') {
         const R = 0.65;
@@ -1075,14 +1265,16 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
 
-            ctx.strokeStyle = '#065f46';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([14, 6, 3, 6]);
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - (h + 0.14) * s);
-            ctx.lineTo(cx, cy + (h + 0.14) * s);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            if (isFinalPass) {
+                ctx.strokeStyle = '#065f46';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([14, 6, 3, 6]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - (h + 0.14) * s);
+                ctx.lineTo(cx, cy + (h + 0.14) * s);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
         } else if (view === 'PO') {
             ctx.fillStyle = '#6ee7b7';
             ctx.beginPath();
@@ -1091,16 +1283,18 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            ctx.strokeStyle = '#065f46';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([14, 6, 3, 6]);
-            ctx.beginPath();
-            ctx.moveTo(cx - (R + 0.14) * s, cy);
-            ctx.lineTo(cx + (R + 0.14) * s, cy);
-            ctx.moveTo(cx, cy - (R + 0.14) * s);
-            ctx.lineTo(cx, cy + (R + 0.14) * s);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            if (isFinalPass) {
+                ctx.strokeStyle = '#065f46';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([14, 6, 3, 6]);
+                ctx.beginPath();
+                ctx.moveTo(cx - (R + 0.14) * s, cy);
+                ctx.lineTo(cx + (R + 0.14) * s, cy);
+                ctx.moveTo(cx, cy - (R + 0.14) * s);
+                ctx.lineTo(cx, cy + (R + 0.14) * s);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
         }
     } else if (key === 'cone') {
         const R = 0.68;
@@ -1118,14 +1312,16 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            ctx.strokeStyle = '#9a3412';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([14, 6, 3, 6]);
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - (yTop + 0.14) * s);
-            ctx.lineTo(cx, cy - (yBot - 0.14) * s);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            if (isFinalPass) {
+                ctx.strokeStyle = '#9a3412';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([14, 6, 3, 6]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - (yTop + 0.14) * s);
+                ctx.lineTo(cx, cy - (yBot - 0.14) * s);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
         } else if (view === 'PO') {
             ctx.fillStyle = '#fed7aa';
             ctx.beginPath();
@@ -1134,21 +1330,23 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            ctx.strokeStyle = '#9a3412';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([14, 6, 3, 6]);
-            ctx.beginPath();
-            ctx.moveTo(cx - (R + 0.14) * s, cy);
-            ctx.lineTo(cx + (R + 0.14) * s, cy);
-            ctx.moveTo(cx, cy - (R + 0.14) * s);
-            ctx.lineTo(cx, cy + (R + 0.14) * s);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            if (isFinalPass) {
+                ctx.strokeStyle = '#9a3412';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([14, 6, 3, 6]);
+                ctx.beginPath();
+                ctx.moveTo(cx - (R + 0.14) * s, cy);
+                ctx.lineTo(cx + (R + 0.14) * s, cy);
+                ctx.moveTo(cx, cy - (R + 0.14) * s);
+                ctx.lineTo(cx, cy + (R + 0.14) * s);
+                ctx.stroke();
+                ctx.setLineDash([]);
 
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-            ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
     } else if (key === 'pentagonal_prism') {
         const R = 0.72;
@@ -1169,12 +1367,14 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx + xMin * s, cy - h * s, (xMax - xMin) * s, 2 * h * s);
 
-            [verts[1].x, verts[0].x, verts[4].x].forEach(vx => {
-                ctx.beginPath();
-                ctx.moveTo(cx + vx * s, cy - h * s);
-                ctx.lineTo(cx + vx * s, cy + h * s);
-                ctx.stroke();
-            });
+            if (isFinalPass) {
+                [verts[1].x, verts[0].x, verts[4].x].forEach(vx => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + vx * s, cy - h * s);
+                    ctx.lineTo(cx + vx * s, cy + h * s);
+                    ctx.stroke();
+                });
+            }
         } else if (view === 'PO') {
             ctx.fillStyle = '#c4b5fd';
             ctx.beginPath();
@@ -1194,10 +1394,12 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx + zMin * s, cy - h * s, (zMax - zMin) * s, 2 * h * s);
 
-            ctx.beginPath();
-            ctx.moveTo(cx + verts[1].z * s, cy - h * s);
-            ctx.lineTo(cx + verts[1].z * s, cy + h * s);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx + verts[1].z * s, cy - h * s);
+                ctx.lineTo(cx + verts[1].z * s, cy + h * s);
+                ctx.stroke();
+            }
         }
     } else if (key === 'hexagonal_prism') {
         const R = 0.72;
@@ -1210,12 +1412,14 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx - R * s, cy - h * s, 2 * R * s, 2 * h * s);
 
-            ctx.beginPath();
-            ctx.moveTo(cx - (R / 2) * s, cy - h * s);
-            ctx.lineTo(cx - (R / 2) * s, cy + h * s);
-            ctx.moveTo(cx + (R / 2) * s, cy - h * s);
-            ctx.lineTo(cx + (R / 2) * s, cy + h * s);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx - (R / 2) * s, cy - h * s);
+                ctx.lineTo(cx - (R / 2) * s, cy + h * s);
+                ctx.moveTo(cx + (R / 2) * s, cy - h * s);
+                ctx.lineTo(cx + (R / 2) * s, cy + h * s);
+                ctx.stroke();
+            }
         } else if (view === 'PO') {
             ctx.fillStyle = '#f9a8d4';
             ctx.beginPath();
@@ -1236,10 +1440,12 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.strokeRect(cx - a * s, cy - h * s, 2 * a * s, 2 * h * s);
 
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - h * s);
-            ctx.lineTo(cx, cy + h * s);
-            ctx.stroke();
+            if (isFinalPass) {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - h * s);
+                ctx.lineTo(cx, cy + h * s);
+                ctx.stroke();
+            }
         }
     } else if (key === 'grp_prism_pyramid') {
         if (view === 'PV') {
@@ -1480,7 +1686,6 @@ function buildObject3D(key) {
         objectGroup.remove(objectGroup.children[0]);
     }
 
-    // Tutti i solidi geometrici e i gruppi in un solo grigio-azzurro (#c9d3de)
     forcedColor = (SOLID_KEYS.includes(key) || GROUP_KEYS.includes(key)) ? 0xc9d3de : null;
 
     if (key === 'house') {
@@ -2026,6 +2231,12 @@ function addDashedLine(parent, p1, p2, colorHex) {
 }
 
 function buildCompassArcs(pts) {
+    const isStepGuide = howToDrawActive && SOLID_KEYS.includes(currentObjectKey);
+    const step = isStepGuide ? howToDrawStep : 6;
+
+    // Passo 1 e 2: nessuna linea di proiezione esterna ancora
+    if (isStepGuide && step < 3) return;
+
     const rValues = new Set();
     const xValues = new Set();
     const yValues = new Set();
@@ -2037,42 +2248,55 @@ function buildCompassArcs(pts) {
         yValues.add(+y.toFixed(3));
     });
 
-    xValues.forEach(x => {
-        addDashedLine(sheetArcsGroup, [x, HALF, 0], [x, -HALF - PLANE_SIZE, 0], 0x3b82f6);
-    });
+    // Passo 3+: linee verticali dal PO al PV
+    if (!isStepGuide || step >= 3) {
+        xValues.forEach(x => {
+            addDashedLine(sheetArcsGroup, [x, HALF, 0], [x, -HALF - PLANE_SIZE, 0], 0x3b82f6);
+        });
+    }
 
-    yValues.forEach(y => {
-        addDashedLine(sheetArcsGroup, [-HALF, y, 0], [HALF + PLANE_SIZE, y, 0], 0xef4444);
-    });
-
+    // Passo 4+: archi di compasso dal PO all'asse centrale
     const centerX = HALF;
     const centerY = -HALF;
 
-    rValues.forEach(r => {
-        const yPO = centerY - r;
-        const xPL = centerX + r;
+    if (!isStepGuide || step >= 4) {
+        rValues.forEach(r => {
+            const yPO = centerY - r;
+            const xPL = centerX + r;
 
-        addDashedLine(sheetArcsGroup, [-HALF, yPO, 0], [centerX, yPO, 0], 0x059669);
-        addDashedLine(sheetArcsGroup, [xPL, centerY, 0], [xPL, HALF, 0], 0x059669);
+            addDashedLine(sheetArcsGroup, [-HALF, yPO, 0], [centerX, yPO, 0], 0x059669);
 
-        const curve = new THREE.EllipseCurve(
-            centerX, centerY,
-            r, r,
-            -Math.PI / 2, 0,
-            false,
-            0
-        );
-        const points = curve.getPoints(36).map(p => new THREE.Vector3(p.x, p.y, 0));
-        const geo = new THREE.BufferGeometry().setFromPoints(points);
-        const mat = new THREE.LineDashedMaterial({
-            color: 0x059669,
-            dashSize: 0.14,
-            gapSize: 0.08
+            // Passo 5+: salita verticale nel PL
+            if (!isStepGuide || step >= 5) {
+                addDashedLine(sheetArcsGroup, [xPL, centerY, 0], [xPL, HALF, 0], 0x059669);
+            }
+
+            const curve = new THREE.EllipseCurve(
+                centerX, centerY,
+                r, r,
+                -Math.PI / 2, 0,
+                false,
+                0
+            );
+            const points = curve.getPoints(36).map(p => new THREE.Vector3(p.x, p.y, 0));
+            const geo = new THREE.BufferGeometry().setFromPoints(points);
+            const mat = new THREE.LineDashedMaterial({
+                color: 0x059669,
+                dashSize: 0.14,
+                gapSize: 0.08
+            });
+            const arc = new THREE.Line(geo, mat);
+            arc.computeLineDistances();
+            sheetArcsGroup.add(arc);
         });
-        const arc = new THREE.Line(geo, mat);
-        arc.computeLineDistances();
-        sheetArcsGroup.add(arc);
-    });
+    }
+
+    // Passo 5+: altezze orizzontali dal PV verso il PL
+    if (!isStepGuide || step >= 5) {
+        yValues.forEach(y => {
+            addDashedLine(sheetArcsGroup, [-HALF, y, 0], [HALF + PLANE_SIZE, y, 0], 0xef4444);
+        });
+    }
 }
 
 // =========================================================================
@@ -2084,8 +2308,9 @@ function applyUnfold(t) {
     poPivotGroup.rotation.x = unfoldProgress * (Math.PI / 2);
     plPivotGroup.rotation.y = unfoldProgress * (Math.PI / 2);
 
-    rays3DGroup.visible = showRays && unfoldProgress < 0.92;
-    sheetArcsGroup.visible = showRays && unfoldProgress >= 0.96;
+    const isStepGuide = howToDrawActive && SOLID_KEYS.includes(currentObjectKey);
+    rays3DGroup.visible = (showRays || isStepGuide) && unfoldProgress < 0.92;
+    sheetArcsGroup.visible = (showRays || isStepGuide) && unfoldProgress >= 0.96;
 
     const pct = Math.round(unfoldProgress * 100);
     document.getElementById('unfold-slider').value = pct;
@@ -2135,6 +2360,17 @@ function selectObject(key) {
         btn.className = (k === key) ? 'sel-tab is-active' : 'sel-tab';
     });
 
+    // Mostra o nasconde il pulsante "Come si disegna" (solo sui Solidi)
+    const howToBtn = document.getElementById('btn-how-to-draw');
+    if (howToBtn) {
+        if (SOLID_KEYS.includes(key)) {
+            howToBtn.classList.remove('hidden');
+        } else {
+            howToBtn.classList.add('hidden');
+            if (howToDrawActive) closeHowToDraw(true);
+        }
+    }
+
     const data = OBJECT_DATA[key];
     document.getElementById('info-title').textContent = data.title;
     document.getElementById('info-intro').textContent = data.intro;
@@ -2165,9 +2401,16 @@ function selectObject(key) {
     }
 
     buildObject3D(key);
-    updatePlaneTextures(key);
-    buildProjectionRays(key);
-    applyUnfold(unfoldProgress);
+
+    if (howToDrawActive && SOLID_KEYS.includes(key)) {
+        howToDrawStep = 1;
+        updateHowToDrawUI();
+    } else {
+        updatePlaneTextures(key);
+        buildProjectionRays(key);
+        applyUnfold(unfoldProgress);
+    }
+
     setTimeout(() => onWindowResize(), 0);
 }
 
