@@ -1,7 +1,7 @@
 // =========================================================================
 // MOTORE ESERCIZI (40 ESERCIZI UNICI: 10 PER CIASCUNA MODALITÀ)
 // =========================================================================
-const EX_SETS = {
+var EX_SETS = {
     paint: [
         {
             name: 'Scalino singolo',
@@ -365,28 +365,28 @@ const EX_SETS = {
     ]
 };
 
-let exInitialized = false;
-let exScene, exCamera, exRenderer, exControls;
-let exVoxelGroup, exBaseGroup, exHitMeshes = [], exFaceTargets = [];
-let exRaycaster = new THREE.Raycaster();
-let exMouse = new THREE.Vector2();
+var exInitialized = false;
+var exScene, exCamera, exRenderer, exControls;
+var exVoxelGroup, exBaseGroup, exHitMeshes = [], exFaceTargets = [];
+var exRaycaster = new THREE.Raycaster();
+var exMouse = new THREE.Vector2();
 
-let exMode = 'paint';
-let exIndex = 0;
-let exScore = 0;
-let exSolvedSet = new Set();
-let exPenaltySet = new Set();
+var exMode = 'paint';
+var exIndex = 0;
+var exScore = 0;
+var exSolvedSet = new Set();
+var exPenaltySet = new Set();
 
-let exUserVoxels = new Set();
-let exUserGridPV = Array(9).fill(false);
-let exUserGridPO = Array(9).fill(false);
-let exUserGridPL = Array(9).fill(false);
+var exUserVoxels = new Set();
+var exUserGridPV = Array(9).fill(false);
+var exUserGridPO = Array(9).fill(false);
+var exUserGridPL = Array(9).fill(false);
 
-let exActiveBrush = 'pv';
-let exPaintedFaces = new Map();
-let exQuizOptions = [];
-let exQuizCorrectIdx = 0;
-let exQuizSelectedIdx = null;
+var exActiveBrush = 'pv';
+var exPaintedFaces = new Map();
+var exQuizOptions = [];
+var exQuizCorrectIdx = 0;
+var exQuizSelectedIdx = null;
 
 function getCurrentExerciseList() {
     return EX_SETS[exMode] || EX_SETS.paint;
@@ -439,7 +439,7 @@ function initExerciseEngine() {
     setupExercisePointerEvents(exRenderer.domElement);
 
     exInitialized = true;
-    setExerciseMode(exMode); // <-- Sostituisci loadExercise(0); con questa riga
+    setExerciseMode(exMode || 'paint');
 }
 
 function onExerciseResize() {
@@ -490,7 +490,11 @@ function buildExerciseBasePlatform() {
         const ctx = c.getContext('2d');
         ctx.fillStyle = bgColor;
         ctx.beginPath();
-        ctx.roundRect(12, 12, 488, 104, 24);
+        if (ctx.roundRect) {
+            ctx.roundRect(12, 12, 488, 104, 24);
+        } else {
+            ctx.rect(12, 12, 488, 104);
+        }
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = '700 42px "IBM Plex Sans", sans-serif';
@@ -514,11 +518,10 @@ function buildExerciseBasePlatform() {
 }
 
 function setExerciseMode(mode) {
-    exMode = mode;
+    exMode = mode || 'paint';
     ['paint', 'build3d', 'draw2d', 'quiz'].forEach(m => {
         const btn = document.getElementById(`btn-ex-mode-${m}`);
-        if (!btn) return;
-        btn.className = (m === mode) ? 'sel-tab is-active' : 'sel-tab';
+        if (btn) btn.className = (m === exMode) ? 'sel-tab is-active' : 'sel-tab';
     });
 
     const paintPanel = document.getElementById('ex-paint-panel');
@@ -527,28 +530,40 @@ function setExerciseMode(mode) {
     const quizPanel = document.getElementById('ex-quiz-panel');
     const plBadge = document.getElementById('ex-pl-badge');
 
-    paintPanel.classList.add('hidden');
-    paintPanel.classList.remove('flex');
-    buildTools.classList.add('hidden');
-    buildTools.classList.remove('flex');
-    viewsPanel.classList.remove('hidden');
-    quizPanel.classList.add('hidden');
-    quizPanel.classList.remove('flex');
+    if (paintPanel) {
+        paintPanel.classList.add('hidden');
+        paintPanel.classList.remove('flex');
+    }
+    if (buildTools) {
+        buildTools.classList.add('hidden');
+        buildTools.classList.remove('flex');
+    }
+    if (viewsPanel) viewsPanel.classList.remove('hidden');
+    if (quizPanel) {
+        quizPanel.classList.add('hidden');
+        quizPanel.classList.remove('flex');
+    }
 
-    if (mode === 'paint') {
-        paintPanel.classList.remove('hidden');
-        paintPanel.classList.add('flex');
-        plBadge.textContent = 'PL';
-    } else if (mode === 'build3d') {
-        buildTools.classList.remove('hidden');
-        buildTools.classList.add('flex');
-        plBadge.textContent = 'PL';
-    } else if (mode === 'draw2d') {
-        plBadge.textContent = 'PL';
-    } else if (mode === 'quiz') {
-        viewsPanel.classList.add('hidden');
-        quizPanel.classList.remove('hidden');
-        quizPanel.classList.add('flex');
+    if (exMode === 'paint') {
+        if (paintPanel) {
+            paintPanel.classList.remove('hidden');
+            paintPanel.classList.add('flex');
+        }
+        if (plBadge) plBadge.textContent = 'PL';
+    } else if (exMode === 'build3d') {
+        if (buildTools) {
+            buildTools.classList.remove('hidden');
+            buildTools.classList.add('flex');
+        }
+        if (plBadge) plBadge.textContent = 'PL';
+    } else if (exMode === 'draw2d') {
+        if (plBadge) plBadge.textContent = 'PL';
+    } else if (exMode === 'quiz') {
+        if (viewsPanel) viewsPanel.classList.add('hidden');
+        if (quizPanel) {
+            quizPanel.classList.remove('hidden');
+            quizPanel.classList.add('flex');
+        }
     }
 
     exIndex = 0;
@@ -560,8 +575,7 @@ function selectPaintBrush(brush) {
     exActiveBrush = brush;
     ['pv', 'po', 'pl'].forEach(b => {
         const btn = document.getElementById(`btn-brush-${b}`);
-        if (!btn) return;
-        btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
+        if (btn) btn.className = `brush-btn brush-${b} font-mono-tech${b === brush ? ' is-active' : ''}`;
     });
 }
 
@@ -580,16 +594,21 @@ function resetExerciseAxonometric() {
 }
 
 function loadExercise(idx) {
+    if (!exInitialized) initExerciseEngine();
     const list = getCurrentExerciseList();
     exIndex = (idx + list.length) % list.length;
     const ex = getCurrentExercise();
 
-    document.getElementById('ex-header-title').textContent = `Es. ${exIndex + 1} · ${ex.name}`;
-    document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${list.length}`;
+    const titleEl = document.getElementById('ex-header-title');
+    const badgeEl = document.getElementById('ex-level-badge');
+    if (titleEl) titleEl.textContent = `Es. ${exIndex + 1} · ${ex.name}`;
+    if (badgeEl) badgeEl.textContent = `${exIndex + 1}/${list.length}`;
 
     const fb = document.getElementById('ex-feedback');
-    fb.className = 'text-[11px] sm:text-xs font-bold text-slate-600 truncate';
-    fb.textContent = '';
+    if (fb) {
+        fb.className = 'text-[11px] sm:text-xs font-bold text-slate-600 truncate';
+        fb.textContent = '';
+    }
 
     exUserVoxels.clear();
     exUserGridPV = Array(9).fill(false);
@@ -686,6 +705,7 @@ function renderViewGrid(containerId, cells, interactive, viewType) {
 }
 
 function renderExerciseVoxels(voxelList, interactive) {
+    if (!exVoxelGroup) return;
     while (exVoxelGroup.children.length > 0) exVoxelGroup.remove(exVoxelGroup.children[0]);
     exFaceTargets = [];
 
@@ -995,24 +1015,24 @@ function checkExerciseAnswer() {
 
     const solveId = `${exMode}-${exIndex}`;
     if (ok) {
-        fb.className = 'text-xs font-bold text-emerald-700';
+        if (fb) fb.className = 'text-xs font-bold text-emerald-700';
         if (!exSolvedSet.has(solveId)) {
             exSolvedSet.add(solveId);
             exScore += 10;
             triggerScoreFeedback(10);
-            fb.textContent = 'Corretto! +10 punti.';
+            if (fb) fb.textContent = 'Corretto! +10 punti.';
         } else {
-            fb.textContent = 'Corretto!';
+            if (fb) fb.textContent = 'Corretto!';
         }
     } else {
-        fb.className = 'text-xs font-bold text-red-700';
+        if (fb) fb.className = 'text-xs font-bold text-red-700';
         if (!exPenaltySet.has(solveId) && !exSolvedSet.has(solveId)) {
             exPenaltySet.add(solveId);
             exScore = Math.max(0, exScore - 3);
             triggerScoreFeedback(-3);
-            fb.textContent = 'Errato (-3 pt). Riprova o guarda la soluzione.';
+            if (fb) fb.textContent = 'Errato (-3 pt). Riprova o guarda la soluzione.';
         } else {
-            fb.textContent = 'Non ancora esatto: controlla bene le 3 viste.';
+            if (fb) fb.textContent = 'Non ancora esatto: controlla bene le 3 viste.';
         }
     }
 }
@@ -1020,8 +1040,10 @@ function checkExerciseAnswer() {
 function showExerciseSolution() {
     const ex = getCurrentExercise();
     const fb = document.getElementById('ex-feedback');
-    fb.className = 'text-xs font-bold text-amber-800';
-    fb.textContent = 'Soluzione mostrata: osservala e passa al prossimo esercizio.';
+    if (fb) {
+        fb.className = 'text-xs font-bold text-amber-800';
+        fb.textContent = 'Soluzione mostrata: osservala e passa al prossimo esercizio.';
+    }
 
     if (exMode === 'paint') {
         exPaintedFaces = getExpectedPaintMap(ex.voxels);
