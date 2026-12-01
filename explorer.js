@@ -1331,7 +1331,7 @@ function drawObject2D(ctx, view, key) {
             ctx.stroke();
             ctx.setLineDash([]);
         }
-   } else if (key === 'grp_cube_cone') {
+    } else if (key === 'grp_cube_cone') {
         if (view === 'PV') {
             ctx.beginPath();
             ctx.moveTo(cx + 0.05 * s, cy + 0.70 * s);
@@ -1372,7 +1372,6 @@ function drawObject2D(ctx, view, key) {
             ctx.stroke();
             ctx.setLineDash([]);
         } else if (view === 'PL') {
-            // 1. Cono dietro (riempimento + contorno completo)
             ctx.beginPath();
             ctx.moveTo(cx - 0.45 * s, cy + 0.70 * s);
             ctx.lineTo(cx + 0.45 * s, cy + 0.70 * s);
@@ -1382,12 +1381,9 @@ function drawObject2D(ctx, view, key) {
             strokeSolid(5);
             ctx.stroke();
 
-            // 2. Cubo davanti (copre la base del cono)
             ctx.fillRect(cx - 0.45 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
             ctx.strokeRect(cx - 0.45 * s, cy - 0.20 * s, 0.90 * s, 0.90 * s);
 
-            // 3. Generatrici nascoste del cono dietro al cubo (da y = -0.20 a y = +0.70)
-            // Al bordo superiore del cubo (y = -0.20, cioè 0.90 sopra la base), il raggio del cono è 0.45 * (0.60 / 1.50) = 0.18
             strokeHidden();
             ctx.beginPath();
             ctx.moveTo(cx - 0.45 * s, cy + 0.70 * s);
@@ -1397,12 +1393,56 @@ function drawObject2D(ctx, view, key) {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // 4. Asse di simmetria del cono
             ctx.lineWidth = 2.5;
             ctx.setLineDash([14, 6, 3, 6]);
             ctx.beginPath();
             ctx.moveTo(cx, cy - 0.92 * s);
             ctx.lineTo(cx, cy + 0.82 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+    } else if (key === 'grp_two_prisms') {
+        if (view === 'PV') {
+            ctx.fillRect(cx - 0.20 * s, cy - 0.75 * s, 1.05 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.20 * s, cy - 0.75 * s, 1.05 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.85 * s, cy - 0.05 * s, 1.35 * s, 0.75 * s);
+            ctx.strokeRect(cx - 0.85 * s, cy - 0.05 * s, 1.35 * s, 0.75 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.20 * s, cy - 0.05 * s);
+            ctx.lineTo(cx - 0.20 * s, cy + 0.70 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PO') {
+            ctx.fillRect(cx - 0.20 * s, cy - 0.65 * s, 1.05 * s, 0.75 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.20 * s, cy - 0.65 * s, 1.05 * s, 0.75 * s);
+
+            ctx.fillRect(cx - 0.85 * s, cy - 0.15 * s, 1.35 * s, 0.80 * s);
+            ctx.strokeRect(cx - 0.85 * s, cy - 0.15 * s, 1.35 * s, 0.80 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx - 0.20 * s, cy - 0.15 * s);
+            ctx.lineTo(cx - 0.20 * s, cy + 0.10 * s);
+            ctx.lineTo(cx + 0.50 * s, cy + 0.10 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        } else if (view === 'PL') {
+            ctx.fillRect(cx - 0.65 * s, cy - 0.75 * s, 0.75 * s, 1.45 * s);
+            strokeSolid(5);
+            ctx.strokeRect(cx - 0.65 * s, cy - 0.75 * s, 0.75 * s, 1.45 * s);
+
+            ctx.fillRect(cx - 0.15 * s, cy - 0.05 * s, 0.80 * s, 0.75 * s);
+            ctx.strokeRect(cx - 0.15 * s, cy - 0.05 * s, 0.80 * s, 0.75 * s);
+
+            strokeHidden();
+            ctx.beginPath();
+            ctx.moveTo(cx + 0.10 * s, cy - 0.05 * s);
+            ctx.lineTo(cx + 0.10 * s, cy + 0.70 * s);
             ctx.stroke();
             ctx.setLineDash([]);
         }
