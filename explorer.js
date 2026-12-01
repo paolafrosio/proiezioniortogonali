@@ -253,6 +253,7 @@ function switchSection(section) {
         mainExercises.classList.add('flex');
 
         initExerciseEngine();
+        setExerciseMode(exMode || 'paint');
         onExerciseResize();
         return;
     }
@@ -405,6 +406,7 @@ function onWindowResize() {
 function buildTriedro() {
     const planeGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE);
 
+    // Piano Verticale (PV) - Rosso
     pvGroup = new THREE.Group();
     pvGroup.position.set(0, 0, -HALF);
     scene.add(pvGroup);
@@ -416,6 +418,7 @@ function buildTriedro() {
     pvGroup.add(pvPlaneMesh);
     addPlaneBorder(pvGroup, 0xdc2626);
 
+    // Piano Orizzontale (PO) - Blu
     poPivotGroup = new THREE.Group();
     poPivotGroup.position.set(0, -HALF, -HALF);
     scene.add(poPivotGroup);
@@ -429,6 +432,7 @@ function buildTriedro() {
     poPivotGroup.add(poPlaneMesh);
     addPlaneBorder(poPlaneMesh, 0x2563eb);
 
+    // Piano Laterale (PL) - Verde
     plPivotGroup = new THREE.Group();
     plPivotGroup.position.set(HALF, 0, -HALF);
     scene.add(plPivotGroup);
@@ -442,15 +446,21 @@ function buildTriedro() {
     plPivotGroup.add(plPlaneMesh);
     addPlaneBorder(plPlaneMesh, 0x059669);
 
+    // Linea di Terra (LT) e cerniere
     const ltMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
-    const ltPvGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
+    const ltPvGeo = new THREE.CylinderGeometry(0.01, 0.01, PLANE_SIZE, 16);
     ltPvGeo.rotateZ(Math.PI / 2);
     const ltPvMesh = new THREE.Mesh(ltPvGeo, ltMat);
     ltPvMesh.position.set(0, -HALF, -HALF);
     scene.add(ltPvMesh);
 
-    const ltPlGeo = new THREE.CylinderGeometry(0.008, 0.008, PLANE_SIZE, 16);
+    const hingeVertGeo = new THREE.CylinderGeometry(0.01, 0.01, PLANE_SIZE, 16);
+    const hingeVertMesh = new THREE.Mesh(hingeVertGeo, ltMat);
+    hingeVertMesh.position.set(HALF, 0, -HALF);
+    scene.add(hingeVertMesh);
+
+    const ltPlGeo = new THREE.CylinderGeometry(0.01, 0.01, PLANE_SIZE, 16);
     ltPlGeo.rotateX(Math.PI / 2);
     const ltPlMesh = new THREE.Mesh(ltPlGeo, ltMat);
     ltPlMesh.position.set(0, -HALF, HALF);
