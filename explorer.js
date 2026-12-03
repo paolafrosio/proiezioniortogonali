@@ -243,7 +243,16 @@ function switchSection(section) {
     const mainHelp = document.getElementById('main-help');
     if (mainHelp) { mainHelp.classList.add('hidden'); mainHelp.classList.remove('grid'); }
 
-    if (section === 'help') {
+if (section === 'help') {
+        mainExplorer.classList.add('hidden');
+        mainExplorer.classList.remove('grid');
+        mainExercises.classList.add('hidden');
+        mainExercises.classList.remove('flex');
+        [selObj, selSol, selGrp, selEx].forEach(el => {
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        });
         if (tabHelp) tabHelp.className = activeTabClass;
         if (mainHelp) { mainHelp.classList.remove('hidden'); mainHelp.classList.add('grid'); }
         initHelpEngine();
