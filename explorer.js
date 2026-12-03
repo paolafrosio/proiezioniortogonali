@@ -204,6 +204,8 @@ function showHomeScreen() {
     document.getElementById('main-explorer').classList.remove('grid');
     document.getElementById('main-exercises').classList.add('hidden');
     document.getElementById('main-exercises').classList.remove('flex');
+const mainHelp = document.getElementById('main-help');
+    if (mainHelp) { mainHelp.classList.add('hidden'); mainHelp.classList.remove('grid'); }
 }
 
 function openAppSection(section) {
@@ -235,6 +237,19 @@ function switchSection(section) {
     tabSol.className = inactiveTabClass;
     if (tabGrp) tabGrp.className = inactiveTabClass;
     tabEx.className = inactiveTabClass;
+
+    const tabHelp = document.getElementById('tab-section-help');
+    if (tabHelp) tabHelp.className = inactiveTabClass;
+    const mainHelp = document.getElementById('main-help');
+    if (mainHelp) { mainHelp.classList.add('hidden'); mainHelp.classList.remove('grid'); }
+
+    if (section === 'help') {
+        if (tabHelp) tabHelp.className = activeTabClass;
+        if (mainHelp) { mainHelp.classList.remove('hidden'); mainHelp.classList.add('grid'); }
+        initHelpEngine();
+        onHelpResize();
+        return;
+    }
 
     [selObj, selSol, selGrp, selEx].forEach(el => {
         if (!el) return;
@@ -2275,6 +2290,11 @@ function animate() {
         if (exControls) exControls.update();
         exRenderer.render(exScene, exCamera);
     }
+if (helpInitialized && currentSection === 'help' && helpRenderer && helpScene && helpCamera) {
+        if (helpControls) helpControls.update();
+        helpRenderer.render(helpScene, helpCamera);
+    }
+    
 }
 
 window.addEventListener('DOMContentLoaded', () => {
