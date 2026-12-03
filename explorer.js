@@ -18,6 +18,7 @@ function toggleMobilePreview() {
     setTimeout(() => {
         onWindowResize();
         onExerciseResize();
+        onHelpResize();
     }, 50);
 }
 
