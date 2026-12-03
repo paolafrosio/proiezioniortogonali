@@ -5,24 +5,9 @@ let helpPartMeshes = { top: [], drawer: [], legs: [] };
 let activeHelpPart = null;
 
 const HELP_PARTS_INFO = {
-    top: {
-        name: 'Piano del tavolo',
-        desc: 'Piano del tavolo: visto di fronte (PV) e di lato (PL) è una striscia sottile in alto. Visto dall’alto (PO) è il rettangolo grande che copre tutto il resto.',
-        color: 0x3b82f6,
-        svgFill: '#60a5fa'
-    },
-    drawer: {
-        name: 'Cassetto (lato destro)',
-        desc: 'Cassetto: è montato sotto il piano sul lato destro. Nel PV si vede davanti a destra con il pomello; nel PO è nascosto sotto il piano (tratteggiato).',
-        color: 0xf59e0b,
-        svgFill: '#fbbf24'
-    },
-    legs: {
-        name: 'Le 4 gambe del tavolo',
-        desc: 'Gambe: nel PV e nel PL ne vedi 2 davanti e 2 allineate dietro. Nel PO (dall’alto) sono coperte dal piano, quindi appaiono come 4 quadratini tratteggiati agli angoli.',
-        color: 0x10b981,
-        svgFill: '#34d399'
-    }
+    top: { name: 'Piano del tavolo', color: 0x3b82f6, svgFill: '#60a5fa' },
+    drawer: { name: 'Cassetto', color: 0xf59e0b, svgFill: '#fbbf24' },
+    legs: { name: '4 Gambe', color: 0x10b981, svgFill: '#34d399' }
 };
 
 function initHelpEngine() {
@@ -68,14 +53,15 @@ function initHelpEngine() {
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
     const dom = helpRenderer.domElement;
+    let downX = 0, downY = 0;
 
-    const checkPick = (clientX, clientY, isClick = false) => {
+    const checkPick = (clientX, clientY, isTap = false) => {
         const rect = dom.getBoundingClientRect();
         mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(mouse, helpCamera);
 
-        if (isClick) {
+        if (isTap && helpArrowsGroup.visible) {
             const arrowHits = raycaster.intersectObjects(helpArrowsGroup.children, true);
             if (arrowHits.length > 0) {
                 let obj = arrowHits[0].object;
@@ -90,13 +76,27 @@ function initHelpEngine() {
         const partHits = raycaster.intersectObjects(helpPartsGroup.children, false);
         if (partHits.length > 0) {
             highlightHelpPart(partHits[0].object.userData.partKey);
-        } else if (!isClick) {
+        } else if (!isTap) {
             highlightHelpPart(null);
         }
     };
 
-    dom.addEventListener('pointermove', (e) => checkPick(e.clientX, e.clientY, false));
-    dom.addEventListener('pointerup', (e) => checkPick(e.clientX, e.clientY, true));
+    dom.addEventListener('pointerdown', (e) => {
+        downX = e.clientX;
+        downY = e.clientY;
+    });
+
+    dom.addEventListener('pointermove', (e) => {
+        if (e.buttons === 0) checkPick(e.clientX, e.clientY, false);
+    });
+
+    dom.addEventListener('pointerup', (e) => {
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moved < 6) {
+            checkPick(e.clientX, e.clientY, true);
+        }
+    });
+
     window.addEventListener('resize', onHelpResize);
 }
 
@@ -149,16 +149,16 @@ function buildHelpTableAndArrows() {
         helpPartMeshes[partKey].push(mesh);
     };
 
-    // 1. Piano del tavolo
+    // Piano
     addPiece('top', new THREE.BoxGeometry(1.70, 0.14, 1.20), 0, 0.10, 0, 0xdbeafe);
 
-    // 2. Cassetto spostato a destra + pomello
+    // Cassetto + pomello
     addPiece('drawer', new THREE.BoxGeometry(0.68, 0.32, 0.96), 0.34, -0.13, 0, 0xfef3c7);
     const knobGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.08, 16);
     knobGeo.rotateX(Math.PI / 2);
     addPiece('drawer', knobGeo, 0.34, -0.13, 0.52, 0x94a3b8);
 
-    // 3. Le 4 gambe del tavolo
+    // 4 Gambe
     [
         [-0.72, -0.46, 0.46],
         [0.72, -0.46, 0.46],
@@ -168,19 +168,19 @@ function buildHelpTableAndArrows() {
         addPiece('legs', new THREE.BoxGeometry(0.14, 0.98, 0.14), lx, ly, lz, 0xcbd5e1);
     });
 
-    // 3 Frecce "Da dove guardo?"
+    // Frecce "Da dove guardo?"
     helpArrowsGroup = new THREE.Group();
     helpScene.add(helpArrowsGroup);
 
     const addArrow = (camView, dir, origin, colorHex) => {
-        const arrow = new THREE.ArrowHelper(new THREE.Vector3(...dir), new THREE.Vector3(...origin), 0.75, colorHex, 0.24, 0.16);
+        const arrow = new THREE.ArrowHelper(new THREE.Vector3(...dir), new THREE.Vector3(...origin), 0.70, colorHex, 0.22, 0.15);
         arrow.traverse(c => { c.userData.camView = camView; });
         helpArrowsGroup.add(arrow);
     };
 
-    addArrow('pv', [0, 0, -1], [0, -0.15, 1.75], 0xdc2626); // Da davanti (PV)
-    addArrow('po', [0, -1, 0], [0, 1.55, 0], 0x2563eb);    // Dall'alto (PO)
-    addArrow('pl', [1, 0, 0], [-1.75, -0.15, 0], 0x059669); // Da sinistra (PL)
+    addArrow('pv', [0, 0, -1], [0, -0.15, 1.75], 0xdc2626);
+    addArrow('po', [0, -1, 0], [0, 1.50, 0], 0x2563eb);
+    addArrow('pl', [1, 0, 0], [-1.75, -0.15, 0], 0x059669);
 }
 
 function highlightHelpPart(key) {
@@ -205,14 +205,14 @@ function highlightHelpPart(key) {
         });
     });
 
-    const descEl = document.getElementById('help-part-desc');
+    const labelEl = document.getElementById('help-part-label');
     const badgeEl = document.getElementById('help-hover-badge');
     if (key && HELP_PARTS_INFO[key]) {
-        if (descEl) descEl.textContent = HELP_PARTS_INFO[key].desc;
+        if (labelEl) labelEl.textContent = HELP_PARTS_INFO[key].name;
         if (badgeEl) badgeEl.textContent = HELP_PARTS_INFO[key].name;
     } else {
-        if (descEl) descEl.textContent = 'Passa il cursore (o tocca) su piano, cassetto o gambe del tavolo 3D per vedere dove si disegnano sulle tre viste.';
-        if (badgeEl) badgeEl.textContent = 'Tocca o passa su una parte del tavolo 3D';
+        if (labelEl) labelEl.textContent = 'Tavolo';
+        if (badgeEl) badgeEl.textContent = 'Tocca piano, cassetto o gambe';
     }
 }
 
@@ -225,19 +225,24 @@ function setHelpUnfold(val) {
 function setHelpCamera(mode) {
     ['3d', 'pv', 'po', 'pl', 'sheet'].forEach(k => {
         const b = document.getElementById(`help-cam-${k}`);
-        if (b) b.className = `cam-btn cam-${k}${k === mode ? ' is-active' : ''}`;
+        if (b) {
+            b.className = `cam-btn cam-${k}${k === mode ? ' is-active' : ''}`;
+            if (k === '3d') b.style.color = '#1a1a1a';
+        }
     });
 
     if (mode === '3d') {
         setHelpUnfold(0);
         helpCamera = helpPerspCam;
         helpControls.object = helpCamera;
+        helpControls.enableRotate = true;
         helpCamera.position.set(-5.0, 4.0, 6.4);
         helpControls.target.set(0, -0.2, 0);
     } else if (mode === 'pv') {
         setHelpUnfold(0);
         helpCamera = helpOrthoCam;
         helpControls.object = helpCamera;
+        helpControls.enableRotate = true;
         helpOrthoCam.zoom = 1.6; helpOrthoCam.updateProjectionMatrix();
         helpCamera.position.set(0, 0, 9);
         helpControls.target.set(0, 0, 0);
@@ -245,6 +250,7 @@ function setHelpCamera(mode) {
         setHelpUnfold(0);
         helpCamera = helpOrthoCam;
         helpControls.object = helpCamera;
+        helpControls.enableRotate = true;
         helpOrthoCam.zoom = 1.6; helpOrthoCam.updateProjectionMatrix();
         helpCamera.position.set(0, 9, 0.01);
         helpControls.target.set(0, 0, 0);
@@ -252,6 +258,7 @@ function setHelpCamera(mode) {
         setHelpUnfold(0);
         helpCamera = helpOrthoCam;
         helpControls.object = helpCamera;
+        helpControls.enableRotate = true;
         helpOrthoCam.zoom = 1.6; helpOrthoCam.updateProjectionMatrix();
         helpCamera.position.set(-9, 0, 0);
         helpControls.target.set(0, 0, 0);
@@ -259,6 +266,7 @@ function setHelpCamera(mode) {
         setHelpUnfold(1);
         helpCamera = helpOrthoCam;
         helpControls.object = helpCamera;
+        helpControls.enableRotate = true;
         helpOrthoCam.zoom = 0.95; helpOrthoCam.updateProjectionMatrix();
         helpCamera.position.set(1.9, -1.9, 10);
         helpControls.target.set(1.9, -1.9, -1.9);
