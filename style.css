@@ -230,3 +230,23 @@ body.mobile-preview-mode #header-nav-tabs button {
 }
 .score-glow-active { animation: scoreBadgeGlow 0.95s ease-out; }
 .score-plus-popup { animation: floatPlusBlink 1.15s ease-out forwards; }
+/* Ottimizzazione Vista Telefono per sezione Aiuto */
+body.mobile-preview-mode #main-help {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+}
+
+body.mobile-preview-mode #main-help > div,
+body.mobile-preview-mode #main-help > aside {
+    grid-column: span 1 / span 1 !important;
+}
+
+body.mobile-preview-mode #help-canvas-wrapper {
+    height: 225px !important;
+}
+
+body.mobile-preview-mode #main-help svg {
+    width: 92px !important;
+    height: 92px !important;
+}
