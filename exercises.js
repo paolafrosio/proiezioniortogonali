@@ -27,16 +27,16 @@ const EXERCISE_SETS_BY_MODE = {
         { name: 'Monolite sfalsato', voxels: [[0,0,0], [1,0,0], [1,0,1], [2,0,1], [2,0,2], [1,1,0], [1,1,1], [2,1,1], [2,2,1]] }
     ],
     draw2d: [
-        { name: 'Cubo unitario', voxels: [[1,0,1]] },
-        { name: 'Doppio blocco affiancato', voxels: [[0,0,1], [1,0,1], [0,1,1]] },
-        { name: 'Parete frontale alta', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2], [1,1,2], [2,1,2], [1,2,2]] },
-        { name: 'Blocco a L ruotato', voxels: [[2,0,0], [2,0,1], [2,0,2], [1,0,0], [0,0,0], [2,1,2], [2,2,2]] },
-        { name: 'Doppio gradino trasversale', voxels: [[0,0,0], [0,0,1], [0,0,2], [1,0,0], [1,0,1], [1,0,2], [2,0,0], [2,0,1], [2,0,2], [1,1,0], [1,1,1], [1,1,2], [2,1,0], [2,1,1], [2,1,2], [2,2,0], [2,2,1], [2,2,2]] },
-        { name: 'Torrione angolare', voxels: [[0,0,0], [1,0,0], [0,0,1], [1,0,1], [0,1,0], [1,1,0], [0,1,1], [0,2,0]] },
-        { name: 'Struttura a C', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [0,1,1], [0,1,2]] },
-        { name: 'Due torri sfalsate', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,0,1], [2,0,2], [2,1,2]] },
-        { name: 'Gradinata completa', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,1], [1,1,1], [2,1,1], [0,1,2], [1,1,2], [2,1,2], [0,2,2], [1,2,2], [2,2,2]] },
-        { name: 'Labirinto 3D a 3 livelli', voxels: [[0,0,0], [1,0,0], [2,0,0], [2,0,1], [2,0,2], [1,0,2], [0,0,2], [0,1,0], [1,1,0], [2,1,0], [2,1,1], [0,2,0], [1,2,0]] }
+        { name: 'Cubo unitario', voxels: [[1,0,1]], targetView: 'pl' },
+        { name: 'Doppio blocco affiancato', voxels: [[0,0,1], [1,0,1], [0,1,1]], targetView: 'pv' },
+        { name: 'Parete frontale alta', voxels: [[0,0,2], [1,0,2], [2,0,2], [0,1,2], [1,1,2], [2,1,2], [1,2,2]], targetView: 'po' },
+        { name: 'Blocco a L ruotato', voxels: [[2,0,0], [2,0,1], [2,0,2], [1,0,0], [0,0,0], [2,1,2], [2,2,2]], targetView: 'pl' },
+        { name: 'Doppio gradino trasversale', voxels: [[0,0,0], [0,0,1], [0,0,2], [1,0,0], [1,0,1], [1,0,2], [2,0,0], [2,0,1], [2,0,2], [1,1,0], [1,1,1], [1,1,2], [2,1,0], [2,1,1], [2,1,2], [2,2,0], [2,2,1], [2,2,2]], targetView: 'pv' },
+        { name: 'Torrione angolare', voxels: [[0,0,0], [1,0,0], [0,0,1], [1,0,1], [0,1,0], [1,1,0], [0,1,1], [0,2,0]], targetView: 'po' },
+        { name: 'Struttura a C', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,0], [0,1,1], [0,1,2]], targetView: 'pl' },
+        { name: 'Due torri sfalsate', voxels: [[0,0,0], [0,1,0], [0,2,0], [1,0,1], [2,0,2], [2,1,2]], targetView: 'pv' },
+        { name: 'Gradinata completa', voxels: [[0,0,0], [1,0,0], [2,0,0], [0,0,1], [1,0,1], [2,0,1], [0,0,2], [1,0,2], [2,0,2], [0,1,1], [1,1,1], [2,1,1], [0,1,2], [1,1,2], [2,1,2], [0,2,2], [1,2,2], [2,2,2]], targetView: 'po' },
+        { name: 'Labirinto 3D a 3 livelli', voxels: [[0,0,0], [1,0,0], [2,0,0], [2,0,1], [2,0,2], [1,0,2], [0,0,2], [0,1,0], [1,1,0], [2,1,0], [2,1,1], [0,2,0], [1,2,0]], targetView: 'pl' }
     ],
     quiz: [
         { name: 'Sedia stilizzata', voxels: [[0,0,0], [2,0,0], [0,0,2], [2,0,2], [0,1,0], [1,1,0], [2,1,0], [0,1,1], [1,1,1], [2,1,1], [0,1,2], [1,1,2], [2,1,2], [0,2,0], [1,2,0], [2,2,0]] },
@@ -56,6 +56,8 @@ function getActivePuzzleList() {
     return EXERCISE_SETS_BY_MODE[exMode] || EXERCISE_SETS_BY_MODE.paint;
 }
 
+const STORAGE_KEY_PROGRESS = 'proiezioni_ortogonali_progress_v1';
+
 let exInitialized = false;
 let exScene, exCamera, exPerspCamera, exOrthoCamera, exRenderer, exControls;
 let exVoxelsGroup, exBaseGroup, exGuidesGroup;
@@ -68,14 +70,76 @@ let exBestScoreMap = new Map();
 let minVoxelsCache = new Map();
 
 let userVoxels = [];
-let userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
+let userDrawnGrid = Array.from({ length: 3 }, () => [false, false, false]);
+let drawErrorCells = Array.from({ length: 3 }, () => [false, false, false]);
+let paintErrorFaces = new Set();
+let errorFlashTimer = null;
+
 let selectedQuizOption = null;
 let currentQuizChoices = [];
 
 let activePaintBrush = 'pv';
 let paintedFacesMap = new Map();
 
+function loadProgressFromStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.score === 'number') {
+            exScore = parsed.score;
+        }
+        if (parsed && Array.isArray(parsed.best)) {
+            exBestScoreMap = new Map(parsed.best);
+        }
+    } catch (e) {
+        // Ignora eventuali blocchi storage
+    }
+}
+
+function saveProgressToStorage() {
+    try {
+        const payload = {
+            score: exScore,
+            best: Array.from(exBestScoreMap.entries())
+        };
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(payload));
+    } catch (e) {
+        // Ignora eventuali blocchi storage
+    }
+}
+
+function resetExerciseProgress() {
+    if (!confirm('Vuoi azzerare tutto il punteggio e gli esercizi completati?')) return;
+    exScore = 0;
+    exBestScoreMap.clear();
+    try {
+        localStorage.removeItem(STORAGE_KEY_PROGRESS);
+    } catch (e) {}
+    const scoreEl = document.getElementById('ex-score');
+    if (scoreEl) scoreEl.textContent = '0';
+    loadExercise(exIndex);
+}
+
+function updateVoxelCountUI() {
+    const el = document.getElementById('ex-voxel-count');
+    if (el) el.textContent = `Cubi: ${userVoxels.length}`;
+}
+
+function clearErrorHighlights() {
+    if (errorFlashTimer) {
+        clearTimeout(errorFlashTimer);
+        errorFlashTimer = null;
+    }
+    drawErrorCells = Array.from({ length: 3 }, () => [false, false, false]);
+    paintErrorFaces.clear();
+}
+
 function initExerciseEngine() {
+    loadProgressFromStorage();
+    const scoreEl = document.getElementById('ex-score');
+    if (scoreEl) scoreEl.textContent = exScore;
+
     if (exInitialized) {
         loadExercise(exIndex);
         return;
@@ -540,17 +604,20 @@ function addUserVoxel(x, y, z) {
     if (!exists) {
         userVoxels.push([x, y, z]);
         renderVoxelList3D(userVoxels, 0xcbd5e1);
+        updateVoxelCountUI();
     }
 }
 
 function removeUserVoxel(x, y, z) {
     userVoxels = userVoxels.filter(([vx, vy, vz]) => !(vx === x && vy === y && vz === z));
     renderVoxelList3D(userVoxels, 0xcbd5e1);
+    updateVoxelCountUI();
 }
 
 function clearUserVoxels() {
     userVoxels = [];
     renderVoxelList3D(userVoxels, 0xcbd5e1);
+    updateVoxelCountUI();
 }
 
 function setExerciseMode(mode) {
@@ -565,21 +632,27 @@ function setExerciseMode(mode) {
     loadExercise(0);
 }
 
-function renderEditablePLGrid() {
-    const el = document.getElementById('ex-grid-pl');
+function renderEditableTargetGrid(targetView) {
+    const config = {
+        pv: { id: 'ex-grid-pv', active: 'bg-red-600 border-red-800 shadow-inner', empty: 'bg-white border-red-300 hover:bg-red-50' },
+        po: { id: 'ex-grid-po', active: 'bg-blue-600 border-blue-800 shadow-inner', empty: 'bg-white border-blue-300 hover:bg-blue-50' },
+        pl: { id: 'ex-grid-pl', active: 'bg-emerald-600 border-emerald-800 shadow-inner', empty: 'bg-white border-emerald-300 hover:bg-emerald-50' }
+    }[targetView];
+
+    const el = document.getElementById(config.id);
     el.innerHTML = '';
     for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) {
             const btn = document.createElement('button');
             btn.type = 'button';
+            const isErr = drawErrorCells[r][c];
             btn.className = `w-6 h-6 sm:w-8 sm:h-8 aspect-square shrink-0 rounded-[4px] border transition cursor-pointer ${
-                userDrawnPL[r][c]
-                    ? 'bg-emerald-600 border-emerald-800 shadow-inner'
-                    : 'bg-white border-emerald-300 hover:bg-emerald-50'
-            }`;
+                userDrawnGrid[r][c] ? config.active : config.empty
+            }${isErr ? ' ring-2 ring-red-600 ring-offset-1 animate-pulse' : ''}`;
             btn.onclick = () => {
-                userDrawnPL[r][c] = !userDrawnPL[r][c];
-                renderEditablePLGrid();
+                clearErrorHighlights();
+                userDrawnGrid[r][c] = !userDrawnGrid[r][c];
+                renderEditableTargetGrid(targetView);
             };
             el.appendChild(btn);
         }
@@ -713,10 +786,17 @@ function buildPaintableSolid3D(voxelList) {
 
     voxelList.forEach(([x, y, z]) => {
         const mats = [];
+        let hasErrorOnVoxel = false;
         for (let f = 0; f < 6; f++) {
             const key = `${x},${y},${z},${f}`;
             const assigned = paintedFacesMap.get(key) || 'none';
-            mats.push(new THREE.MeshLambertMaterial({ color: brushHex[assigned] }));
+            const isErr = paintErrorFaces.has(key);
+            if (isErr) hasErrorOnVoxel = true;
+            mats.push(new THREE.MeshLambertMaterial({
+                color: isErr ? 0xfca5a5 : brushHex[assigned],
+                emissive: isErr ? 0xb91c1c : 0x000000,
+                emissiveIntensity: isErr ? 0.55 : 0
+            }));
         }
 
         const mesh = new THREE.Mesh(boxGeo, mats);
@@ -724,12 +804,13 @@ function buildPaintableSolid3D(voxelList) {
         mesh.userData.voxelCoord = [x, y, z];
 
         const edges = new THREE.EdgesGeometry(boxGeo);
-        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a })));
+        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: hasErrorOnVoxel ? 0xdc2626 : 0x0f172a })));
         exVoxelsGroup.add(mesh);
     });
 }
 
 function handlePaintFaceClick(x, y, z, faceIdx) {
+    clearErrorHighlights();
     const key = `${x},${y},${z},${faceIdx}`;
     const current = paintedFacesMap.get(key);
     if (current === activePaintBrush) {
@@ -764,12 +845,14 @@ function getRequiredFaceView(faceIdx) {
 }
 
 function loadExercise(idx) {
+    clearErrorHighlights();
     const pool = getActivePuzzleList();
     exIndex = (idx + pool.length) % pool.length;
     const puzzle = pool[exIndex];
     const grids = computeOrthogonalGrids(puzzle.voxels);
+    const isSolved = (exBestScoreMap.get(`${exMode}-${exIndex}`) || 0) > 0;
 
-    document.getElementById('ex-header-title').textContent = `Es. ${exIndex + 1} · ${puzzle.name}`;
+    document.getElementById('ex-header-title').textContent = `Es. ${exIndex + 1} · ${puzzle.name}${isSolved ? ' ✓' : ''}`;
     document.getElementById('ex-level-badge').textContent = `${exIndex + 1}/${pool.length}`;
 
     const fb = document.getElementById('ex-feedback');
@@ -779,6 +862,8 @@ function loadExercise(idx) {
     const viewsPanel = document.getElementById('ex-views-panel');
     const quizPanel = document.getElementById('ex-quiz-panel');
     const paintPanel = document.getElementById('ex-paint-panel');
+    const pvBadge = document.getElementById('ex-pv-badge');
+    const poBadge = document.getElementById('ex-po-badge');
     const plBadge = document.getElementById('ex-pl-badge');
 
     buildTools.classList.add('hidden');
@@ -788,7 +873,10 @@ function loadExercise(idx) {
     quizPanel.classList.add('hidden');
     quizPanel.classList.remove('flex');
     viewsPanel.classList.remove('hidden');
-    plBadge.textContent = 'PL';
+
+    if (pvBadge) pvBadge.textContent = 'PV';
+    if (poBadge) poBadge.textContent = 'PO';
+    if (plBadge) plBadge.textContent = 'PL';
 
     if (exMode === 'paint') {
         paintPanel.classList.remove('hidden');
@@ -805,19 +893,31 @@ function loadExercise(idx) {
         buildTools.classList.add('flex');
 
         userVoxels = [];
+        updateVoxelCountUI();
         renderVoxelList3D([], 0xcbd5e1);
         renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
         renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
         renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
     } else if (exMode === 'draw2d') {
-        plBadge.textContent = 'PL';
-
+        const targetView = puzzle.targetView || 'pl';
         renderVoxelList3D(puzzle.voxels, 0xcbd5e1);
-        renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
-        renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
 
-        userDrawnPL = Array.from({ length: 3 }, () => [false, false, false]);
-        renderEditablePLGrid();
+        if (targetView === 'pv') {
+            if (pvBadge) pvBadge.textContent = 'PV [?]';
+            renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+            renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+        } else if (targetView === 'po') {
+            if (poBadge) poBadge.textContent = 'PO [?]';
+            renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+            renderStaticGrid('ex-grid-pl', grids.pl, 'bg-emerald-600 border-emerald-800', 'border-emerald-300');
+        } else {
+            if (plBadge) plBadge.textContent = 'PL [?]';
+            renderStaticGrid('ex-grid-pv', grids.pv, 'bg-red-600 border-red-800', 'border-red-300');
+            renderStaticGrid('ex-grid-po', grids.po, 'bg-blue-600 border-blue-800', 'border-blue-300');
+        }
+
+        userDrawnGrid = Array.from({ length: 3 }, () => [false, false, false]);
+        renderEditableTargetGrid(targetView);
     } else if (exMode === 'quiz') {
         viewsPanel.classList.add('hidden');
         quizPanel.classList.remove('hidden');
@@ -852,6 +952,11 @@ function awardExercisePoints(points) {
     const delta = points - prevBest;
     exBestScoreMap.set(key, points);
     exScore += delta;
+    saveProgressToStorage();
+
+    const pool = getActivePuzzleList();
+    const puzzle = pool[exIndex];
+    document.getElementById('ex-header-title').textContent = `Es. ${exIndex + 1} · ${puzzle.name} ✓`;
 
     const scoreEl = document.getElementById('ex-score');
     const scoreBox = document.getElementById('ex-score-box');
@@ -874,6 +979,7 @@ function awardExercisePoints(points) {
 }
 
 function checkExerciseAnswer() {
+    clearErrorHighlights();
     const fb = document.getElementById('ex-feedback');
     const targetPuzzle = getActivePuzzleList()[exIndex];
     const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
@@ -885,15 +991,19 @@ function checkExerciseAnswer() {
         targetPuzzle.voxels.forEach(([x, y, z]) => {
             for (let f = 0; f < 6; f++) {
                 if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
+                const key = `${x},${y},${z},${f}`;
                 const expected = getRequiredFaceView(f);
-                const actual = paintedFacesMap.get(`${x},${y},${z},${f}`) || 'none';
+                const actual = paintedFacesMap.get(key) || 'none';
 
                 if (expected === 'none' && actual !== 'none') {
                     wrong++;
+                    paintErrorFaces.add(key);
                 } else if (expected !== 'none' && actual === 'none') {
                     missing++;
+                    paintErrorFaces.add(key);
                 } else if (expected !== 'none' && actual !== expected) {
                     wrong++;
+                    paintErrorFaces.add(key);
                 }
             }
         });
@@ -903,6 +1013,11 @@ function checkExerciseAnswer() {
             fb.textContent = 'Esatto! (+10 pt)';
             fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
         } else {
+            buildPaintableSolid3D(targetPuzzle.voxels);
+            errorFlashTimer = setTimeout(() => {
+                paintErrorFaces.clear();
+                buildPaintableSolid3D(targetPuzzle.voxels);
+            }, 1200);
             fb.textContent = `${missing > 0 ? `${missing} mancanti` : ''}${missing > 0 && wrong > 0 ? ', ' : ''}${wrong > 0 ? `${wrong} errate` : ''}`;
             fb.className = 'text-xs sm:text-sm font-bold text-red-700';
         }
@@ -941,12 +1056,25 @@ function checkExerciseAnswer() {
             fb.className = 'text-xs sm:text-sm font-bold text-red-700';
         }
     } else if (exMode === 'draw2d') {
-        if (gridsEqual(userDrawnPL, targetGrids.pl)) {
+        const targetView = targetPuzzle.targetView || 'pl';
+        const expectedGrid = targetGrids[targetView];
+
+        if (gridsEqual(userDrawnGrid, expectedGrid)) {
             awardExercisePoints(10);
             fb.textContent = 'Esatto! (+10 pt)';
             fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
         } else {
-            fb.textContent = 'PL errato';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    drawErrorCells[r][c] = userDrawnGrid[r][c] !== expectedGrid[r][c];
+                }
+            }
+            renderEditableTargetGrid(targetView);
+            errorFlashTimer = setTimeout(() => {
+                drawErrorCells = Array.from({ length: 3 }, () => [false, false, false]);
+                renderEditableTargetGrid(targetView);
+            }, 1200);
+            fb.textContent = `${targetView.toUpperCase()} errato`;
             fb.className = 'text-xs sm:text-sm font-bold text-red-700';
         }
     } else if (exMode === 'quiz') {
@@ -960,6 +1088,10 @@ function checkExerciseAnswer() {
             fb.textContent = 'Esatto! (+10 pt)';
             fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
         } else {
+            const wrongCard = document.getElementById(`quiz-opt-${selectedQuizOption}`);
+            if (wrongCard) {
+                wrongCard.classList.add('border-red-600', 'bg-red-50');
+            }
             fb.textContent = 'Errato';
             fb.className = 'text-xs sm:text-sm font-bold text-red-700';
         }
@@ -967,6 +1099,7 @@ function checkExerciseAnswer() {
 }
 
 function showExerciseSolution() {
+    clearErrorHighlights();
     const fb = document.getElementById('ex-feedback');
     const targetPuzzle = getActivePuzzleList()[exIndex];
     const targetGrids = computeOrthogonalGrids(targetPuzzle.voxels);
@@ -987,12 +1120,14 @@ function showExerciseSolution() {
         fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
     } else if (exMode === 'build3d') {
         userVoxels = targetPuzzle.voxels.map(v => [...v]);
+        updateVoxelCountUI();
         renderVoxelList3D(userVoxels, 0xcbd5e1);
         fb.textContent = 'Soluzione mostrata';
         fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
     } else if (exMode === 'draw2d') {
-        userDrawnPL = targetGrids.pl.map(row => [...row]);
-        renderEditablePLGrid();
+        const targetView = targetPuzzle.targetView || 'pl';
+        userDrawnGrid = targetGrids[targetView].map(row => [...row]);
+        renderEditableTargetGrid(targetView);
         fb.textContent = 'Soluzione mostrata';
         fb.className = 'text-xs sm:text-sm font-bold text-amber-800';
     } else if (exMode === 'quiz') {
