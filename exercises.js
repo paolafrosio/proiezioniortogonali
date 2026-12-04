@@ -839,13 +839,24 @@ function isFaceExposed(voxelList, x, y, z, faceIdx) {
     return !voxelList.some(([vx, vy, vz]) => vx === nx && vy === ny && vz === nz);
 }
 
-function getRequiredFaceView(faceIdx) {
-    if (faceIdx === 4) return 'pv';
-    if (faceIdx === 2) return 'po';
-    if (faceIdx === 1) return 'pl';
+function getRequiredFaceView(voxelList, x, y, z, faceIdx) {
+    if (faceIdx === 4) {
+        // PV guarda da davanti (+z): visibile solo se non ci sono cubi con z > z
+        const occluded = voxelList.some(([vx, vy, vz]) => vx === x && vy === y && vz > z);
+        return occluded ? 'none' : 'pv';
+    }
+    if (faceIdx === 2) {
+        // PO guarda dall'alto (+y): visibile solo se non ci sono cubi sopra (y > y)
+        const occluded = voxelList.some(([vx, vy, vz]) => vx === x && vz === z && vy > y);
+        return occluded ? 'none' : 'po';
+    }
+    if (faceIdx === 1) {
+        // PL guarda da sinistra (-x): visibile solo se non ci sono cubi a sinistra (x < x)
+        const occluded = voxelList.some(([vx, vy, vz]) => vy === y && vz === z && vx < x);
+        return occluded ? 'none' : 'pl';
+    }
     return 'none';
 }
-
 function loadExercise(idx) {
     clearErrorHighlights();
     const pool = getActivePuzzleList();
@@ -994,7 +1005,7 @@ function checkExerciseAnswer() {
             for (let f = 0; f < 6; f++) {
                 if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
                 const key = `${x},${y},${z},${f}`;
-                const expected = getRequiredFaceView(f);
+const expected = getRequiredFaceView(targetPuzzle.voxels, x, y, z, f);
                 const actual = paintedFacesMap.get(key) || 'none';
 
                 if (expected === 'none' && actual !== 'none') {
@@ -1111,7 +1122,7 @@ function showExerciseSolution() {
         targetPuzzle.voxels.forEach(([x, y, z]) => {
             for (let f = 0; f < 6; f++) {
                 if (!isFaceExposed(targetPuzzle.voxels, x, y, z, f)) continue;
-                const req = getRequiredFaceView(f);
+const req = getRequiredFaceView(targetPuzzle.voxels, x, y, z, f);
                 if (req !== 'none') {
                     paintedFacesMap.set(`${x},${y},${z},${f}`, req);
                 }
