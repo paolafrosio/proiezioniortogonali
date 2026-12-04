@@ -665,10 +665,12 @@ function buildQuizOptions(correctIdx) {
     const correctPuzzle = pool[correctIdx];
     const correctGrids = computeOrthogonalGrids(correctPuzzle.voxels);
 
-    const otherIndices = pool.map((_, i) => i).filter(i => i !== correctIdx);
+const otherIndices = pool.map((_, i) => i).filter(i => i !== correctIdx);
     const d1 = computeOrthogonalGrids(pool[otherIndices[0]].voxels);
     const d2 = computeOrthogonalGrids(pool[otherIndices[1]].voxels);
-    const d3 = { pv: correctGrids.pl, po: correctGrids.po, pl: correctGrids.pv };
+    const swapped = { pv: correctGrids.pl, po: correctGrids.po, pl: correctGrids.pv };
+    const isSameAsCorrect = gridsEqual(swapped.pv, correctGrids.pv) && gridsEqual(swapped.pl, correctGrids.pl);
+    const d3 = isSameAsCorrect ? computeOrthogonalGrids(pool[otherIndices[2]].voxels) : swapped;
 
     const rawChoices = [
         { isCorrect: true, grids: correctGrids },
